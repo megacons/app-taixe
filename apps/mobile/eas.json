@@ -18,7 +18,8 @@
     "ios-testflight": {
       "ios": {
         "simulator": false,
-        "distribution": "store"
+        "distribution": "store",
+        "scheme": "NamThanhDriver"
       },
       "env": {
         "API_URL": "https://app-taixe.onrender.com",
