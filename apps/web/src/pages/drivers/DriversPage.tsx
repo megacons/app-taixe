@@ -155,7 +155,7 @@ export default function DriversPage() {
     setAssignLoading(true);
     try {
       await api.post(`/drivers/${assignTarget._id}/assign-vehicle`, { vehicle_id: assignVehicle });
-      toast.success('Gán xe thành công');
+      toast.success('Đã cập nhật xe mặc định');
       setAssignTarget(null);
       refetch();
     } catch (e: any) {
@@ -224,7 +224,7 @@ export default function DriversPage() {
               <tr>
                 <th>Tài xế</th>
                 <th>Mã NV</th>
-                <th>Xe được gán</th>
+                <th>Xe mặc định</th>
                 <th>Ngày vào</th>
                 <th>Trạng thái</th>
                 <th className="text-center">Nghỉ T{curMonth}/{curYear}</th>
@@ -427,7 +427,7 @@ export default function DriversPage() {
       <Modal
         open={!!assignTarget}
         onClose={() => setAssignTarget(null)}
-        title={`Gán xe cho ${assignTarget?.full_name ?? ''}`}
+        title={`Xe mặc định — ${assignTarget?.full_name ?? ''}`}
         size="sm"
         footer={
           <>
@@ -437,7 +437,7 @@ export default function DriversPage() {
               disabled={!assignVehicle || assignLoading}
               className="btn-primary text-sm px-4 py-2"
             >
-              {assignLoading ? 'Đang gán...' : 'Gán xe'}
+      {assignLoading ? 'Đang lưu...' : 'Lưu'}
             </button>
           </>
         }
@@ -453,7 +453,6 @@ export default function DriversPage() {
             {vehicles.map(v => (
               <option key={v._id} value={v._id}>
                 {v.license_plate} — {v.brand} {v.model}
-                {v.assigned_driver ? ' (Đã có tài xế)' : ''}
               </option>
             ))}
           </select>

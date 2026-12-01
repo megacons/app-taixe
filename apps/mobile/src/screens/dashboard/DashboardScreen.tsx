@@ -272,31 +272,6 @@ export default function DashboardScreen() {
     if (route === 'Trips') {
       navigation.navigate('Main' as any);
     } else if (route === 'AddTrip') {
-      // Kiểm tra xe trước khi tạo nhật trình
-      if (licensePlate === '---' || !licensePlate) {
-        Alert.alert(
-          '⚠️ Chưa có xe',
-          'Bạn chưa được gán xe. Vui lòng liên hệ quản lý để được phân công xe trước khi tạo nhật trình.',
-          [{ text: 'Đã hiểu', style: 'default' }]
-        );
-        return;
-      }
-      if (vehicleStatus === 'maintenance') {
-        Alert.alert(
-          '🔧 Xe đang bảo dưỡng',
-          `Xe ${licensePlate} đang trong quá trình bảo dưỡng. Vui lòng liên hệ quản lý để được hỗ trợ.`,
-          [{ text: 'Đã hiểu', style: 'default' }]
-        );
-        return;
-      }
-      if (vehicleStatus === 'inactive' || vehicleStatus === 'broken') {
-        Alert.alert(
-          '⛔ Xe không hoạt động',
-          `Xe ${licensePlate} hiện không hoạt động. Vui lòng liên hệ quản lý để được hỗ trợ.`,
-          [{ text: 'Đã hiểu', style: 'default' }]
-        );
-        return;
-      }
       navigation.navigate(route as any);
     } else {
       navigation.navigate(route as any);

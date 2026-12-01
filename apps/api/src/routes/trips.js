@@ -186,19 +186,20 @@ router.post(
       let driverId, vehicleId;
 
       if (req.user.role === 'driver') {
-        const driver = await Driver.findOne({ user_id: req.user._id }).populate('vehicle_id');
+        const driver = await Driver.findOne({ user_id: req.user._id });
         if (!driver) {
           return res.status(400).json({ success: false, message: 'Không tìm thấy thông tin tài xế' });
         }
         driverId  = driver._id;
-        vehicleId = driver.vehicle_id?._id;
+        // vehicle_id do client gửi lên (tài xế tự chọn xe)
+        vehicleId = req.body.vehicle_id;
       } else {
         driverId  = req.body.driver_id;
         vehicleId = req.body.vehicle_id;
       }
 
       if (!vehicleId) {
-        return res.status(400).json({ success: false, message: 'Tài xế chưa được gán xe' });
+        return res.status(400).json({ success: false, message: 'Vui lòng chọn xe cho chuyến này' });
       }
 
       // Xác định ngày chuyến

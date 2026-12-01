@@ -62,9 +62,10 @@ const LB = StyleSheet.create({
 
 interface FormData {
   trip_date: Date;
+  vehicle_id: string;
   material_name: string;
   quantity: string;
-  trip_count: string;   // số lượng chuyến (mặc định 1)
+  trip_count: string;
   unit: string;
   pickup_location: string;
   drop_location: string;
@@ -79,6 +80,13 @@ interface Material {
   material_name: string;
 }
 
+interface Vehicle {
+  _id: string;
+  license_plate: string;
+  brand?: string;
+  model?: string;
+}
+
 // Chuyển "12,5" hoặc "12.5" về số float
 const parseQuantity = (v: string): number => {
   const normalized = v.replace(',', '.');
@@ -91,10 +99,11 @@ export default function AddTripScreen() {
   const { companyName } = useCompanyConfig();
 
   const [form, setForm] = useState<FormData>({
-    trip_date: new Date(),          // mặc định = hôm nay
+    trip_date: new Date(),
+    vehicle_id: '',
     material_name: '',
     quantity: '',
-    trip_count: '1',                 // mặc định 1 chuyến
+    trip_count: '1',
     unit: 'tấn',
     pickup_location: '',
     drop_location: '',
@@ -105,6 +114,7 @@ export default function AddTripScreen() {
   });
 
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [vehicles,  setVehicles]  = useState<Vehicle[]>([]);
   const [showMaterials, setShowMaterials] = useState(false);
   const [loading, setLoading] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
@@ -203,6 +213,7 @@ export default function AddTripScreen() {
 
   useEffect(() => {
     fetchMaterials();
+    fetchVehicles();
     getCurrentLocation();
     const unsub = NetInfo.addEventListener(state => {
       setIsOnline(!!state.isConnected);
@@ -234,6 +245,13 @@ export default function AddTripScreen() {
     try {
       const res = await api.get('/materials', { params: { status: 'active', limit: 50 } });
       setMaterials(res.data.data?.materials || []);
+    } catch (_) {}
+  };
+
+  const fetchVehicles = async () => {
+    try {
+      const res = await api.get('/vehicles', { params: { status: 'active', limit: 100 } });
+      setVehicles(res.data.data?.vehicles || []);
     } catch (_) {}
   };
 
@@ -326,6 +344,7 @@ export default function AddTripScreen() {
     }
 
     if (!form.material_name.trim()) e.material_name = 'Vui lòng nhập tên vật liệu';
+    if (!form.vehicle_id)           e.vehicle_id    = 'Vui lòng chọn xe';
     if (!form.quantity.trim() || parseQuantity(form.quantity) <= 0)
       e.quantity = 'Vui lòng nhập số lượng đá';
     if (!form.pickup_location.trim()) e.pickup_location = 'Vui lòng nhập nơi lấy';
@@ -395,6 +414,7 @@ export default function AddTripScreen() {
 
       const basePayload: any = {
         trip_date:       tripDateTime.toISOString(),
+        vehicle_id:      form.vehicle_id,
         material_name:   form.material_name,
         quantity:        parseQuantity(form.quantity),
         unit:            form.unit,
@@ -493,6 +513,15 @@ export default function AddTripScreen() {
             required
             error={errors.trip_date}
           />
+
+          {/* ── Chọn xe ── */}
+          <Field label="Xe *" error={errors.vehicle_id}>
+            <VehiclePicker
+              vehicles={vehicles}
+              value={form.vehicle_id}
+              onChange={v => setField('vehicle_id', v)}
+            />
+          </Field>
 
           {/* ── Tên vật liệu ── */}
           <Field label="Tên vật liệu *" error={errors.material_name}>
@@ -843,6 +872,60 @@ const WM = StyleSheet.create({
   brand:   { position: 'absolute', bottom: 6, right: 12 },
   brandText:{ fontSize: 10, fontWeight: '700', color: Colors.accent },
 });
+
+/* ── VehiclePicker component ── */
+function VehiclePicker({
+  vehicles,
+  value,
+  onChange,
+}: {
+  vehicles: Vehicle[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = vehicles.find(v => v._id === value);
+
+  return (
+    <View>
+      <TouchableOpacity
+        style={[S.input, S.row]}
+        onPress={() => setOpen(!open)}
+        activeOpacity={0.8}
+      >
+        <Text style={selected ? S.inputText : S.placeholder} numberOfLines={1}>
+          {selected
+            ? `${selected.license_plate}${selected.brand ? ` — ${selected.brand}` : ''}`
+            : 'Chọn xe...'
+          }
+        </Text>
+        <Text style={S.dropArrow}>{open ? '▴' : '▾'}</Text>
+      </TouchableOpacity>
+
+      {open && (
+        <View style={S.dropdown}>
+          {vehicles.length === 0 && (
+            <View style={S.dropItem}>
+              <Text style={[S.dropItemText, { color: Colors.gray400 }]}>Không có xe nào</Text>
+            </View>
+          )}
+          {vehicles.map(v => (
+            <TouchableOpacity
+              key={v._id}
+              style={[S.dropItem, value === v._id && S.dropItemSelected]}
+              onPress={() => { onChange(v._id); setOpen(false); }}
+            >
+              <Text style={[S.dropItemText, value === v._id && S.dropItemTextSelected]}>
+                {v.license_plate}{v.brand ? ` — ${v.brand}` : ''}
+              </Text>
+              {value === v._id && <Text style={{ color: Colors.primary }}>✓</Text>}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
 
 /* ── MaterialPicker component ── */
 function MaterialPicker({

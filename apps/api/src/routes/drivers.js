@@ -308,11 +308,6 @@ router.delete(
       // Hard delete driver và user liên kết để tránh trùng SĐT khi tạo lại
       const userId = driver.user_id;
 
-      // Release vehicle trước
-      if (driver.vehicle_id) {
-        await Vehicle.findByIdAndUpdate(driver.vehicle_id, { assigned_driver: null });
-      }
-
       // Xóa hẳn driver và user khỏi DB
       await driver.deleteOne();
       if (userId) {
@@ -331,7 +326,7 @@ router.delete(
 
 /**
  * POST /drivers/:id/assign-vehicle
- * Gán xe cho tài xế
+ * Gán xe mặc định cho tài xế (không còn bắt buộc — chỉ để gợi ý)
  */
 router.post(
   '/:id/assign-vehicle',
@@ -353,31 +348,16 @@ router.post(
         return res.status(404).json({ success: false, message: 'Không tìm thấy xe' });
       }
 
-      // Check if vehicle already assigned to someone else
-      if (vehicle.assigned_driver && vehicle.assigned_driver.toString() !== driver._id.toString()) {
-        return res.status(400).json({
-          success: false,
-          message: 'Xe đã được gán cho tài xế khác',
-        });
-      }
-
-      // Release old vehicle
-      if (driver.vehicle_id) {
-        await Vehicle.findByIdAndUpdate(driver.vehicle_id, { assigned_driver: null });
-      }
-
+      // Nhiều tài xế có thể chạy cùng 1 xe — không còn kiểm tra exclusive
       driver.vehicle_id = vehicle._id;
       await driver.save();
 
-      vehicle.assigned_driver = driver._id;
-      await vehicle.save();
-
       res.json({
         success: true,
-        message: 'Gán xe thành công',
+        message: 'Đã cập nhật xe mặc định',
         data: {
-          driver_id: driver._id,
-          vehicle_id: vehicle._id,
+          driver_id:    driver._id,
+          vehicle_id:   vehicle._id,
           license_plate: vehicle.license_plate,
         },
       });
