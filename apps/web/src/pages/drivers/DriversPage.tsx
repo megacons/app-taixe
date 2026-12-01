@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+// v2 — bỏ cột xe gán
 import {
   PlusIcon, MagnifyingGlassIcon, PencilIcon,
   TrashIcon,
