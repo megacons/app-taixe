@@ -157,7 +157,7 @@ export default function DriversPage() {
         </div>
         <button onClick={openAdd} className="btn-primary gap-2 self-start sm:self-auto">
           <PlusIcon className="w-4 h-4" />
-          + Thêm tài xế
+          Thêm tài xế
         </button>
       </div>
 
