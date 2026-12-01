@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  FlatList,
   StyleSheet,
   Alert,
   ActivityIndicator,
@@ -891,7 +890,7 @@ function VehiclePicker({
     <View>
       <TouchableOpacity
         style={[S.input, S.row]}
-        onPress={() => setOpen(true)}
+        onPress={() => setOpen(!open)}
         activeOpacity={0.8}
       >
         <Text style={selected ? S.inputText : S.placeholder} numberOfLines={1}>
@@ -900,46 +899,43 @@ function VehiclePicker({
             : 'Chọn xe...'
           }
         </Text>
-        <Text style={S.dropArrow}>▾</Text>
+        <Text style={S.dropArrow}>{open ? '▴' : '▾'}</Text>
       </TouchableOpacity>
 
-      <Modal visible={open} transparent animationType="fade">
-        <TouchableOpacity
-          style={PD.overlay}
-          activeOpacity={1}
-          onPress={() => setOpen(false)}
+      {open && (
+        <View
+          style={S.dropdown}
+          onStartShouldSetResponder={() => true}
+          onMoveShouldSetResponder={() => true}
         >
-          <View style={PD.sheet}>
-            <View style={PD.header}>
-              <Text style={PD.title}>Chọn xe</Text>
-              <TouchableOpacity onPress={() => setOpen(false)}>
-                <Text style={PD.close}>✕</Text>
-              </TouchableOpacity>
+          {vehicles.length === 0 ? (
+            <View style={S.dropItem}>
+              <Text style={[S.dropItemText, { color: Colors.gray400 }]}>Không có xe nào</Text>
             </View>
-            <FlatList
-              data={vehicles}
-              keyExtractor={v => v._id}
-              showsVerticalScrollIndicator={false}
-              ListEmptyComponent={
-                <View style={PD.emptyWrap}>
-                  <Text style={PD.emptyText}>Không có xe nào</Text>
-                </View>
-              }
-              renderItem={({ item: v }) => (
+          ) : (
+            <ScrollView
+              style={{ maxHeight: 200 }}
+              scrollEnabled
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={true}
+            >
+              {vehicles.map(v => (
                 <TouchableOpacity
-                  style={[PD.item, value === v._id && PD.itemActive]}
+                  key={v._id}
+                  style={[S.dropItem, value === v._id && S.dropItemSelected]}
                   onPress={() => { onChange(v._id); setOpen(false); }}
                 >
-                  <Text style={[PD.itemText, value === v._id && PD.itemTextActive]}>
+                  <Text style={[S.dropItemText, value === v._id && S.dropItemTextSelected]}>
                     {v.license_plate}{v.brand ? ` — ${v.brand}` : ''}
                   </Text>
                   {value === v._id && <Text style={{ color: Colors.primary }}>✓</Text>}
                 </TouchableOpacity>
-              )}
-            />
-          </View>
-        </TouchableOpacity>
-      </Modal>
+              ))}
+            </ScrollView>
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -992,49 +988,45 @@ function MaterialPicker({
         <Text style={S.dropArrow}>▾</Text>
       </TouchableOpacity>
 
-      {/* Modal picker */}
-      <Modal visible={open} transparent animationType="fade">
-        <TouchableOpacity
-          style={PD.overlay}
-          activeOpacity={1}
-          onPress={() => setOpen(false)}
+      {/* Dropdown list */}
+      {open && (
+        <View
+          style={S.dropdown}
+          onStartShouldSetResponder={() => true}
+          onMoveShouldSetResponder={() => true}
         >
-          <View style={PD.sheet}>
-            <View style={PD.header}>
-              <Text style={PD.title}>Chọn vật liệu</Text>
-              <TouchableOpacity onPress={() => setOpen(false)}>
-                <Text style={PD.close}>✕</Text>
+          <ScrollView
+            style={{ maxHeight: 200 }}
+            scrollEnabled
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={true}
+          >
+            {materials.map(m => (
+              <TouchableOpacity
+                key={m._id}
+                style={[S.dropItem, value === m.material_name && S.dropItemSelected]}
+                onPress={() => handleSelect(m.material_name)}
+              >
+                <Text style={[S.dropItemText, value === m.material_name && S.dropItemTextSelected]}>
+                  {m.material_name}
+                </Text>
+                {value === m.material_name && (
+                  <Text style={{ color: Colors.primary, fontSize: 14 }}>✓</Text>
+                )}
               </TouchableOpacity>
-            </View>
-            <FlatList
-              data={[...materials, { _id: '__other__', material_name: '✏️ Khác (nhập tự do)' }]}
-              keyExtractor={m => m._id}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item: m }) => (
-                <TouchableOpacity
-                  style={[
-                    PD.item,
-                    value === m.material_name && PD.itemActive,
-                    m._id === '__other__' && { backgroundColor: Colors.accent + '15' },
-                  ]}
-                  onPress={() => handleSelect(m._id === '__other__' ? '__other__' : m.material_name)}
-                >
-                  <Text style={[
-                    PD.itemText,
-                    value === m.material_name && PD.itemTextActive,
-                    m._id === '__other__' && { fontWeight: '600', color: Colors.accentDark },
-                  ]}>
-                    {m.material_name}
-                  </Text>
-                  {value === m.material_name && m._id !== '__other__' && (
-                    <Text style={{ color: Colors.primary }}>✓</Text>
-                  )}
-                </TouchableOpacity>
-              )}
-            />
-          </View>
-        </TouchableOpacity>
-      </Modal>
+            ))}
+            <TouchableOpacity
+              style={[S.dropItem, { borderBottomWidth: 0, backgroundColor: Colors.accent + '15' }]}
+              onPress={() => handleSelect('__other__')}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: Colors.accentDark }}>
+                ✏️ Khác (nhập tự do)
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      )}
 
       {/* Input tự do khi chọn "Khác" hoặc value không có trong danh mục */}
       {(customMode || isCustomValue) && (
