@@ -984,31 +984,37 @@ function MaterialPicker({
 
       {/* Dropdown list */}
       {open && (
-        <View style={S.dropdown}>
-          {materials.map(m => (
-            <TouchableOpacity
-              key={m._id}
-              style={[S.dropItem, value === m.material_name && S.dropItemSelected]}
-              onPress={() => handleSelect(m.material_name)}
-            >
-              <Text style={[S.dropItemText, value === m.material_name && S.dropItemTextSelected]}>
-                {m.material_name}
-              </Text>
-              {value === m.material_name && (
-                <Text style={{ color: Colors.primary, fontSize: 14 }}>✓</Text>
-              )}
-            </TouchableOpacity>
-          ))}
-
-          {/* Option "Khác" — nhập tự do */}
-          <TouchableOpacity
-            style={[S.dropItem, { borderBottomWidth: 0, backgroundColor: Colors.accent + '15' }]}
-            onPress={() => handleSelect('__other__')}
+        <View style={[S.dropdown, { maxHeight: 220 }]}>
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={{ fontSize: 14, fontWeight: '600', color: Colors.accentDark }}>
-              ✏️ Khác (nhập tự do)
-            </Text>
-          </TouchableOpacity>
+            {materials.map(m => (
+              <TouchableOpacity
+                key={m._id}
+                style={[S.dropItem, value === m.material_name && S.dropItemSelected]}
+                onPress={() => handleSelect(m.material_name)}
+              >
+                <Text style={[S.dropItemText, value === m.material_name && S.dropItemTextSelected]}>
+                  {m.material_name}
+                </Text>
+                {value === m.material_name && (
+                  <Text style={{ color: Colors.primary, fontSize: 14 }}>✓</Text>
+                )}
+              </TouchableOpacity>
+            ))}
+
+            {/* Option "Khác" — nhập tự do */}
+            <TouchableOpacity
+              style={[S.dropItem, { borderBottomWidth: 0, backgroundColor: Colors.accent + '15' }]}
+              onPress={() => handleSelect('__other__')}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: Colors.accentDark }}>
+                ✏️ Khác (nhập tự do)
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
         </View>
       )}
 
