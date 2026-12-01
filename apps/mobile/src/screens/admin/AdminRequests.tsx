@@ -225,7 +225,9 @@ export default function AdminRequests() {
           <View style={M.sheet}>
             <Text style={M.title}>Lý do từ chối</Text>
             <Text style={M.subtitle} numberOfLines={2}>
-              "{rejectTarget?.title}"
+              "{rejectTarget?.title?.trim() || (rejectTarget?.type === 'salary_advance'
+                ? `Ứng Lương - ${rejectTarget?.payload?.date ?? '—'}`
+                : '—')}"
             </Text>
             <TextInput
               style={M.input}

@@ -268,7 +268,11 @@ function RequestCard({ item, onPress }: { item: any; onPress: () => void }) {
 
         {/* Title + date */}
         <View style={C.titleBlock}>
-          <Text style={C.title} numberOfLines={1}>{item.title}</Text>
+          <Text style={C.title} numberOfLines={1}>
+            {item.title?.trim() || (item.type === 'salary_advance'
+              ? `Ứng Lương - ${item.payload?.date ?? item.created_at?.slice(0,10) ?? '—'}`
+              : '—')}
+          </Text>
           <Text style={C.date}>{dateStr}</Text>
         </View>
 

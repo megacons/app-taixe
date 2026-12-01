@@ -186,7 +186,11 @@ export default function AdminMobileScreen() {
                   {/* Top row */}
                   <View style={S.reqTop}>
                     <View style={{ flex: 1 }}>
-                      <Text style={S.reqTitle} numberOfLines={1}>{req.title}</Text>
+                      <Text style={S.reqTitle} numberOfLines={1}>
+                        {req.title?.trim() || (req.type === 'salary_advance'
+                          ? `Ứng Lương - ${req.payload?.date ?? req.created_at?.slice(0,10) ?? '—'}`
+                          : '—')}
+                      </Text>
                       <Text style={S.reqMeta}>
                         {req.created_by?.name ?? '—'}  •  {fmtTime(req.created_at)}
                       </Text>
