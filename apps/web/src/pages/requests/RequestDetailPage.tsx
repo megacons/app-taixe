@@ -13,6 +13,7 @@ const TYPE_LABEL: Record<string, string> = {
   expense: 'Chi phí', purchase: 'Mua hàng',
   additional_trip: 'Thêm chuyến', attendance_adjustment: 'Đổi giờ',
   reward: 'Khen thưởng', discipline: 'Kỷ luật',
+  trip_delete: 'Xóa chuyến',
 };
 
 const PAYLOAD_KEY_LABEL: Record<string, string> = {
@@ -23,6 +24,8 @@ const PAYLOAD_KEY_LABEL: Record<string, string> = {
   amount: 'Số tiền', purpose: 'Mục đích', repay_date: 'Ngày hoàn trả',
   description: 'Mô tả', category: 'Danh mục', date: 'Ngày',
   check_in_time: 'Giờ vào', check_out_time: 'Giờ ra',
+  trip_count: 'Số chuyến xóa', trip_summary: 'Chi tiết chuyến',
+  trip_ids: 'ID các chuyến',
 };
 
 const fmtKey = (k: string) =>
@@ -59,7 +62,7 @@ export default function RequestDetailPage() {
   const canApprove = () => {
     if (!user || !request || request.status !== 'pending') return false;
     const FINANCIAL = ['salary_advance', 'expense', 'purchase', 'reward', 'discipline'];
-    const OPERATIONAL = ['attendance_adjustment', 'leave', 'additional_trip'];
+    const OPERATIONAL = ['attendance_adjustment', 'leave', 'additional_trip', 'trip_delete'];
     if (user.role === 'coordinator' && FINANCIAL.includes(request.type)) return false;
     if (user.role === 'accountant' && OPERATIONAL.includes(request.type)) return false;
     return ['coordinator', 'accountant', 'manager'].includes(user.role);
