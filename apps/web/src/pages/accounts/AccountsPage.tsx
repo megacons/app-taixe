@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import {
-  PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, TruckIcon,
+  PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon,
   EyeIcon, EyeSlashIcon,
 } from '@heroicons/react/24/outline';
 import { useForm } from 'react-hook-form';
@@ -486,15 +486,15 @@ function DriversTab({ canEdit = true, canAdd = true }: { canEdit?: boolean; canA
           <table className="table">
             <thead>
               <tr>
-                <th>Tài xế</th><th>Mã NV</th><th>Xe được gán</th>
+                <th>Tài xế</th><th>Mã NV</th>
                 <th>Ngày vào</th><th>Trạng thái</th>
                 <th className="text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {loading && <tr><td colSpan={6} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={5} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
               {!loading && drivers.length === 0 && (
-                <tr><td colSpan={6} className="text-center py-12">
+                <tr><td colSpan={5} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2 text-gray-400">
                     <span className="text-4xl">👤</span><p className="text-sm">Chưa có tài xế nào</p>
                   </div>
@@ -523,33 +523,16 @@ function DriversTab({ canEdit = true, canAdd = true }: { canEdit?: boolean; canA
                       </div>
                       <div>
                         <p className="font-semibold text-gray-900 text-sm">{d.full_name}</p>
-                        {d.vehicle_id && (
-                          <p className="text-xs font-bold text-primary mt-0.5">{d.vehicle_id.license_plate}</p>
-                        )}
                       </div>
                     </div>
                   </td>
                   <td className="text-sm text-gray-600">{d.employee_id ?? '—'}</td>
-                  <td>
-                    {d.vehicle_id
-                      ? d.vehicle_id.status === 'maintenance'
-                        ? <span className="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">🔧 {d.vehicle_id.license_plate} — Bảo dưỡng</span>
-                        : d.vehicle_id.status === 'inactive' || d.vehicle_id.status === 'broken'
-                          ? <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">⛔ {d.vehicle_id.license_plate} — Không HĐ</span>
-                          : <span className="badge badge-info">{d.vehicle_id.license_plate}</span>
-                      : <span className="text-gray-400 text-xs">Chưa gán</span>}
-                  </td>
                   <td className="text-sm text-gray-600">
                     {d.join_date ? format(parseISO(d.join_date), 'dd/MM/yyyy', { locale: vi }) : '—'}
                   </td>
                   <td><StatusBadge status={d.status} /></td>
                   <td>
                     <div className="flex items-center justify-end gap-1">
-                      {/* Gán xe — coordinator và accountant cũng được phép */}
-                      <button onClick={() => openAssign(d)} title="Gán xe"
-                        className="p-1.5 rounded-lg text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition-colors">
-                        <TruckIcon className="w-4 h-4" />
-                      </button>
                       {canEdit && (<>
                         <button onClick={() => openEdit(d)} title="Sửa"
                           className="p-1.5 rounded-lg text-gray-500 hover:bg-yellow-50 hover:text-yellow-600 transition-colors">
