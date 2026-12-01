@@ -80,7 +80,7 @@ export default function SalaryAdvanceScreen() {
             error={errors.date}
           />
 
-          <Field label="Tiêu đề" value={form.title} onChangeText={f('title')} placeholder="Để trống = 'Ứng Lương - {ngày}'" error={errors.title} />
+          <Field label="Tiêu đề" value={form.title} onChangeText={f('title')} placeholder="Nhập tiêu đề" error={errors.title} />
 
           {/* Số tiền — format có dấu chấm ngàn */}
           <View style={styles.fieldGroup}>
