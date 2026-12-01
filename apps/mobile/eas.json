@@ -19,7 +19,7 @@
       "ios": {
         "simulator": false,
         "distribution": "store",
-        "scheme": "NamThanhDriver"
+        "scheme": "namthanhmobile"
       },
       "env": {
         "API_URL": "https://app-taixe.onrender.com",
