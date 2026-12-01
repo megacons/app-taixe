@@ -79,6 +79,7 @@ export default function TripDetailScreen() {
         const d = new Date(trip.trip_date);
         return d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric', hour12: false });
       })() },
+    { label: 'Xe', value: trip.vehicle_id?.license_plate || '—' },
     { label: 'Vật liệu', value: trip.material_name },
     { label: 'Nơi lấy', value: trip.pickup_location },
     { label: 'Nơi đổ', value: trip.drop_location },
