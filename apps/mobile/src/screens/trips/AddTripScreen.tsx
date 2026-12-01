@@ -903,24 +903,31 @@ function VehiclePicker({
       </TouchableOpacity>
 
       {open && (
-        <View style={S.dropdown}>
-          {vehicles.length === 0 && (
+        <View style={[S.dropdown, { maxHeight: 220 }]}>
+          {vehicles.length === 0 ? (
             <View style={S.dropItem}>
               <Text style={[S.dropItemText, { color: Colors.gray400 }]}>Không có xe nào</Text>
             </View>
-          )}
-          {vehicles.map(v => (
-            <TouchableOpacity
-              key={v._id}
-              style={[S.dropItem, value === v._id && S.dropItemSelected]}
-              onPress={() => { onChange(v._id); setOpen(false); }}
+          ) : (
+            <ScrollView
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
             >
-              <Text style={[S.dropItemText, value === v._id && S.dropItemTextSelected]}>
-                {v.license_plate}{v.brand ? ` — ${v.brand}` : ''}
-              </Text>
-              {value === v._id && <Text style={{ color: Colors.primary }}>✓</Text>}
-            </TouchableOpacity>
-          ))}
+              {vehicles.map(v => (
+                <TouchableOpacity
+                  key={v._id}
+                  style={[S.dropItem, value === v._id && S.dropItemSelected]}
+                  onPress={() => { onChange(v._id); setOpen(false); }}
+                >
+                  <Text style={[S.dropItemText, value === v._id && S.dropItemTextSelected]}>
+                    {v.license_plate}{v.brand ? ` — ${v.brand}` : ''}
+                  </Text>
+                  {value === v._id && <Text style={{ color: Colors.primary }}>✓</Text>}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
         </View>
       )}
     </View>
