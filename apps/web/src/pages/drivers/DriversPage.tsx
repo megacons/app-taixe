@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   PlusIcon, MagnifyingGlassIcon, PencilIcon,
-  TrashIcon, TruckIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -53,10 +53,6 @@ export default function DriversPage() {
   const [editing, setEditing]   = useState<Driver | null>(null);
   const [delTarget, setDelTarget] = useState<Driver | null>(null);
   const [delLoading, setDelLoading] = useState(false);
-  const [assignTarget, setAssignTarget] = useState<Driver | null>(null);
-  const [vehicles, setVehicles] = useState<any[]>([]);
-  const [assignVehicle, setAssignVehicle] = useState('');
-  const [assignLoading, setAssignLoading] = useState(false);
   const [saving, setSaving]     = useState(false);
 
   // Ngày nghỉ tháng hiện tại — map driverId → số ngày nghỉ
@@ -142,29 +138,6 @@ export default function DriversPage() {
     }
   };
 
-  /* ── Assign vehicle ── */
-  const openAssign = async (d: Driver) => {
-    setAssignTarget(d);
-    setAssignVehicle(d.vehicle_id?._id ?? '');
-    const res = await api.get('/vehicles', { params: { status: 'active', limit: 100 } });
-    setVehicles(res.data.data?.vehicles ?? []);
-  };
-
-  const handleAssign = async () => {
-    if (!assignTarget || !assignVehicle) return;
-    setAssignLoading(true);
-    try {
-      await api.post(`/drivers/${assignTarget._id}/assign-vehicle`, { vehicle_id: assignVehicle });
-      toast.success('Đã cập nhật xe mặc định');
-      setAssignTarget(null);
-      refetch();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? 'Gán xe thất bại');
-    } finally {
-      setAssignLoading(false);
-    }
-  };
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearch(searchInput);
@@ -224,7 +197,6 @@ export default function DriversPage() {
               <tr>
                 <th>Tài xế</th>
                 <th>Mã NV</th>
-                <th>Xe mặc định</th>
                 <th>Ngày vào</th>
                 <th>Trạng thái</th>
                 <th className="text-center">Nghỉ T{curMonth}/{curYear}</th>
@@ -234,14 +206,14 @@ export default function DriversPage() {
             <tbody className="divide-y divide-gray-100">
               {loading && (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-gray-400">
+                  <td colSpan={6} className="text-center py-10 text-gray-400">
                     Đang tải...
                   </td>
                 </tr>
               )}
               {!loading && drivers.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center py-12">
+                  <td colSpan={6} className="text-center py-12">
                     <div className="flex flex-col items-center gap-2 text-gray-400">
                       <span className="text-4xl">👤</span>
                       <p className="text-sm">Chưa có tài xế nào</p>
@@ -263,13 +235,6 @@ export default function DriversPage() {
                     </div>
                   </td>
                   <td className="text-sm text-gray-600">{d.employee_id ?? '—'}</td>
-                  <td>
-                    {d.vehicle_id ? (
-                      <span className="badge badge-info">{d.vehicle_id.license_plate}</span>
-                    ) : (
-                      <span className="text-gray-400 text-xs">Chưa gán</span>
-                    )}
-                  </td>
                   <td className="text-sm text-gray-600">
                     {d.join_date ? format(parseISO(d.join_date), 'dd/MM/yyyy', { locale: vi }) : '—'}
                   </td>
@@ -285,13 +250,6 @@ export default function DriversPage() {
                   </td>
                   <td>
                     <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => openAssign(d)}
-                        title="Gán xe"
-                        className="p-1.5 rounded-lg text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                      >
-                        <TruckIcon className="w-4 h-4" />
-                      </button>
                       <button
                         onClick={() => openEdit(d)}
                         title="Sửa"
@@ -420,42 +378,6 @@ export default function DriversPage() {
               placeholder="example@gmail.com"
             />
           </div>
-        </div>
-      </Modal>
-
-      {/* ── Assign vehicle modal ── */}
-      <Modal
-        open={!!assignTarget}
-        onClose={() => setAssignTarget(null)}
-        title={`Xe mặc định — ${assignTarget?.full_name ?? ''}`}
-        size="sm"
-        footer={
-          <>
-            <button onClick={() => setAssignTarget(null)} className="btn-outline text-sm px-4 py-2">Hủy</button>
-            <button
-              onClick={handleAssign}
-              disabled={!assignVehicle || assignLoading}
-              className="btn-primary text-sm px-4 py-2"
-            >
-      {assignLoading ? 'Đang lưu...' : 'Lưu'}
-            </button>
-          </>
-        }
-      >
-        <div>
-          <label className="form-label">Chọn xe</label>
-          <select
-            className="form-select"
-            value={assignVehicle}
-            onChange={e => setAssignVehicle(e.target.value)}
-          >
-            <option value="">-- Chọn xe --</option>
-            {vehicles.map(v => (
-              <option key={v._id} value={v._id}>
-                {v.license_plate} — {v.brand} {v.model}
-              </option>
-            ))}
-          </select>
         </div>
       </Modal>
 
