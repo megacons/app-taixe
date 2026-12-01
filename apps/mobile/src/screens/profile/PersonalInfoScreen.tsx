@@ -230,7 +230,6 @@ export default function PersonalInfoScreen() {
   const staticRows = driver ? [
     { icon: '👤', label: 'Họ và tên',    value: driver.full_name },
     { icon: '🪪', label: 'Số CCCD',      value: driver.id_number || driver.id_card },
-    { icon: '🚛', label: 'Biển số xe',   value: driver.vehicle_id?.license_plate },
     { icon: '💼', label: 'Mã nhân viên', value: driver.employee_id },
     { icon: '📆', label: 'Ngày vào làm', value: fmtDate(driver.hire_date || driver.join_date) },
   ] : [];

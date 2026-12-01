@@ -21,7 +21,6 @@ import TripDetailScreen from '@/screens/trips/TripDetailScreen';
 import TodayTripsScreen from '@/screens/trips/TodayTripsScreen';
 import MyTripsScreen from '@/screens/trips/MyTripsScreen';
 import PersonalInfoScreen from '@/screens/profile/PersonalInfoScreen';
-import VehicleInfoScreen  from '@/screens/profile/VehicleInfoScreen';
 import PayslipScreen      from '@/screens/profile/PayslipScreen';
 import ForgotPasswordScreen from '@/screens/auth/ForgotPasswordScreen';
 import LeaveBalanceScreen from '@/screens/profile/LeaveBalanceScreen';
@@ -69,7 +68,6 @@ export type RootStackParamList = {
   AdminDriverDetail: { driverId: string };
   PersonalInfo: undefined;
   LeaveBalance: undefined;
-  VehicleInfo:  undefined;
   Payslip:      undefined;
   TodayTrips: { date?: string; month?: number; year?: number } | undefined;
   MyTrips: undefined;
@@ -162,7 +160,6 @@ export default function Navigation() {
             <Stack.Screen name="TodayTrips" component={TodayTripsScreen} />
             <Stack.Screen name="MyTrips" component={MyTripsScreen} />
             <Stack.Screen name="PersonalInfo"  component={PersonalInfoScreen} />
-            <Stack.Screen name="VehicleInfo"   component={VehicleInfoScreen} />
             <Stack.Screen name="Payslip"       component={PayslipScreen} />
             <Stack.Screen name="LeaveBalance"  component={LeaveBalanceScreen} />
           </>
@@ -178,7 +175,6 @@ export default function Navigation() {
             <Stack.Screen name="Profile"       component={ProfileScreen} />
             <Stack.Screen name="TodayTrips" component={TodayTripsScreen} />
             <Stack.Screen name="PersonalInfo"  component={PersonalInfoScreen} />
-            <Stack.Screen name="VehicleInfo"   component={VehicleInfoScreen} />
             <Stack.Screen name="Payslip"       component={PayslipScreen} />
             <Stack.Screen name="LeaveBalance"  component={LeaveBalanceScreen} />
           </>

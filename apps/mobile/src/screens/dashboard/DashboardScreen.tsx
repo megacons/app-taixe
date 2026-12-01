@@ -334,9 +334,6 @@ export default function DashboardScreen() {
           </View>
           <View style={styles.driverInfo}>
             <Text style={styles.driverName}>{user?.name || 'Tài xế'}</Text>
-            <Text style={styles.licensePlate}>
-              Biển số: <Text style={styles.licensePlateValue}>{licensePlate}</Text>
-            </Text>
           </View>
         </TouchableOpacity>
       </View>

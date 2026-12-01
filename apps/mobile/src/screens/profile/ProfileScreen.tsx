@@ -270,7 +270,6 @@ export default function ProfileScreen() {
 
   const staticRows = driver ? [
     { icon: '👤', label: 'Họ và tên',    value: driver.full_name },
-    { icon: '🚛', label: 'Biển số xe',   value: driver.vehicle_id?.license_plate },
     { icon: '💼', label: 'Mã nhân viên', value: driver.employee_id },
     { icon: '📆', label: 'Ngày vào làm', value: fmtDate(driver.hire_date || driver.join_date) },
   ] : [];
