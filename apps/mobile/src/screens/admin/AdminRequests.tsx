@@ -149,12 +149,7 @@ export default function AdminRequests() {
                 <View style={S.cardTop}>
                   <View style={{ flex: 1 }}>
                     <Text style={S.reqTitle} numberOfLines={1}>
-                      {req.created_by?.name ?? '—'} • {(() => {
-                        try {
-                          const d = req.payload?.date ?? req.created_at;
-                          return d ? format(parseISO(d), 'dd/MM/yyyy', { locale: vi }) : format(parseISO(req.created_at), 'dd/MM/yyyy', { locale: vi });
-                        } catch { return ''; }
-                      })()}
+                      {req.created_by?.name ?? '—'}
                     </Text>
                     <Text style={S.reqMeta} numberOfLines={1}>
                       {req.title?.trim()
