@@ -894,32 +894,23 @@ function VehiclePicker({
         activeOpacity={0.8}
       >
         <Text style={selected ? S.inputText : S.placeholder} numberOfLines={1}>
-          {selected
-            ? `${selected.license_plate}`
-            : 'Chọn xe...'
-          }
+          {selected ? `${selected.license_plate}` : 'Chọn xe...'}
         </Text>
         <Text style={S.dropArrow}>{open ? '▴' : '▾'}</Text>
       </TouchableOpacity>
 
       {open && (
-        <View
-          style={S.dropdown}
-          onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onStartShouldSetResponderCapture={() => true}
-          onMoveShouldSetResponderCapture={() => true}
-        >
+        <View style={S.dropdown}>
+          {vehicles.length === 0 ? (
             <View style={S.dropItem}>
               <Text style={[S.dropItemText, { color: Colors.gray400 }]}>Không có xe nào</Text>
             </View>
           ) : (
             <ScrollView
               style={{ maxHeight: 200 }}
-              scrollEnabled
               nestedScrollEnabled
               keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={true}
+              showsVerticalScrollIndicator={false}
             >
               {vehicles.map(v => (
                 <TouchableOpacity
@@ -990,19 +981,12 @@ function MaterialPicker({
       </TouchableOpacity>
       {/* Dropdown list */}
       {open && (
-        <View
-          style={S.dropdown}
-          onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onStartShouldSetResponderCapture={() => true}
-          onMoveShouldSetResponderCapture={() => true}
-        >
+        <View style={S.dropdown}>
           <ScrollView
             style={{ maxHeight: 200 }}
-            scrollEnabled
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={true}
+            showsVerticalScrollIndicator={false}
           >
             {materials.map(m => (
               <TouchableOpacity
