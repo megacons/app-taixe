@@ -890,7 +890,7 @@ function VehiclePicker({
     <View>
       <TouchableOpacity
         style={[S.input, S.row]}
-        onPress={() => setOpen(!open)}
+        onPress={() => setOpen(v => !v)}
         activeOpacity={0.8}
       >
         <Text style={selected ? S.inputText : S.placeholder} numberOfLines={1}>
@@ -979,15 +979,14 @@ function MaterialPicker({
       {/* Nút mở dropdown */}
       <TouchableOpacity
         style={[S.input, S.row]}
-        onPress={() => { setOpen(true); setCustomMode(false); }}
+        onPress={() => { setOpen(v => !v); setCustomMode(false); }}
         activeOpacity={0.8}
       >
         <Text style={value ? S.inputText : S.placeholder} numberOfLines={1}>
           {displayLabel}
         </Text>
-        <Text style={S.dropArrow}>▾</Text>
+        <Text style={S.dropArrow}>{open ? '▴' : '▾'}</Text>
       </TouchableOpacity>
-
       {/* Dropdown list */}
       {open && (
         <View
