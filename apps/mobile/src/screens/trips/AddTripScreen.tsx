@@ -895,7 +895,7 @@ function VehiclePicker({
       >
         <Text style={selected ? S.inputText : S.placeholder} numberOfLines={1}>
           {selected
-            ? `${selected.license_plate}${selected.brand ? ` — ${selected.brand}` : ''}`
+            ? `${selected.license_plate}`
             : 'Chọn xe...'
           }
         </Text>
@@ -927,7 +927,7 @@ function VehiclePicker({
                   onPress={() => { onChange(v._id); setOpen(false); }}
                 >
                   <Text style={[S.dropItemText, value === v._id && S.dropItemTextSelected]}>
-                    {v.license_plate}{v.brand ? ` — ${v.brand}` : ''}
+                    {v.license_plate}
                   </Text>
                   {value === v._id && <Text style={{ color: Colors.primary }}>✓</Text>}
                 </TouchableOpacity>
