@@ -148,7 +148,13 @@ export default function MyTripsScreen() {
       const tripIds = Array.from(selectedIds);
       const selectedTrips = trips.filter(t => tripIds.includes(t._id));
       const tripSummary = selectedTrips
-        .map(t => `#${t.trip_number ?? '?'} ${t.pickup_location} → ${t.drop_location}`)
+        .map(t => {
+          // Ngày VN từ UTC
+          const utcMs = new Date(t.trip_date).getTime() + 7 * 60 * 60 * 1000;
+          const d = new Date(utcMs);
+          const dateStr = `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`;
+          return `${t.pickup_location} → ${t.drop_location} (${dateStr})`;
+        })
         .join(', ');
 
       await api.post('/requests', {
