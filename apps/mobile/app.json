@@ -19,7 +19,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
       "buildNumber": "17",
-      "scheme": "NamThanhDriver",
+      "scheme": "namthanhmobile",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Driver",
         "NSLocationWhenInUseUsageDescription": "Ứng dụng cần truy cập vị trí để ghi nhận địa điểm chuyến hàng",
