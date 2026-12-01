@@ -86,16 +86,14 @@ export default function MaterialsPage() {
             <thead>
               <tr>
                 <th>Tên vật liệu</th>
-                <th>Mã</th>
-                <th>Danh mục</th>
                 <th>Trạng thái</th>
                 <th className="text-right"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {loading && <tr><td colSpan={5} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={3} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
               {!loading && materials.length === 0 && (
-                <tr><td colSpan={5} className="text-center py-12">
+                <tr><td colSpan={3} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2 text-gray-400">
                     <span className="text-4xl">🪨</span>
                     <p className="text-sm">Chưa có vật liệu nào</p>
@@ -108,8 +106,6 @@ export default function MaterialsPage() {
                   <td>
                     <p className="font-semibold text-sm text-gray-900">{m.material_name}</p>
                   </td>
-                  <td className="text-sm text-gray-500 font-mono">{m.code || '—'}</td>
-                  <td className="text-sm text-gray-600">{m.category || '—'}</td>
                   <td><StatusBadge status={m.status} /></td>
                   <td>
                     <div className="flex justify-end gap-1">

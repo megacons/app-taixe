@@ -141,15 +141,14 @@ export default function VehiclesPage() {
             <thead>
               <tr>
                 <th>Biển số</th>
-                <th>Tài xế</th>
                 <th>Trạng thái</th>
                 <th className="text-right"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {loading && <tr><td colSpan={4} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={3} className="text-center py-10 text-gray-400">Đang tải...</td></tr>}
               {!loading && vehicles.length === 0 && (
-                <tr><td colSpan={4} className="text-center py-12">
+                <tr><td colSpan={3} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2 text-gray-400">
                     <span className="text-4xl">🚛</span>
                     <p className="text-sm">Chưa có xe nào</p>
@@ -161,13 +160,6 @@ export default function VehiclesPage() {
                   <td>
                     <span className="font-bold text-primary text-sm">{v.license_plate}</span>
                     <p className="text-xs text-gray-500 mt-0.5">{v.brand}</p>
-                  </td>
-                  <td>
-                    {v.assigned_driver ? (
-                      <p className="text-sm font-medium text-gray-900">{v.assigned_driver.full_name}</p>
-                    ) : (
-                      <span className="text-gray-400 text-xs">Chưa gán</span>
-                    )}
                   </td>
                   <td><StatusBadge status={v.status} /></td>
                   <td>
