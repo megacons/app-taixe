@@ -1,7 +1,7 @@
 {
   "name": "@namthanh/web",
   "version": "1.0.0",
-  "description": "Nam Thanh Transport Web Admin",
+  "description": "Nam Thanh Transport Web Admin — v2",
   "private": true,
   "type": "module",
   "scripts": {
