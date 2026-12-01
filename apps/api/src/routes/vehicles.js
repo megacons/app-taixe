@@ -225,13 +225,7 @@ router.delete(
         return res.status(404).json({ success: false, message: 'Không tìm thấy xe' });
       }
 
-      // Check if vehicle has assigned driver
-      if (vehicle.assigned_driver) {
-        return res.status(400).json({
-          success: false,
-          message: 'Xe đang được gán cho tài xế. Vui lòng gỡ gán trước khi xóa.',
-        });
-      }
+      // Không còn kiểm tra assigned_driver — tài xế tự chọn xe khi tạo chuyến
 
       await vehicle.softDelete(req.user._id);
 
