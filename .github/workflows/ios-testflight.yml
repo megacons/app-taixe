@@ -6,10 +6,6 @@ on:
     branches: [main]
     paths:
       - 'apps/mobile/**'
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/**'
 
 jobs:
   build-and-deploy:
@@ -53,6 +49,28 @@ jobs:
             }
           }
           CREDS
+
+      - name: Prebuild iOS native project
+        working-directory: apps/mobile
+        env:
+          API_URL: https://app-taixe.onrender.com
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          npx expo prebuild --platform ios --clean --no-install
+
+      - name: Rename iOS target to NamThanhDriver
+        working-directory: apps/mobile/ios
+        run: |
+          # Đổi tên target trong pbxproj từ namthanhmobile → NamThanhDriver
+          find . -name "*.pbxproj" -exec sed -i '' 's/namthanhmobile/NamThanhDriver/g' {} \;
+          find . -name "*.xcscheme" -exec sed -i '' 's/namthanhmobile/NamThanhDriver/g' {} \;
+          # Đổi tên thư mục và file nếu cần
+          if [ -d "namthanhmobile" ]; then mv namthanhmobile NamThanhDriver; fi
+          if [ -f "namthanhmobile.xcodeproj/project.pbxproj" ]; then
+            mv namthanhmobile.xcodeproj NamThanhDriver.xcodeproj
+          fi
+          echo "✅ Renamed target to NamThanhDriver"
+          grep -c "NamThanhDriver" NamThanhDriver.xcodeproj/project.pbxproj || echo "Check rename"
 
       - name: Build iOS with EAS (local credentials)
         working-directory: apps/mobile

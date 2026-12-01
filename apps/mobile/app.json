@@ -1,7 +1,7 @@
 ﻿{
   "expo": {
     "sdkVersion": "58.0.0",
-    "name": "NamThanhDriver",
+    "name": "Nam Thanh Driver",
     "slug": "namthanh-driver",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
       "buildNumber": "17",
-      "scheme": "namthanhmobile",
+      "scheme": "NamThanhDriver",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Driver",
         "NSLocationWhenInUseUsageDescription": "Ứng dụng cần truy cập vị trí để ghi nhận địa điểm chuyến hàng",
