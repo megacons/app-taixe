@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
-      "buildNumber": "26",
+      "buildNumber": "27",
       "scheme": "namthanhmobile",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Driver",

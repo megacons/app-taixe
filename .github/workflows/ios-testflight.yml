@@ -72,6 +72,7 @@ jobs:
             --non-interactive \
             --wait \
             --local \
+            --clear-cache \
             --output /tmp/app.ipa
 
       - name: Upload to TestFlight
