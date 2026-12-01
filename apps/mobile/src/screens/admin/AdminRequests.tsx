@@ -153,7 +153,7 @@ export default function AdminRequests() {
                         try {
                           const d = req.payload?.date ?? req.created_at;
                           return d ? format(parseISO(d), 'dd/MM/yyyy', { locale: vi }) : format(parseISO(req.created_at), 'dd/MM/yyyy', { locale: vi });
-                        } catch { return '—'; }
+                        } catch { return ''; }
                       })()}
                     </Text>
                     <Text style={S.reqMeta} numberOfLines={1}>
