@@ -92,7 +92,6 @@ export default function AdminDrivers() {
                   <View style={{ flex: 1 }}>
                     <Text style={S.name}>{d.full_name}</Text>
                     <Text style={S.phone}>{d.phone}</Text>
-                    <Text style={S.plate}>🚛 {d.vehicle_id?.license_plate ?? 'Chưa gán xe'}</Text>
                   </View>
                 </View>
               </TouchableOpacity>

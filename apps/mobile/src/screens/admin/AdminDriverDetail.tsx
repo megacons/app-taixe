@@ -137,7 +137,6 @@ export default function AdminDriverDetail() {
             {[
               { icon: '🪪', label: 'Mã NV',      value: driver?.employee_id ?? '—' },
               { icon: '📱', label: 'Điện thoại', value: driver?.phone ?? '—' },
-              { icon: '🚛', label: 'Biển số',    value: driver?.vehicle_id?.license_plate ?? 'Chưa gán xe' },
               { icon: '📅', label: 'Ngày vào',   value: driver?.hire_date ? format(parseISO(driver.hire_date), 'dd/MM/yyyy', { locale: vi }) : '—' },
               { icon: '📍', label: 'Địa chỉ',    value: driver?.address ?? '—' },
             ].map(row => (
