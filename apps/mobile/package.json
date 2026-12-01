@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "build:apk": "eas build --platform android --profile preview",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "postinstall": "node -e \"const fs=require('fs'),path=require('path');const pbx=path.join('ios','namthanhmobile.xcodeproj','project.pbxproj');if(fs.existsSync(pbx)){const c=fs.readFileSync(pbx,'utf8');fs.writeFileSync(pbx,c.replace(/namthanhmobile/g,'NamThanhDriver'));console.log('✅ Renamed iOS target to NamThanhDriver');}else{console.log('⚠️ pbxproj not found, skip rename');}\""
   },
   "dependencies": {
     "@expo/apple-utils": "^2.2.1",
