@@ -14,3 +14,23 @@ uploads/attendance/*
 !uploads/avatars/.gitkeep
 !uploads/receipts/.gitkeep
 !uploads/images/.gitkeep
+
+# MongoDB data
+data/mongodb/
+
+# Sensitive files
+*.key
+*.p12
+*.p8
+*.pem
+distribution.key
+create-p12.js
+
+# Docs & misc
+*.docx
+app.json
+Huong_Dan_Su_Dung_*.docx
+
+# Scripts
+scripts/generate-manual.js
+eas.json
