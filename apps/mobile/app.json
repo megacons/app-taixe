@@ -61,6 +61,7 @@
       "versionCode": 2
     },
     "plugins": [
+      "./plugins/renameTarget",
       "expo-location",
       "expo-camera",
       "expo-image-picker",
