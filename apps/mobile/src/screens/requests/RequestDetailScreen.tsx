@@ -116,10 +116,30 @@ export default function RequestDetailScreen() {
         {payloadRows.length > 0 && (
           <View style={S.card}>
             <Text style={S.cardTitle}>Chi tiết</Text>
-            {payloadRows.map(r => (
-              <InfoRow key={r.label} label={r.label} value={r.value}
-                valueStyle={r.highlight ? { color: Colors.primary, fontWeight: '700' } : undefined} />
-            ))}
+            {request.type === 'trip_delete' ? (
+              <>
+                <InfoRow label="Số chuyến xóa"
+                  value={String(request.payload?.trip_count ?? request.payload?.trip_ids?.length ?? '—')}
+                  valueStyle={{ color: Colors.primary, fontWeight: '700' }} />
+                <InfoRow label="Lý do" value={request.payload?.reason ?? '—'} />
+                {request.payload?.trip_summary && (
+                  <View style={S.tripDeleteBlock}>
+                    <Text style={S.tripDeleteLabel}>Danh sách chuyến</Text>
+                    {String(request.payload.trip_summary).split(',').map((trip: string, i: number) => (
+                      <View key={i} style={S.tripDeleteRow}>
+                        <Text style={S.tripDeleteBullet}>{i + 1}.</Text>
+                        <Text style={S.tripDeleteText}>{trip.trim()}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </>
+            ) : (
+              payloadRows.map(r => (
+                <InfoRow key={r.label} label={r.label} value={r.value}
+                  valueStyle={r.highlight ? { color: Colors.primary, fontWeight: '700' } : undefined} />
+              ))
+            )}
           </View>
         )}
 
@@ -349,6 +369,26 @@ const S = StyleSheet.create({
   cardTitle: {
     fontSize: 13, fontWeight: '700', color: Colors.gray500,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12,
+  },
+
+  tripDeleteBlock: {
+    marginTop: 12, paddingTop: 12,
+    borderTopWidth: 1, borderTopColor: Colors.gray100,
+  },
+  tripDeleteLabel: {
+    fontSize: 12, fontWeight: '700', color: Colors.gray500,
+    textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8,
+  },
+  tripDeleteRow: {
+    flexDirection: 'row', gap: 6, paddingVertical: 6,
+    borderBottomWidth: 1, borderBottomColor: Colors.gray100,
+    alignItems: 'flex-start',
+  },
+  tripDeleteBullet: {
+    fontSize: 13, fontWeight: '700', color: Colors.primary, width: 20,
+  },
+  tripDeleteText: {
+    flex: 1, fontSize: 13, color: Colors.gray800, lineHeight: 18,
   },
 
   row: {
