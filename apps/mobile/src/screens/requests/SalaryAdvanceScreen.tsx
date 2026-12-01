@@ -37,7 +37,6 @@ export default function SalaryAdvanceScreen() {
   const validate = () => {
     const e: any = {};
     if (!form.date)             e.date   = 'Vui lòng chọn ngày';
-    if (!form.title.trim())     e.title  = 'Vui lòng nhập tiêu đề';
     if (!form.amount || Number(form.amount) <= 0) e.amount = 'Vui lòng nhập số tiền hợp lệ';
     if (!form.reason.trim())    e.reason = 'Vui lòng nhập lý do';
     setErrors(e);
@@ -49,7 +48,7 @@ export default function SalaryAdvanceScreen() {
     try {
       await api.post('/requests', {
         type: 'salary_advance',
-        title: form.title,
+        title: form.title.trim() || `Ứng Lương - ${format(form.date!, 'dd/MM/yyyy')}`,
         payload: { date: format(form.date!, 'dd/MM/yyyy'), type: form.type, amount: Number(form.amount), reason: form.reason },
       });
       Alert.alert('✅ Đã gửi', 'Yêu cầu tạm ứng đã được gửi, chờ duyệt.', [
@@ -81,7 +80,7 @@ export default function SalaryAdvanceScreen() {
             error={errors.date}
           />
 
-          <Field label="Tiêu đề *" value={form.title} onChangeText={f('title')} placeholder="Nhập tiêu đề yêu cầu" error={errors.title} />
+          <Field label="Tiêu đề" value={form.title} onChangeText={f('title')} placeholder="Để trống = 'Ứng Lương - {ngày}'" error={errors.title} />
 
           {/* Số tiền — format có dấu chấm ngàn */}
           <View style={styles.fieldGroup}>
