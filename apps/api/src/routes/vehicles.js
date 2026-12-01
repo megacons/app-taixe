@@ -12,7 +12,7 @@ const { validate } = require('../middleware/validate');
 router.get(
   '/',
   authenticate,
-  authorize('coordinator', 'accountant', 'manager'),
+  authorize('coordinator', 'accountant', 'manager', 'driver'),
   async (req, res, next) => {
     try {
       const {
