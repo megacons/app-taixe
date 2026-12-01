@@ -2,10 +2,6 @@ name: iOS TestFlight Deploy
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/**'
 
 jobs:
   build-and-deploy:
