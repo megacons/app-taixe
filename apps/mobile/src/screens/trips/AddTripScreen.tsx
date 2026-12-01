@@ -907,8 +907,9 @@ function VehiclePicker({
           style={S.dropdown}
           onStartShouldSetResponder={() => true}
           onMoveShouldSetResponder={() => true}
+          onStartShouldSetResponderCapture={() => true}
+          onMoveShouldSetResponderCapture={() => true}
         >
-          {vehicles.length === 0 ? (
             <View style={S.dropItem}>
               <Text style={[S.dropItemText, { color: Colors.gray400 }]}>Không có xe nào</Text>
             </View>
@@ -993,6 +994,8 @@ function MaterialPicker({
           style={S.dropdown}
           onStartShouldSetResponder={() => true}
           onMoveShouldSetResponder={() => true}
+          onStartShouldSetResponderCapture={() => true}
+          onMoveShouldSetResponderCapture={() => true}
         >
           <ScrollView
             style={{ maxHeight: 200 }}
