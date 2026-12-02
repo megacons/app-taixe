@@ -30,7 +30,8 @@
           "remote-notification",
           "fetch"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "ITSEncryptionExportComplianceCode": "None"
       }
     },
     "android": {
