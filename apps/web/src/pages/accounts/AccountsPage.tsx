@@ -288,15 +288,11 @@ function StaffTab({ canEdit = true, isCoordinator = false }: { canEdit?: boolean
           </div>
           <div>
             <label className="form-label">Vai trò <span className="text-red-500">*</span></label>
-            <select {...register('role', { required: 'Bắt buộc' })} className="form-select"
-              disabled={!!editing && editing._id === currentUser?._id}>
+            <select {...register('role', { required: 'Bắt buộc' })} className="form-select">
               <option value="coordinator">Điều phối</option>
               {!isCoordinator && <option value="manager">Quản lý</option>}
               <option value="employee">Nhân viên</option>
             </select>
-            {editing && editing._id === currentUser?._id && (
-              <p className="text-xs text-gray-400 mt-1">Không thể tự thay đổi vai trò của mình</p>
-            )}
           </div>
           <div>
             <label className="form-label">Trạng thái</label>
