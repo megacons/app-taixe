@@ -78,6 +78,9 @@ export default function DashboardPage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [loading, setLoading]   = useState(true);
   const [topDrivers, setTopDrivers] = useState<any[]>([]);
+  const [driverMonth, setDriverMonth] = useState(now.getMonth() + 1);
+  const [driverYear,  setDriverYear]  = useState(now.getFullYear());
+  const [driverLoading, setDriverLoading] = useState(false);
 
   // So sánh tháng
   const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
@@ -115,6 +118,10 @@ export default function DashboardPage() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  useEffect(() => {
+    loadDriverTrips(driverMonth, driverYear);
+  }, [driverMonth, driverYear]);
 
   useEffect(() => {
     loadChart(weekOffset, chartMode);
@@ -352,6 +359,27 @@ export default function DashboardPage() {
     },
   });
 
+  // Load số chuyến tài xế theo tháng/năm tuỳ chọn
+  const loadDriverTrips = async (month: number, year: number) => {
+    setDriverLoading(true);
+    try {
+      const res = await api.get('/trips', { params: { month, year, limit: 500 } });
+      const trips: any[] = res.data.data?.trips ?? [];
+      const driverMap = new Map<string, { name: string; trips: number }>();
+      trips.forEach((t: any) => {
+        const id   = t.driver_id?._id ?? 'unknown';
+        const name = t.driver_id?.full_name ?? '—';
+        const cur  = driverMap.get(id) ?? { name, trips: 0 };
+        driverMap.set(id, { name, trips: cur.trips + 1 });
+      });
+      setTopDrivers(Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips));
+    } catch {
+      // silent
+    } finally {
+      setDriverLoading(false);
+    }
+  };
+
   const loadAll = async () => {
     setLoading(true);
     try {
@@ -381,16 +409,7 @@ export default function DashboardPage() {
         active_drivers:      driversRes.data.data?.pagination?.total ?? 0,
       });
 
-      /* Top drivers this month */
-      const driverMap = new Map<string, { name: string; income: number; trips: number }>();
-      monthTrips.forEach((t: any) => {
-        const id   = t.driver_id?._id ?? 'unknown';
-        const name = t.driver_id?.full_name ?? '—';
-        const cur  = driverMap.get(id) ?? { name, income: 0, trips: 0 };
-        driverMap.set(id, { name, income: cur.income + (t.income || 0), trips: cur.trips + 1 });
-      });
-      const sorted = Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips);
-      setTopDrivers(sorted);
+      /* Top drivers this month — handled by loadDriverTrips */
     } catch {
       // silent
     } finally {
@@ -497,10 +516,30 @@ export default function DashboardPage() {
         {/* Top drivers */}
         <div className="card">
           <div className="card-header">
-            <h2 className="font-semibold text-gray-900">Số chuyến tài xế tháng này</h2>
-            <span className="text-xs text-gray-400">{topDrivers.length} tài xế</span>
+            <h2 className="font-semibold text-gray-900">Số chuyến tài xế</h2>
+            <div className="flex items-center gap-1.5">
+              <select
+                className="form-select text-xs py-0.5 h-7 w-24"
+                value={driverMonth}
+                onChange={e => setDriverMonth(Number(e.target.value))}
+              >
+                {Array.from({length:12},(_,i)=>i+1).map(m=>(
+                  <option key={m} value={m}>Tháng {m}</option>
+                ))}
+              </select>
+              <select
+                className="form-select text-xs py-0.5 h-7 w-20"
+                value={driverYear}
+                onChange={e => setDriverYear(Number(e.target.value))}
+              >
+                {Array.from({length:5},(_,i)=>now.getFullYear()-i).map(y=>(
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-400 ml-1">{topDrivers.length} tài xế</span>
+            </div>
           </div>
-          {loading ? (
+          {driverLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-10 bg-gray-50 rounded-lg animate-pulse" />
