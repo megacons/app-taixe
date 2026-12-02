@@ -375,6 +375,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const run = async () => {
       setDriverLoading(true);
+      console.log('[DriverTrips] mode=', chartMode, 'offset=', weekOffset);
       try {
         const today = new Date();
         let params: any = {};
