@@ -6,13 +6,11 @@ const materialSchema = new mongoose.Schema(
     material_name: {
       type: String,
       required: [true, 'Tên vật liệu là bắt buộc'],
-      unique: true,
       trim: true,
       index: true,
     },
     code: {
       type: String,
-      unique: true,
       sparse: true,
       trim: true,
     },

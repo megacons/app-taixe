@@ -224,6 +224,14 @@ mongoose
   .then(async () => {
     console.info('✅ Connected to MongoDB');
 
+    // ── Migration: drop unique index trên material_name (soft delete không tương thích) ──
+    try {
+      const col = mongoose.connection.db.collection('materials');
+      await col.dropIndex('material_name_1').catch(() => {});
+      await col.dropIndex('code_1').catch(() => {});
+      console.info('✅ Migration: dropped unique indexes on materials');
+    } catch (_) {}
+
     // ── Migration: sinh mã nhân viên cho các user chưa có ──
     try {
       const { User } = require('./models');
