@@ -1,0 +1,82 @@
+name: Android APK Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Expo + EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        working-directory: apps/mobile
+        run: npm ci --legacy-peer-deps
+
+      - name: Build Android APK (EAS local)
+        working-directory: apps/mobile
+        env:
+          API_URL: https://app-taixe.onrender.com
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          EXPO_NO_CACHE: 1
+        run: |
+          eas build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --local \
+            --output /tmp/app.apk
+
+      - name: Get version info
+        id: version
+        working-directory: apps/mobile
+        run: |
+          VERSION=$(node -e "const j=require('./app.json'); console.log(j.expo.version)")
+          BUILD=$(node -e "const j=require('./app.json'); console.log(j.expo.android?.versionCode || '1')")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "build=$BUILD" >> $GITHUB_OUTPUT
+          echo "tag=android-v$VERSION-$BUILD-$(date +%Y%m%d)" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Nam Thành Business Android v${{ steps.version.outputs.version }}"
+          body: |
+            ## Tải APK Android
+            
+            **Phiên bản:** ${{ steps.version.outputs.version }}
+            **Ngày build:** ${{ github.run_started_at }}
+            
+            ### Hướng dẫn cài đặt
+            1. Nhấn vào file `.apk` bên dưới để tải
+            2. Trên điện thoại Android: **Cài đặt → Bảo mật → Cho phép cài từ nguồn không rõ**
+            3. Mở file APK vừa tải để cài đặt
+          files: /tmp/app.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
