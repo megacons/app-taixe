@@ -1,12 +1,12 @@
-﻿{
+{
   "expo": {
     "sdkVersion": "58.0.0",
-    "name": "Nam Thanh Driver",
+    "name": "Nam Thanh Business",
     "slug": "namthanh-driver",
     "version": "1.0.15",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "icon": "./assets/icon.jpg",
+    "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.jpg",
       "resizeMode": "contain",
@@ -18,14 +18,14 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
-      "buildNumber": "15",
+      "buildNumber": "16",
       "scheme": "namthanhmobile",
       "infoPlist": {
-        "CFBundleDisplayName": "Nam Thành Driver",
-        "NSLocationWhenInUseUsageDescription": "Ứng dụng cần truy cập vị trí để ghi nhận địa điểm chuyến hàng",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Ứng dụng cần truy cập vị trí nền để theo dõi GPS",
-        "NSCameraUsageDescription": "Ứng dụng cần truy cập camera để chụp ảnh biên nhận",
-        "NSPhotoLibraryUsageDescription": "Ứng dụng cần truy cập thư viện ảnh để tải lên biên nhận",
+        "CFBundleDisplayName": "Nam Thành Business",
+        "NSLocationWhenInUseUsageDescription": "?ng d?ng c?n truy c?p v? tr� d? ghi nh?n d?a di?m chuy?n h�ng",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "?ng d?ng c?n truy c?p v? tr� n?n d? theo d�i GPS",
+        "NSCameraUsageDescription": "?ng d?ng c?n truy c?p camera d? ch?p ?nh bi�n nh?n",
+        "NSPhotoLibraryUsageDescription": "?ng d?ng c?n truy c?p thu vi?n ?nh d? t?i l�n bi�n nh?n",
         "UIBackgroundModes": [
           "remote-notification",
           "fetch"
@@ -69,7 +69,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/icon.jpg",
+          "icon": "./assets/icon.png",
           "color": "#163797",
           "defaultChannel": "default",
           "sounds": [],
