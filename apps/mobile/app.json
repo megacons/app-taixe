@@ -3,7 +3,7 @@
     "sdkVersion": "58.0.0",
     "name": "Nam Thanh Driver",
     "slug": "namthanh-driver",
-    "version": "1.0.15",
+    "version": "1.0.17",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
