@@ -1,15 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  ActivityIndicator, RefreshControl,
+  ActivityIndicator, RefreshControl, Alert, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import * as ImagePicker from 'expo-image-picker';
 import { Colors } from '@/constants/colors';
 import api from '@/lib/api';
 import { format, parseISO } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useAuthStore } from '@/stores/authStore';
+import { usePhotoWatermark } from '@/hooks/usePhotoWatermark';
 
 const TABS = ['Vào/Ra', 'Bảng công'] as const;
 type Tab = typeof TABS[number];
@@ -24,11 +26,49 @@ export default function AttendanceScreen() {
   const [summary,    setSummary]    = useState<any>(null);
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [checking,   setChecking]   = useState(false); // đang xử lý chấm công
+  const [preview,    setPreview]    = useState<string | null>(null); // ảnh vừa chụp để xem trước
 
   const now = new Date();
   const [month, setMonth] = useState(
     `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   );
+
+  // ── Watermark hook ──
+  const { applyWatermark, WatermarkView } = usePhotoWatermark(async (watermarkedUri) => {
+    // Sau khi watermark xong → upload lên server
+    setPreview(watermarkedUri);
+    try {
+      const isCheckedIn = !!(today?.sessions?.find((s: any) => s.check_in_time && !s.check_out_time))
+        || (today?.check_in_time && !today?.check_out_time);
+
+      const form = new FormData();
+      form.append('photo', {
+        uri:  watermarkedUri,
+        type: 'image/jpeg',
+        name: 'attendance.jpg',
+      } as any);
+
+      if (!isCheckedIn) {
+        // Chấm VÀO
+        await api.post('/attendance/checkin', form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        Alert.alert('✅ Chấm vào thành công', 'Giờ vào ca đã được ghi nhận');
+      } else {
+        // Chấm RA
+        await api.post('/attendance/checkout', form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        Alert.alert('✅ Chấm ra thành công', 'Giờ ra ca đã được ghi nhận');
+      }
+      await load();
+    } catch (e: any) {
+      Alert.alert('Lỗi', e?.response?.data?.message ?? 'Có lỗi xảy ra khi chấm công');
+    } finally {
+      setChecking(false);
+    }
+  });
 
   const load = useCallback(async () => {
     try {
@@ -53,6 +93,25 @@ export default function AttendanceScreen() {
     if (nm < 1)  { nm = 12; ny -= 1; }
     if (nm > 12) { nm = 1;  ny += 1; }
     setMonth(`${ny}-${String(nm).padStart(2, '0')}`);
+  };
+
+  // ── Chụp ảnh chấm công ──
+  const handleCheckin = async () => {
+    if (checking) return;
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Cần quyền camera', 'Vui lòng cấp quyền camera để chấm công');
+      return;
+    }
+    const res = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.8,
+      allowsEditing: false,
+    });
+    if (!res.canceled) {
+      setChecking(true);
+      await applyWatermark(res.assets[0].uri);
+    }
   };
 
   const fmtTime = (d?: string | null) => {
@@ -91,8 +150,18 @@ export default function AttendanceScreen() {
   const allClosed     = everCheckedIn && !openSession;
   const statusColor   = checkedIn ? Colors.success : allClosed ? Colors.error : Colors.gray300;
 
+  // Nút chấm công
+  const btnLabel = checking ? 'Đang xử lý...'
+    : checkedIn   ? '📸 Chấm ra ca'
+    : allClosed   ? '📸 Chấm vào lại'
+    : '📸 Chấm vào ca';
+  const btnColor = checkedIn ? Colors.error : Colors.success;
+
   return (
     <SafeAreaView style={S.safe} edges={['top']}>
+      {/* Watermark layer (ẩn, off-screen) */}
+      <WatermarkView />
+
       {/* Header */}
       <View style={S.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={S.backBtn}>
@@ -129,23 +198,46 @@ export default function AttendanceScreen() {
         <ScrollView
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={S.content}
+          keyboardShouldPersistTaps="handled"
         >
 
           {/* ── Tab Vào/Ra ── */}
           {tab === 'Vào/Ra' && (
             <View style={{ paddingHorizontal: 16 }}>
 
+              {/* NÚT CHẤM CÔNG LỚN */}
+              <TouchableOpacity
+                style={[S.checkBtn, { backgroundColor: btnColor }, checking && { opacity: 0.6 }]}
+                onPress={handleCheckin}
+                disabled={checking}
+                activeOpacity={0.85}
+              >
+                {checking ? (
+                  <ActivityIndicator color={Colors.white} />
+                ) : (
+                  <Text style={S.checkBtnText}>{btnLabel}</Text>
+                )}
+              </TouchableOpacity>
+
+              {/* Preview ảnh vừa chụp */}
+              {preview && (
+                <View style={S.previewBox}>
+                  <Text style={S.previewLabel}>Ảnh chấm công gần nhất</Text>
+                  <Image source={{ uri: preview }} style={S.previewImg} resizeMode="cover" />
+                </View>
+              )}
+
               {/* Card hôm nay */}
               <View style={[S.todayCard, { borderLeftColor: statusColor }]}>
                 <Text style={S.todayTitle}>
-                  Hôm nay, {format(new Date(), 'dd/MM', { locale: vi })}
+                  Hôm nay, {format(new Date(), 'EEEE dd/MM', { locale: vi })}
                 </Text>
 
                 {/* Badge trạng thái */}
                 <View style={[S.statusBadge, { backgroundColor: statusColor + '18' }]}>
                   <View style={[S.statusDot, { backgroundColor: statusColor }]} />
                   <Text style={[S.statusBadgeText, { color: statusColor }]}>
-                    {checkedIn ? 'Đang trong ca' : allClosed ? 'Đã ra ca' : 'Chưa chấm công'}
+                    {checkedIn ? 'Đang trong ca' : allClosed ? 'Đã kết thúc ca' : 'Chưa chấm công'}
                   </Text>
                 </View>
 
@@ -193,14 +285,15 @@ export default function AttendanceScreen() {
                   </View>
                 ) : (
                   <View style={S.emptyToday}>
-                    <Text style={S.emptyTodayText}>Chưa có dữ liệu chấm công hôm nay</Text>
+                    <Text style={S.emptyTodayText}>Nhấn nút chấm công phía trên để bắt đầu</Text>
                   </View>
                 )}
               </View>
 
-              {/* Lịch sử các ngày trước (bỏ hôm nay) */}
+              {/* Lịch sử các ngày trước */}
               {Object.entries(grouped)
                 .filter(([date]) => date !== new Date().toISOString().slice(0, 10))
+                .sort(([a], [b]) => b.localeCompare(a))
                 .map(([date, records]) => {
                   const d        = parseISO(date);
                   const dayLabel = format(d, 'EEEE, dd/MM', { locale: vi });
@@ -219,10 +312,8 @@ export default function AttendanceScreen() {
                                   <Text style={{ fontSize: 16 }}>🟢</Text>
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                  <Text style={S.logName}>{user?.name}</Text>
-                                  <Text style={S.logShift}>
-                                    Vào ca{rSessions.length > 1 ? ` (${si + 1})` : ''} · {r.shift_name ?? 'Ca VP'}
-                                  </Text>
+                                  <Text style={S.logName}>Vào ca{rSessions.length > 1 ? ` (${si + 1})` : ''}</Text>
+                                  <Text style={S.logShift}>{r.shift_name ?? 'Ca VP'}</Text>
                                 </View>
                                 <Text style={[S.logTime, { color: Colors.success }]}>
                                   {fmtTime(s.check_in_time)}
@@ -235,10 +326,8 @@ export default function AttendanceScreen() {
                                   <Text style={{ fontSize: 16 }}>🔴</Text>
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                  <Text style={S.logName}>{user?.name}</Text>
-                                  <Text style={S.logShift}>
-                                    Ra ca{rSessions.length > 1 ? ` (${si + 1})` : ''} · {r.shift_name ?? 'Ca VP'}
-                                  </Text>
+                                  <Text style={S.logName}>Ra ca{rSessions.length > 1 ? ` (${si + 1})` : ''}</Text>
+                                  <Text style={S.logShift}>{r.shift_name ?? 'Ca VP'}</Text>
                                 </View>
                                 <Text style={[S.logTime, { color: Colors.error }]}>
                                   {fmtTime(s.check_out_time)}
@@ -280,9 +369,9 @@ export default function AttendanceScreen() {
                     { label: 'Số giờ đi muộn, về sớm', value: `${summary.late_early_combined_h} giờ ${summary.late_early_combined_m} phút`, arrow: true },
                   ]} />
                   <SummaryGroup rows={[
-                    { label: 'Số lần quên checkin',              value: String(summary.forgot_checkin),  arrow: true, valueColor: summary.forgot_checkin  > 0 ? Colors.warning : undefined },
-                    { label: 'Số lần quên checkout',             value: String(summary.forgot_checkout), arrow: true, valueColor: summary.forgot_checkout > 0 ? Colors.warning : undefined },
-                    { label: 'Số lần quên checkin và checkout',  value: String(summary.forgot_both),     arrow: true, valueColor: summary.forgot_both     > 0 ? Colors.warning : undefined },
+                    { label: 'Số lần quên checkin',             value: String(summary.forgot_checkin),  arrow: true, valueColor: summary.forgot_checkin  > 0 ? Colors.warning : undefined },
+                    { label: 'Số lần quên checkout',            value: String(summary.forgot_checkout), arrow: true, valueColor: summary.forgot_checkout > 0 ? Colors.warning : undefined },
+                    { label: 'Số lần quên checkin và checkout', value: String(summary.forgot_both),     arrow: true, valueColor: summary.forgot_both     > 0 ? Colors.warning : undefined },
                   ]} />
                 </>
               ) : (
@@ -316,7 +405,16 @@ const S = StyleSheet.create({
   tabText:        { fontSize: 14, fontWeight: '600', color: Colors.gray500 },
   tabTextActive:  { color: Colors.primary },
 
-  content:        { paddingTop: 8, paddingBottom: 32 },
+  content:        { paddingTop: 12, paddingBottom: 32 },
+
+  // Nút chấm công lớn
+  checkBtn:       { marginHorizontal: 16, marginBottom: 16, borderRadius: 16, paddingVertical: 18, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8, elevation: 4 },
+  checkBtnText:   { fontSize: 18, fontWeight: '800', color: Colors.white, letterSpacing: 0.3 },
+
+  // Preview ảnh
+  previewBox:     { marginHorizontal: 16, marginBottom: 16, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border },
+  previewLabel:   { fontSize: 11, fontWeight: '600', color: Colors.gray500, padding: 10, paddingBottom: 6 },
+  previewImg:     { width: '100%', height: 180 },
 
   todayCard:      { backgroundColor: Colors.white, borderRadius: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: Colors.border, borderLeftWidth: 4 },
   todayTitle:     { fontSize: 12, fontWeight: '700', color: Colors.gray500, marginBottom: 10, textTransform: 'uppercase' },
@@ -327,13 +425,7 @@ const S = StyleSheet.create({
 
   sessionsBox:    { marginBottom: 4 },
   emptyToday:     { paddingVertical: 12, alignItems: 'center' },
-  emptyTodayText: { fontSize: 13, color: Colors.gray400 },
-
-  statusRow:      { flexDirection: 'row', marginBottom: 14 },
-  timeBox:        { flex: 1, alignItems: 'center', gap: 4 },
-  timeDivider:    { width: 1, backgroundColor: Colors.border, marginVertical: 4 },
-  timeLabel:      { fontSize: 12, color: Colors.gray500, fontWeight: '600' },
-  timeValue:      { fontSize: 20, fontWeight: '800' },
+  emptyTodayText: { fontSize: 13, color: Colors.gray400, textAlign: 'center' },
 
   dayGroup:       { marginBottom: 8 },
   dayHeader:      { fontSize: 12, fontWeight: '700', color: Colors.gray500, paddingVertical: 8, textTransform: 'capitalize' },
