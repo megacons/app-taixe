@@ -3,7 +3,7 @@
     "sdkVersion": "58.0.0",
     "name": "Nam Thanh Driver",
     "slug": "namthanh-driver",
-    "version": "1.0.17",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
-      "buildNumber": "17",
+      "buildNumber": "18",
       "scheme": "namthanhmobile",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Business",
