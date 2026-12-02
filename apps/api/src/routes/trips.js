@@ -80,7 +80,7 @@ router.get('/', authenticate, async (req, res, next) => {
   try {
     const {
       page = 1, limit = 50,
-      date, month, year,
+      date, month, year, from, to,
       status, sort = '-trip_date',
     } = req.query;
 
@@ -91,15 +91,21 @@ router.get('/', authenticate, async (req, res, next) => {
     if (status)   filter.status   = status;
 
     // Filter by date — dùng timezone Việt Nam (UTC+7)
-    if (date) {
-      const VN_OFFSET = 7 * 60 * 60 * 1000;
+    const VN_OFFSET = 7 * 60 * 60 * 1000;
+    if (from && to) {
+      // Lọc theo khoảng ngày (dùng cho tuần)
+      const [fy, fm, fd] = from.split('-').map(Number);
+      const [ty, tm, td] = to.split('-').map(Number);
+      const fromDate = new Date(Date.UTC(fy, fm - 1, fd, 0, 0, 0) - VN_OFFSET);
+      const toDate   = new Date(Date.UTC(ty, tm - 1, td, 23, 59, 59) - VN_OFFSET);
+      filter.trip_date = { $gte: fromDate, $lte: toDate };
+    } else if (date) {
       const [dy, dm, dd] = date.split('-').map(Number);
       const dayStart = new Date(Date.UTC(dy, dm - 1, dd, 0, 0, 0) - VN_OFFSET);
       const dayEnd   = new Date(Date.UTC(dy, dm - 1, dd, 23, 59, 59) - VN_OFFSET);
       filter.trip_date = { $gte: dayStart, $lte: dayEnd };
     } else if (month && year) {
       // Dùng UTC offset thủ công: VN = UTC+7 = +7*60*60*1000 ms
-      const VN_OFFSET = 7 * 60 * 60 * 1000;
       const fromUtc = Date.UTC(parseInt(year), parseInt(month) - 1, 1, 0, 0, 0) - VN_OFFSET;
       const nextM = parseInt(month) === 12 ? 1 : parseInt(month) + 1;
       const nextY = parseInt(month) === 12 ? parseInt(year) + 1 : parseInt(year);
@@ -107,6 +113,11 @@ router.get('/', authenticate, async (req, res, next) => {
       const from = new Date(fromUtc);
       const to   = new Date(toUtc);
       filter.trip_date = { $gte: from, $lt: to };
+    } else if (year && !month) {
+      // Lọc theo cả năm
+      const fromUtc = Date.UTC(parseInt(year), 0, 1, 0, 0, 0) - VN_OFFSET;
+      const toUtc   = Date.UTC(parseInt(year) + 1, 0, 1, 0, 0, 0) - VN_OFFSET;
+      filter.trip_date = { $gte: new Date(fromUtc), $lt: new Date(toUtc) };
     }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
