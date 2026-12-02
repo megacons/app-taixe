@@ -78,9 +78,16 @@ export default function DashboardPage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [loading, setLoading]   = useState(true);
   const [topDrivers, setTopDrivers] = useState<any[]>([]);
-  const [driverMonth, setDriverMonth] = useState(now.getMonth() + 1);
-  const [driverYear,  setDriverYear]  = useState(now.getFullYear());
   const [driverLoading, setDriverLoading] = useState(false);
+
+  // Tính tháng/năm cho widget từ chartMode + weekOffset (sync với biểu đồ bên trái)
+  const chartToday = now;
+  const driverMonth = chartMode === 'month'
+    ? ((chartToday.getMonth() + weekOffset) % 12 + 12) % 12 + 1
+    : chartToday.getMonth() + 1;
+  const driverYear = chartMode === 'month'
+    ? chartToday.getFullYear() + Math.floor((chartToday.getMonth() + weekOffset) / 12)
+    : chartToday.getFullYear();
 
   // So sánh tháng
   const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
@@ -496,26 +503,11 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-header">
             <h2 className="font-semibold text-gray-900">Số chuyến tài xế</h2>
-            <div className="flex items-center gap-1.5">
-              <select
-                className="form-select text-xs py-0.5 h-7 w-24"
-                value={driverMonth}
-                onChange={e => setDriverMonth(Number(e.target.value))}
-              >
-                {Array.from({length:12},(_,i)=>i+1).map(m=>(
-                  <option key={m} value={m}>Tháng {m}</option>
-                ))}
-              </select>
-              <select
-                className="form-select text-xs py-0.5 h-7 w-20"
-                value={driverYear}
-                onChange={e => setDriverYear(Number(e.target.value))}
-              >
-                {Array.from({length:5},(_,i)=>now.getFullYear()-i).map(y=>(
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-              <span className="text-xs text-gray-400 ml-1">{topDrivers.length} tài xế</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">
+                Tháng {driverMonth}/{driverYear}
+              </span>
+              <span className="text-xs text-gray-400">{topDrivers.length} tài xế</span>
             </div>
           </div>
           {driverLoading ? (
