@@ -10,6 +10,14 @@ const OLD = 'namthanhmobile';
 const NEW = 'NamThanhDriver';
 const iosDir = path.join(__dirname, '..', 'ios');
 
+// Đọc buildNumber từ app.json để patch vào CFBundleVersion
+let BUILD_NUMBER = '15';
+try {
+  const appJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app.json'), 'utf8'));
+  BUILD_NUMBER = appJson.expo?.ios?.buildNumber || '15';
+} catch (_) {}
+console.log('  buildNumber from app.json:', BUILD_NUMBER);
+
 if (!fs.existsSync(iosDir)) {
   console.log('⚠️  ios/ folder not found, skip rename');
   process.exit(0);
@@ -242,7 +250,25 @@ if (fs.existsSync(pbxprojPath)) {
   }
 }
 
-// 8. In ra danh sách file trong ios/ để debug
+// 8. Patch CFBundleVersion trong Info.plist để altool gửi đúng build number
+const infoPlistPath = path.join(iosDir, NEW, 'Info.plist');
+if (fs.existsSync(infoPlistPath)) {
+  let plist = fs.readFileSync(infoPlistPath, 'utf8');
+  // Thay CFBundleVersion bằng BUILD_NUMBER
+  const before = plist;
+  plist = plist.replace(
+    /(<key>CFBundleVersion<\/key>\s*<string>)[^<]*(<\/string>)/,
+    '$1' + BUILD_NUMBER + '$2'
+  );
+  if (plist !== before) {
+    fs.writeFileSync(infoPlistPath, plist);
+    console.log('  patched CFBundleVersion in Info.plist →', BUILD_NUMBER);
+  } else {
+    console.log('  CFBundleVersion not found in Info.plist (will be set by Xcode)');
+  }
+}
+
+// 9. In ra danh sách file trong ios/ để debug
 console.log('\n📁 ios/ structure after rename:');
 function listDir(dir, indent) {
   let entries;
