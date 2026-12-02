@@ -12,6 +12,8 @@ import api from '@/lib/api';
 import { format, subDays } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useSocket } from '@/hooks/useSocket';
+import { useAuthStore } from '@/stores/authStore';
+import MyAttendancePage from '@/pages/attendance/MyAttendancePage';
 
 interface KPI {
   total_trips_today: number;
@@ -69,6 +71,23 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function DashboardPage() {
+  const { user } = useAuthStore();
+
+  // Nhân viên thường → hiển thị trang chấm công của mình thay vì dashboard quản lý
+  if (user?.role === 'employee') {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Xin chào, {user.name} 👋</h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {format(new Date(), 'EEEE, dd/MM/yyyy', { locale: vi })}
+          </p>
+        </div>
+        <MyAttendancePage />
+      </div>
+    );
+  }
+
   const navigate = useNavigate();
   const [kpi, setKpi]           = useState<KPI | null>(null);
   const now = new Date();

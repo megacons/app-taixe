@@ -17,6 +17,7 @@ import DashboardPage from '@/pages/dashboard/DashboardPage';
 import AccountsPage from '@/pages/accounts/AccountsPage';
 import ProfilePage from '@/pages/profile/ProfilePage';
 import AttendancePage from '@/pages/attendance/AttendancePage';
+import MyAttendancePage from '@/pages/attendance/MyAttendancePage';
 
 // Driver management
 import DriversPage from '@/pages/drivers/DriversPage';
@@ -60,8 +61,8 @@ function ProtectedRoute({ children, roles }: { children: React.ReactNode; roles?
     return <Navigate to="/login" replace />;
   }
 
-  // driver và employee chỉ dùng được mobile app
-  if (user && (user.role === 'driver' || user.role === 'employee')) {
+  // driver chỉ dùng mobile app, employee dùng web với giao diện riêng
+  if (user && user.role === 'driver') {
     return <Navigate to="/login" replace />;
   }
 
@@ -122,12 +123,22 @@ export default function App() {
             }
           />
 
-          {/* Attendance */}
+          {/* Attendance — admin */}
           <Route
             path="/attendance"
             element={
               <ProtectedRoute roles={['coordinator', 'accountant', 'manager']}>
                 <AttendancePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Attendance — nhân viên tự xem */}
+          <Route
+            path="/my-attendance"
+            element={
+              <ProtectedRoute roles={['employee', 'coordinator', 'accountant', 'manager']}>
+                <MyAttendancePage />
               </ProtectedRoute>
             }
           />

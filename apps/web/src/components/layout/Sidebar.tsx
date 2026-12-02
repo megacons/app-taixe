@@ -44,8 +44,14 @@ const navItems: NavItem[] = [
     path: '/attendance',
     roles: ['coordinator', 'accountant', 'manager'],
   },
-  { label: 'Chuyến xe', icon: ClipboardDocumentListIcon, path: '/trips' },
-  { label: 'Yêu cầu', icon: DocumentTextIcon, path: '/requests' },
+  {
+    label: 'Chấm công',
+    icon: ClipboardDocumentCheckIcon,
+    path: '/my-attendance',
+    roles: ['employee'],
+  },
+  { label: 'Chuyến xe', icon: ClipboardDocumentListIcon, path: '/trips', roles: ['coordinator', 'accountant', 'manager'] },
+  { label: 'Yêu cầu', icon: DocumentTextIcon, path: '/requests', roles: ['coordinator', 'accountant', 'manager'] },
   {
     label: 'Quỹ tài xế',
     icon: BanknotesIcon,
@@ -62,7 +68,7 @@ const navItems: NavItem[] = [
     label: 'Thông báo',
     icon: BellIcon,
     path: '/notifications',
-    roles: ['coordinator', 'accountant', 'manager'],
+    roles: ['coordinator', 'accountant', 'manager', 'employee'],
   },
   {
     label: 'Vật liệu',
@@ -140,7 +146,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     ? 'Điều phối'
                     : user.role === 'accountant'
                       ? 'Kế toán'
-                      : 'Quản lý'}
+                      : user.role === 'employee'
+                        ? 'Nhân viên'
+                        : 'Quản lý'}
               </p>
             </div>
           </div>
