@@ -80,14 +80,23 @@ export default function DashboardPage() {
   const [topDrivers, setTopDrivers] = useState<any[]>([]);
   const [driverLoading, setDriverLoading] = useState(false);
 
-  // Tính tháng/năm cho widget từ chartMode + weekOffset (sync với biểu đồ bên trái)
-  const chartToday = now;
-  const driverMonth = chartMode === 'month'
-    ? ((chartToday.getMonth() + weekOffset) % 12 + 12) % 12 + 1
-    : chartToday.getMonth() + 1;
-  const driverYear = chartMode === 'month'
-    ? chartToday.getFullYear() + Math.floor((chartToday.getMonth() + weekOffset) / 12)
-    : chartToday.getFullYear();
+  // Label cho widget đồng bộ với biểu đồ
+  const driverPeriodLabel = (() => {
+    const today = now;
+    if (chartMode === 'week') {
+      const dow = today.getDay();
+      const daysSinceMonday = dow === 0 ? 6 : dow - 1;
+      const monday = subDays(today, daysSinceMonday - weekOffset * 7);
+      const sunday = subDays(monday, -6);
+      return `${format(monday,'dd/MM')}-${format(sunday,'dd/MM/yyyy')}`;
+    } else if (chartMode === 'month') {
+      const year  = today.getFullYear() + Math.floor((today.getMonth() + weekOffset) / 12);
+      const month = ((today.getMonth() + weekOffset) % 12 + 12) % 12 + 1;
+      return `Tháng ${month}/${year}`;
+    } else {
+      return `Năm ${today.getFullYear() + weekOffset}`;
+    }
+  })();
 
   // So sánh tháng
   const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
@@ -127,8 +136,8 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadDriverTrips(driverMonth, driverYear);
-  }, [driverMonth, driverYear]);
+    loadDriverTrips(chartMode, weekOffset);
+  }, [chartMode, weekOffset]);
 
   useEffect(() => {
     loadChart(weekOffset, chartMode);
@@ -366,11 +375,33 @@ export default function DashboardPage() {
     },
   });
 
-  // Load số chuyến tài xế theo tháng/năm tuỳ chọn
-  const loadDriverTrips = async (month: number, year: number) => {
+  // Load số chuyến tài xế theo khoảng thời gian của biểu đồ
+  const loadDriverTrips = async (mode: 'week' | 'month' | 'year', offset: number) => {
     setDriverLoading(true);
     try {
-      const res = await api.get('/trips', { params: { month, year, limit: 500 } });
+      const today = new Date();
+      let params: any = {};
+
+      if (mode === 'week') {
+        const dow = today.getDay();
+        const daysSinceMonday = dow === 0 ? 6 : dow - 1;
+        const monday = subDays(today, daysSinceMonday - offset * 7);
+        const sunday = subDays(monday, -6);
+        params = {
+          from: monday.toISOString().slice(0, 10),
+          to:   sunday.toISOString().slice(0, 10),
+          limit: 500,
+        };
+      } else if (mode === 'month') {
+        const year  = today.getFullYear() + Math.floor((today.getMonth() + offset) / 12);
+        const month = ((today.getMonth() + offset) % 12 + 12) % 12 + 1;
+        params = { month, year, limit: 500 };
+      } else {
+        const year = today.getFullYear() + offset;
+        params = { year, limit: 500 };
+      }
+
+      const res = await api.get('/trips', { params });
       const trips: any[] = res.data.data?.trips ?? [];
       const driverMap = new Map<string, { name: string; trips: number }>();
       trips.forEach((t: any) => {
@@ -504,9 +535,7 @@ export default function DashboardPage() {
           <div className="card-header">
             <h2 className="font-semibold text-gray-900">Số chuyến tài xế</h2>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500">
-                Tháng {driverMonth}/{driverYear}
-              </span>
+              <span className="text-xs text-gray-500">{driverPeriodLabel}</span>
               <span className="text-xs text-gray-400">{topDrivers.length} tài xế</span>
             </div>
           </div>
