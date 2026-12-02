@@ -1,7 +1,7 @@
 {
   "expo": {
     "sdkVersion": "58.0.0",
-    "name": "Nam Thanh Business",
+    "name": "Nam Thanh Driver",
     "slug": "namthanh-driver",
     "version": "1.0.15",
     "orientation": "portrait",
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
-      "buildNumber": "16",
+      "buildNumber": "17",
       "scheme": "namthanhmobile",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Business",
