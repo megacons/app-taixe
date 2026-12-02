@@ -9,7 +9,7 @@
     "ios": "expo start --ios",
     "build:apk": "eas build --platform android --profile preview",
     "test": "jest --runInBand",
-    "postinstall": "node -e \"const fs=require('fs'),path=require('path');['ios/namthanhmobile.xcodeproj/project.pbxproj','ios/Podfile'].forEach(f=>{if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(c.includes('namthanhmobile')){fs.writeFileSync(f,c.replace(/namthanhmobile/g,'NamThanhDriver'));console.log('✅ Renamed in '+f);}}});const od=path.join('ios','namthanhmobile.xcodeproj'),nd=path.join('ios','NamThanhDriver.xcodeproj');if(fs.existsSync(od)){fs.renameSync(od,nd);console.log('✅ Renamed xcodeproj folder');}const ot=path.join('ios','namthanhmobile'),nt=path.join('ios','NamThanhDriver');if(fs.existsSync(ot)){fs.renameSync(ot,nt);console.log('✅ Renamed ios target folder');}\"
+    "postinstall": "node scripts/rename-ios-target.js"
   },
   "dependencies": {
     "@expo/apple-utils": "^2.2.1",
