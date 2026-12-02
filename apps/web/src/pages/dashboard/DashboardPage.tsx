@@ -389,7 +389,7 @@ export default function DashboardPage() {
         const cur  = driverMap.get(id) ?? { name, income: 0, trips: 0 };
         driverMap.set(id, { name, income: cur.income + (t.income || 0), trips: cur.trips + 1 });
       });
-      const sorted = Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips).slice(0, 5);
+      const sorted = Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips);
       setTopDrivers(sorted);
     } catch {
       // silent
@@ -497,7 +497,8 @@ export default function DashboardPage() {
         {/* Top drivers */}
         <div className="card">
           <div className="card-header">
-            <h2 className="font-semibold text-gray-900">Top tài xế tháng này</h2>
+            <h2 className="font-semibold text-gray-900">Số chuyến tài xế tháng này</h2>
+            <span className="text-xs text-gray-400">{topDrivers.length} tài xế</span>
           </div>
           {loading ? (
             <div className="space-y-3">
@@ -508,19 +509,29 @@ export default function DashboardPage() {
           ) : topDrivers.length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-6">Chưa có dữ liệu</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {topDrivers.map((d, i) => (
-                <div key={d.name} className="flex items-center gap-3">
+                <div key={d.name} className="flex items-center gap-3 py-1">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0
-                    ${i === 0 ? 'bg-yellow-100 text-yellow-700' : i === 1 ? 'bg-gray-100 text-gray-600' : 'bg-orange-50 text-orange-600'}`}>
+                    ${i === 0 ? 'bg-yellow-100 text-yellow-700' : i === 1 ? 'bg-gray-200 text-gray-600' : i === 2 ? 'bg-orange-50 text-orange-600' : 'bg-gray-50 text-gray-400'}`}>
                     {i + 1}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{d.name}</p>
-                    <p className="text-xs text-gray-400">{d.trips} chuyến</p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-sm font-semibold text-primary">{d.trips}</span>
+                    <span className="text-xs text-gray-400 ml-1">chuyến</span>
                   </div>
                 </div>
               ))}
+              {/* Tổng */}
+              <div className="border-t pt-2 mt-1 flex justify-between text-xs text-gray-500 font-medium">
+                <span>Tổng cộng</span>
+                <span className="text-gray-700 font-semibold">
+                  {topDrivers.reduce((s, d) => s + d.trips, 0)} chuyến
+                </span>
+              </div>
             </div>
           )}
         </div>
