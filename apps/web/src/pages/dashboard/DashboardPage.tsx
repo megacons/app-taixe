@@ -137,7 +137,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadDriverTrips(chartMode, weekOffset);
-  }, [chartMode, weekOffset]);
+  }, [chartMode, weekOffset, loadDriverTrips]);
 
   useEffect(() => {
     loadChart(weekOffset, chartMode);
@@ -376,7 +376,7 @@ export default function DashboardPage() {
   });
 
   // Load số chuyến tài xế theo khoảng thời gian của biểu đồ
-  const loadDriverTrips = async (mode: 'week' | 'month' | 'year', offset: number) => {
+  const loadDriverTrips = useCallback(async (mode: 'week' | 'month' | 'year', offset: number) => {
     setDriverLoading(true);
     try {
       const today = new Date();
@@ -416,7 +416,7 @@ export default function DashboardPage() {
     } finally {
       setDriverLoading(false);
     }
-  };
+  }, []);
 
   const loadAll = async () => {
     setLoading(true);
