@@ -120,7 +120,7 @@ export default function VehiclesPage() {
           >
             <div className="relative flex-1">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input className="form-input pl-9" placeholder="Tìm biển số, hãng xe..."
+              <input className="form-input pl-9" placeholder="Tìm biển số..."
                 value={searchInput} onChange={e => setSearchInput(e.target.value)} />
             </div>
             <button type="submit" className="btn-primary px-4">Tìm</button>
@@ -159,7 +159,6 @@ export default function VehiclesPage() {
                 <tr key={v._id}>
                   <td>
                     <span className="font-bold text-primary text-sm">{v.license_plate}</span>
-                    <p className="text-xs text-gray-500 mt-0.5">{v.brand}</p>
                   </td>
                   <td><StatusBadge status={v.status} /></td>
                   <td>
@@ -203,10 +202,6 @@ export default function VehiclesPage() {
             <input {...register('license_plate', { required: 'Bắt buộc' })}
               className="form-input" placeholder="51C-12345" />
             {errors.license_plate && <p className="form-error">{errors.license_plate.message as string}</p>}
-          </div>
-          <div className="col-span-2">
-            <label className="form-label">Hãng xe</label>
-            <input {...register('brand')} className="form-input" placeholder="Hino, Hyundai..." />
           </div>
           <div className="col-span-2">
             <label className="form-label">Trạng thái</label>
