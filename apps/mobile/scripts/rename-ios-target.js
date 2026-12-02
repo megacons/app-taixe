@@ -214,7 +214,35 @@ const schemeXml = `<?xml version="1.0" encoding="UTF-8"?>
 fs.writeFileSync(schemeFile, schemeXml);
 console.log('  wrote shared scheme:', NEW + '.xcscheme', blueprintId ? '(GUID: ' + blueprintId + ')' : '(WARNING: no GUID)');
 
-// 7. In ra danh sách file trong ios/ để debug
+// 7. Fix bundle ID rác trong pbxproj
+// Expo prebuild sinh test target với bundle ID "com.anonymous.-NamThanhDriver"
+// EAS cố gán provisioning profile cho nó → không khớp → build fail
+// Patch tất cả bundle ID rác thành đúng bundle ID
+const CORRECT_BUNDLE_ID = 'com.namthanh.driver';
+const BAD_BUNDLE_PATTERNS = [
+  /com\.anonymous\.-NamThanhDriver/g,
+  /com\.anonymous\.-namthanhmobile/g,
+  /com\.anonymous\.[^"'\s]*/g,
+];
+
+if (fs.existsSync(pbxprojPath)) {
+  let pbx = fs.readFileSync(pbxprojPath, 'utf8');
+  let changed = false;
+  for (const pattern of BAD_BUNDLE_PATTERNS) {
+    if (pattern.test(pbx)) {
+      pbx = pbx.replace(pattern, CORRECT_BUNDLE_ID);
+      changed = true;
+    }
+  }
+  if (changed) {
+    fs.writeFileSync(pbxprojPath, pbx);
+    console.log('  fixed bad bundle IDs in project.pbxproj → ' + CORRECT_BUNDLE_ID);
+  } else {
+    console.log('  bundle IDs in pbxproj OK');
+  }
+}
+
+// 8. In ra danh sách file trong ios/ để debug
 console.log('\n📁 ios/ structure after rename:');
 function listDir(dir, indent) {
   let entries;
