@@ -372,52 +372,40 @@ export default function DashboardPage() {
   });
 
   // Load số chuyến tài xế theo khoảng thời gian của biểu đồ
-  const loadDriverTrips = useCallback(async (mode: 'week' | 'month' | 'year', offset: number) => {
-    setDriverLoading(true);
-    try {
-      const today = new Date();
-      let params: any = {};
-
-      if (mode === 'week') {
-        const dow = today.getDay();
-        const daysSinceMonday = dow === 0 ? 6 : dow - 1;
-        const monday = subDays(today, daysSinceMonday - offset * 7);
-        const sunday = subDays(monday, -6);
-        params = {
-          from: monday.toISOString().slice(0, 10),
-          to:   sunday.toISOString().slice(0, 10),
-          limit: 500,
-        };
-      } else if (mode === 'month') {
-        const year  = today.getFullYear() + Math.floor((today.getMonth() + offset) / 12);
-        const month = ((today.getMonth() + offset) % 12 + 12) % 12 + 1;
-        params = { month, year, limit: 500 };
-      } else {
-        const year = today.getFullYear() + offset;
-        params = { year, limit: 500 };
-      }
-
-      const res = await api.get('/trips', { params });
-      const trips: any[] = res.data.data?.trips ?? [];
-      const driverMap = new Map<string, { name: string; trips: number }>();
-      trips.forEach((t: any) => {
-        const id   = t.driver_id?._id ?? 'unknown';
-        const name = t.driver_id?.full_name ?? '—';
-        const cur  = driverMap.get(id) ?? { name, trips: 0 };
-        driverMap.set(id, { name, trips: cur.trips + 1 });
-      });
-      setTopDrivers(Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips));
-    } catch {
-      // silent
-    } finally {
-      setDriverLoading(false);
-    }
-  }, []);
-
-  // useEffect sync với biểu đồ — đặt SAU khai báo loadDriverTrips
   useEffect(() => {
-    loadDriverTrips(chartMode, weekOffset);
-  }, [chartMode, weekOffset, loadDriverTrips]);
+    const run = async () => {
+      setDriverLoading(true);
+      try {
+        const today = new Date();
+        let params: any = {};
+        if (chartMode === 'week') {
+          const dow = today.getDay();
+          const daysSinceMonday = dow === 0 ? 6 : dow - 1;
+          const monday = subDays(today, daysSinceMonday - weekOffset * 7);
+          const sunday = subDays(monday, -6);
+          params = { from: monday.toISOString().slice(0, 10), to: sunday.toISOString().slice(0, 10), limit: 500 };
+        } else if (chartMode === 'month') {
+          const year  = today.getFullYear() + Math.floor((today.getMonth() + weekOffset) / 12);
+          const month = ((today.getMonth() + weekOffset) % 12 + 12) % 12 + 1;
+          params = { month, year, limit: 500 };
+        } else {
+          params = { year: today.getFullYear() + weekOffset, limit: 500 };
+        }
+        const res = await api.get('/trips', { params });
+        const trips: any[] = res.data.data?.trips ?? [];
+        const driverMap = new Map<string, { name: string; trips: number }>();
+        trips.forEach((t: any) => {
+          const id   = t.driver_id?._id ?? 'unknown';
+          const name = t.driver_id?.full_name ?? '—';
+          const cur  = driverMap.get(id) ?? { name, trips: 0 };
+          driverMap.set(id, { name, trips: cur.trips + 1 });
+        });
+        setTopDrivers(Array.from(driverMap.values()).sort((a, b) => b.trips - a.trips));
+      } catch { /* silent */ }
+      finally { setDriverLoading(false); }
+    };
+    run();
+  }, [chartMode, weekOffset]);
 
   const loadAll = async () => {
     setLoading(true);
