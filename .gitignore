@@ -28,9 +28,7 @@ create-p12.js
 
 # Docs & misc
 *.docx
-app.json
 Huong_Dan_Su_Dung_*.docx
 
 # Scripts
 scripts/generate-manual.js
-eas.json
