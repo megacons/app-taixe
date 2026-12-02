@@ -39,7 +39,7 @@ router.get(
       const [drivers, total] = await Promise.all([
         Driver.find(filter)
           .populate('vehicle_id', 'license_plate brand model')
-          .populate('user_id', 'phone status avatar email')
+          .populate('user_id', 'phone status avatar email role')
           .sort(sort)
           .skip(skip)
           .limit(parseInt(limit))
@@ -47,15 +47,20 @@ router.get(
         Driver.countDocuments(filter),
       ]);
 
+      // Chỉ trả về tài xế có user_id.role === 'driver' (loại bỏ các tài khoản đã đổi sang role khác)
+      const filteredDrivers = drivers.filter(d =>
+        !d.user_id || d.user_id.role === 'driver'
+      );
+
       res.json({
         success: true,
         data: {
-          drivers,
+          drivers: filteredDrivers,
           pagination: {
-            total,
+            total: filteredDrivers.length,
             page: parseInt(page),
             limit: parseInt(limit),
-            totalPages: Math.ceil(total / parseInt(limit)),
+            totalPages: Math.ceil(filteredDrivers.length / parseInt(limit)),
           },
         },
       });

@@ -30,6 +30,7 @@ interface Account {
   role: string;
   status: string;
   last_login: string | null;
+  avatar: string | null;
   employee_id: string | null;
   branch: string | null;
   department: string | null;
@@ -201,9 +202,15 @@ function StaffTab({ canEdit = true, isCoordinator = false }: { canEdit?: boolean
                   {/* Tên nhân viên */}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold flex-shrink-0">
-                        {a.name.charAt(0).toUpperCase()}
-                      </div>
+                      {getImageUrl(a.avatar) ? (
+                        <img src={getImageUrl(a.avatar)!} alt={a.name}
+                          className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                          onError={e => { (e.target as HTMLImageElement).style.display='none'; }} />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold flex-shrink-0">
+                          {a.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
                       <div>
                         <p className="font-semibold text-gray-900 whitespace-nowrap">{a.name}</p>
                         <p className="text-xs text-gray-400">{a.email ?? ''}</p>
