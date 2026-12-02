@@ -136,10 +136,6 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadDriverTrips(chartMode, weekOffset);
-  }, [chartMode, weekOffset, loadDriverTrips]);
-
-  useEffect(() => {
     loadChart(weekOffset, chartMode);
   }, [weekOffset, chartMode]);
 
@@ -417,6 +413,11 @@ export default function DashboardPage() {
       setDriverLoading(false);
     }
   }, []);
+
+  // useEffect sync với biểu đồ — đặt SAU khai báo loadDriverTrips
+  useEffect(() => {
+    loadDriverTrips(chartMode, weekOffset);
+  }, [chartMode, weekOffset, loadDriverTrips]);
 
   const loadAll = async () => {
     setLoading(true);
