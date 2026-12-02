@@ -437,27 +437,6 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* KPI Cards + Compare picker */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-        <p className="text-xs text-gray-500">Tháng hiện tại so với:</p>
-        <div className="flex items-center gap-2">
-          <select className="form-select text-xs py-1 h-8 w-28"
-            value={compareMonth}
-            onChange={e => setCompareMonth(Number(e.target.value))}>
-            {Array.from({length:12},(_,i)=>i+1).map(m=>(
-              <option key={m} value={m}>Tháng {m}</option>
-            ))}
-          </select>
-          <select className="form-select text-xs py-1 h-8 w-24"
-            value={compareYear}
-            onChange={e => setCompareYear(Number(e.target.value))}>
-            {Array.from({length:5},(_,i)=>now.getFullYear()-i).map(y=>(
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {loading
