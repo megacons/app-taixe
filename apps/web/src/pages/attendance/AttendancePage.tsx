@@ -1,11 +1,12 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon,
-  ArrowPathIcon,
+  ArrowPathIcon, PencilSquareIcon, Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
 import { format, parseISO, addWeeks, subWeeks, startOfWeek, endOfWeek } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import api from '@/lib/api';
+import toast from 'react-hot-toast';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
@@ -315,6 +316,18 @@ export default function AttendancePage() {
   const [detailData,   setDetailData]   = useState<any>(null);
   const [detailMonth,  setDetailMonth]  = useState('');
 
+  // Modal điều chỉnh thủ công
+  const [adjustTarget, setAdjustTarget] = useState<{ user: any; date: string; rec: any } | null>(null);
+  const [adjustIn,  setAdjustIn]  = useState('');
+  const [adjustOut, setAdjustOut] = useState('');
+  const [adjustNote, setAdjustNote] = useState('');
+  const [adjustSaving, setAdjustSaving] = useState(false);
+
+  // Modal cấu hình ca làm
+  const [showConfig, setShowConfig] = useState(false);
+  const [config, setConfig] = useState<any>(null);
+  const [configSaving, setConfigSaving] = useState(false);
+
   const { from, to, mon, sun } = getWeekRange(weekBase);
 
   const load = useCallback(async () => {
@@ -354,6 +367,63 @@ export default function AttendancePage() {
     loadDetail(user._id, m);
   };
 
+  // Mở modal điều chỉnh thủ công
+  const openAdjust = (user: any, date: string, rec: any) => {
+    setAdjustTarget({ user, date, rec });
+    // Pre-fill giờ hiện tại nếu có
+    const fmtT = (iso?: string | null) => iso
+      ? new Date(iso).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false })
+      : '';
+    const sessions = rec?.sessions ?? [];
+    const cin  = sessions[0]?.check_in_time  ?? rec?.check_in_time;
+    const cout = sessions[sessions.length - 1]?.check_out_time ?? rec?.check_out_time;
+    setAdjustIn(fmtT(cin));
+    setAdjustOut(fmtT(cout));
+    setAdjustNote('');
+  };
+
+  const saveAdjust = async () => {
+    if (!adjustTarget) return;
+    setAdjustSaving(true);
+    try {
+      await api.put('/attendance/admin/adjust', {
+        user_id:        adjustTarget.user._id,
+        date:           adjustTarget.date,
+        check_in_time:  adjustIn  || null,
+        check_out_time: adjustOut || null,
+        note:           adjustNote || 'Điều chỉnh thủ công bởi admin',
+      });
+      toast.success('Điều chỉnh chấm công thành công');
+      setAdjustTarget(null);
+      load();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? 'Có lỗi xảy ra');
+    } finally {
+      setAdjustSaving(false);
+    }
+  };
+
+  // Load & save cấu hình ca làm
+  const loadConfig = async () => {
+    try {
+      const res = await api.get('/attendance/config');
+      setConfig(res.data.data);
+    } catch (_) {}
+  };
+
+  const saveConfig = async () => {
+    setConfigSaving(true);
+    try {
+      await api.put('/attendance/config', config);
+      toast.success('Cập nhật cấu hình ca làm thành công');
+      setShowConfig(false);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? 'Có lỗi xảy ra');
+    } finally {
+      setConfigSaving(false);
+    }
+  };
+
   const weekLabel = `Tuần ${format(mon, 'w')}/${format(mon, 'yyyy')} (${format(mon, 'dd/MM')} – ${format(sun, 'dd/MM')})`;
 
   return (
@@ -364,9 +434,15 @@ export default function AttendancePage() {
           <h1 className="text-2xl font-bold text-gray-900">Chấm công nhân viên</h1>
           <p className="text-sm text-gray-500 mt-0.5">Xem và theo dõi trạng thái chấm công theo tuần</p>
         </div>
-        <button onClick={load} className="btn-outline gap-2 text-sm">
-          <ArrowPathIcon className="w-4 h-4" /> Làm mới
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => { loadConfig(); setShowConfig(true); }}
+            className="btn-outline gap-2 text-sm">
+            <Cog6ToothIcon className="w-4 h-4" /> Cấu hình ca làm
+          </button>
+          <button onClick={load} className="btn-outline gap-2 text-sm">
+            <ArrowPathIcon className="w-4 h-4" /> Làm mới
+          </button>
+        </div>
       </div>
 
       {/* Toolbar */}
@@ -476,7 +552,18 @@ export default function AttendancePage() {
                     </button>
                   </td>
                   {dates.map((d: string) => (
-                    <AttendanceCell key={d} rec={u.attendance?.[d]} dateStr={d} />
+                    <td key={d} className="px-1 py-1 border border-gray-50 relative group">
+                      <AttendanceCell rec={u.attendance?.[d]} dateStr={d} />
+                      {/* Nút điều chỉnh thủ công — hiện khi hover */}
+                      <button
+                        onClick={() => openAdjust(u, d, u.attendance?.[d])}
+                        title="Điều chỉnh thủ công"
+                        className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 transition-opacity
+                          w-5 h-5 bg-blue-500 hover:bg-blue-600 text-white rounded flex items-center justify-center z-10"
+                      >
+                        <PencilSquareIcon className="w-3 h-3" />
+                      </button>
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -497,6 +584,159 @@ export default function AttendancePage() {
           onClose={() => setDetailUser(null)}
           onMonthChange={m => { setDetailMonth(m); loadDetail(detailUser._id, m); }}
         />
+      )}
+
+      {/* Modal điều chỉnh thủ công */}
+      {adjustTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="px-6 py-4 border-b border-gray-100">
+              <h3 className="font-bold text-gray-900">Điều chỉnh chấm công thủ công</h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {adjustTarget.user.name} — {format(parseISO(adjustTarget.date), 'EEEE, dd/MM/yyyy', { locale: vi })}
+              </p>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    🟢 Giờ vào ca
+                  </label>
+                  <input
+                    type="time" value={adjustIn}
+                    onChange={e => setAdjustIn(e.target.value)}
+                    className="form-input w-full"
+                    placeholder="08:00"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    🔴 Giờ ra ca
+                  </label>
+                  <input
+                    type="time" value={adjustOut}
+                    onChange={e => setAdjustOut(e.target.value)}
+                    className="form-input w-full"
+                    placeholder="17:00"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ghi chú</label>
+                <input
+                  type="text" value={adjustNote}
+                  onChange={e => setAdjustNote(e.target.value)}
+                  className="form-input w-full"
+                  placeholder="VD: Nhân viên quên chấm vào, đã xác nhận có mặt"
+                />
+              </div>
+              {/* Hiện trạng hiện tại */}
+              {adjustTarget.rec && (
+                <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
+                  <p className="font-medium text-gray-700 mb-1">Dữ liệu hiện tại:</p>
+                  <p>Vào: {fmtTime(adjustTarget.rec.check_in_time) ?? '—'} &nbsp;|&nbsp; Ra: {fmtTime(adjustTarget.rec.check_out_time) ?? '—'}</p>
+                </div>
+              )}
+            </div>
+            <div className="px-6 pb-5 flex justify-end gap-3">
+              <button onClick={() => setAdjustTarget(null)} className="btn-outline text-sm px-4 py-2">Hủy</button>
+              <button onClick={saveAdjust} disabled={adjustSaving || (!adjustIn && !adjustOut)}
+                className="btn-primary text-sm px-5 py-2">
+                {adjustSaving ? 'Đang lưu...' : 'Lưu điều chỉnh'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal cấu hình ca làm */}
+      {showConfig && config && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+            <div className="px-6 py-4 border-b border-gray-100">
+              <h3 className="font-bold text-gray-900">Cấu hình ca làm văn phòng</h3>
+              <p className="text-xs text-gray-400 mt-0.5">Áp dụng cho tất cả nhân viên</p>
+            </div>
+            <div className="p-6 space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Giờ bắt đầu ca</label>
+                  <input type="time" value={config.shift_start}
+                    onChange={e => setConfig((c: any) => ({ ...c, shift_start: e.target.value }))}
+                    className="form-input w-full" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Giờ kết thúc ca</label>
+                  <input type="time" value={config.shift_end}
+                    onChange={e => setConfig((c: any) => ({ ...c, shift_end: e.target.value }))}
+                    className="form-input w-full" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Thời gian tính đi trễ (phút)
+                  </label>
+                  <input type="number" min={0} max={60} value={config.late_threshold}
+                    onChange={e => setConfig((c: any) => ({ ...c, late_threshold: parseInt(e.target.value) || 0 }))}
+                    className="form-input w-full" />
+                  <p className="text-xs text-gray-400 mt-1">
+                    VD: 5 → vào sau {config.shift_start?.split(':').map((v: string, i: number) =>
+                      i === 1 ? String(parseInt(v) + config.late_threshold).padStart(2,'0') : v
+                    ).join(':')} mới tính trễ
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Thời gian tính về sớm (phút)
+                  </label>
+                  <input type="number" min={0} max={60} value={config.early_threshold}
+                    onChange={e => setConfig((c: any) => ({ ...c, early_threshold: parseInt(e.target.value) || 0 }))}
+                    className="form-input w-full" />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Ra trước {config.early_threshold} phút so với giờ kết thúc tính về sớm
+                  </p>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Ngày làm việc</label>
+                <div className="flex gap-2 flex-wrap">
+                  {[
+                    { v: 1, l: 'T2' }, { v: 2, l: 'T3' }, { v: 3, l: 'T4' },
+                    { v: 4, l: 'T5' }, { v: 5, l: 'T6' }, { v: 6, l: 'T7' }, { v: 0, l: 'CN' },
+                  ].map(({ v, l }) => {
+                    const checked = (config.work_days ?? [1,2,3,4,5]).includes(v);
+                    return (
+                      <button key={v} type="button"
+                        onClick={() => setConfig((c: any) => ({
+                          ...c,
+                          work_days: checked
+                            ? (c.work_days ?? [1,2,3,4,5]).filter((d: number) => d !== v)
+                            : [...(c.work_days ?? [1,2,3,4,5]), v].sort(),
+                        }))}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+                          checked
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-white text-gray-500 border-gray-200 hover:border-primary'
+                        }`}>
+                        {l}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+            <div className="px-6 pb-5 flex justify-end gap-3">
+              <button onClick={() => setShowConfig(false)} className="btn-outline text-sm px-4 py-2">Hủy</button>
+              <button onClick={saveConfig} disabled={configSaving}
+                className="btn-primary text-sm px-5 py-2">
+                {configSaving ? 'Đang lưu...' : 'Lưu cấu hình'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

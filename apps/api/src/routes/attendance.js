@@ -372,4 +372,132 @@ router.get('/admin/user/:userId', authenticate, authorize('coordinator', 'accoun
   } catch (err) { next(err); }
 });
 
+/**
+ * PUT /attendance/admin/adjust
+ * Admin chỉnh sửa thủ công giờ vào/ra của nhân viên
+ * Body: { user_id, date, check_in_time, check_out_time, note }
+ * - Nếu chưa có record → tạo mới với giờ được nhập
+ * - Nếu đã có → cập nhật session đầu tiên (hoặc tạo session mới nếu chỉ muốn thêm giờ ra)
+ */
+router.put('/admin/adjust', authenticate, authorize('coordinator', 'accountant', 'manager'), async (req, res, next) => {
+  try {
+    const { user_id, date, check_in_time, check_out_time, note, session_index } = req.body;
+    if (!user_id || !date) {
+      return res.status(400).json({ success: false, message: 'Thiếu user_id hoặc date' });
+    }
+
+    const VN_OFFSET = 7 * 60 * 60 * 1000;
+
+    // Chuyển "HH:MM" → Date object theo ngày được chỉ định (timezone VN)
+    const toDateTime = (dateStr, timeStr) => {
+      if (!timeStr) return null;
+      const [h, m] = timeStr.split(':').map(Number);
+      const [y, mo, d] = dateStr.split('-').map(Number);
+      return new Date(Date.UTC(y, mo - 1, d, h, m, 0) - VN_OFFSET);
+    };
+
+    const cinDate  = check_in_time  ? toDateTime(date, check_in_time)  : null;
+    const coutDate = check_out_time ? toDateTime(date, check_out_time) : null;
+
+    let att = await Attendance.findOne({ user_id, date });
+
+    if (!att) {
+      // Tạo record mới
+      att = await Attendance.create({
+        user_id,
+        date,
+        sessions: [{ check_in_time: cinDate, check_out_time: coutDate }],
+        check_in_time:  cinDate,
+        check_out_time: coutDate,
+        status: coutDate ? 'checked_out' : cinDate ? 'checked_in' : 'pending',
+        note: note || 'Điều chỉnh thủ công bởi admin',
+      });
+      return res.json({ success: true, message: 'Tạo bản ghi chấm công thủ công thành công', data: att });
+    }
+
+    // Cập nhật record đã có
+    const idx = session_index !== undefined ? parseInt(session_index) : 0;
+
+    if (!att.sessions || att.sessions.length === 0) {
+      // Không có sessions → tạo session mới từ dữ liệu cũ
+      att.sessions = [{
+        check_in_time:  cinDate ?? att.check_in_time,
+        check_out_time: coutDate ?? att.check_out_time,
+      }];
+    } else if (idx < att.sessions.length) {
+      // Cập nhật session theo index
+      if (cinDate)  att.sessions[idx].check_in_time  = cinDate;
+      if (coutDate) att.sessions[idx].check_out_time = coutDate;
+    } else {
+      // Thêm session mới (trường hợp NV quên chấm vào, chỉ có chấm ra)
+      att.sessions.push({ check_in_time: cinDate, check_out_time: coutDate });
+    }
+
+    // Cập nhật fields tổng hợp
+    const firstSession = att.sessions[0];
+    const lastSession  = att.sessions[att.sessions.length - 1];
+    if (firstSession?.check_in_time)  att.check_in_time  = firstSession.check_in_time;
+    if (lastSession?.check_out_time)  att.check_out_time = lastSession.check_out_time;
+    att.status = att.check_out_time ? 'checked_out' : att.check_in_time ? 'checked_in' : 'pending';
+    if (note) att.note = note;
+
+    await att.save();
+    res.json({ success: true, message: 'Điều chỉnh chấm công thành công', data: att });
+  } catch (err) { next(err); }
+});
+
+/**
+ * GET /attendance/config
+ * Lấy cấu hình ca làm (giờ bắt đầu, kết thúc, thời gian tính đi trễ)
+ */
+router.get('/config', authenticate, async (req, res, next) => {
+  try {
+    const { SystemConfig } = require('../models');
+    const cfg = await SystemConfig.findOne({ key: 'attendance_config' });
+    if (!cfg) {
+      // Trả về giá trị mặc định
+      return res.json({
+        success: true,
+        data: {
+          shift_start:    '08:00',
+          shift_end:      '17:00',
+          late_threshold: 5,       // phút — sau giờ này tính đi trễ (VD: 08:05)
+          early_threshold: 5,      // phút — về trước giờ này tính về sớm
+          work_days: [1,2,3,4,5],  // 1=T2,...,5=T6
+        },
+      });
+    }
+    res.json({ success: true, data: cfg.value });
+  } catch (err) { next(err); }
+});
+
+/**
+ * PUT /attendance/config
+ * Admin cập nhật cấu hình ca làm
+ */
+router.put('/config', authenticate, authorize('manager'), async (req, res, next) => {
+  try {
+    const { SystemConfig } = require('../models');
+    const { shift_start, shift_end, late_threshold, early_threshold, work_days } = req.body;
+
+    await SystemConfig.findOneAndUpdate(
+      { key: 'attendance_config' },
+      {
+        key: 'attendance_config',
+        value: {
+          shift_start:     shift_start    || '08:00',
+          shift_end:       shift_end      || '17:00',
+          late_threshold:  parseInt(late_threshold)  || 5,
+          early_threshold: parseInt(early_threshold) || 5,
+          work_days:       work_days      || [1,2,3,4,5],
+        },
+        label: 'Cấu hình chấm công',
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({ success: true, message: 'Cập nhật cấu hình ca làm thành công' });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;
