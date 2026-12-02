@@ -48,7 +48,6 @@ function patchDir(dir) {
 patchDir(iosDir);
 
 // 2. Rename các file có OLD trong tên (vd: namthanhmobile.entitlements → NamThanhDriver.entitlements)
-//    Làm trong tất cả subfolders
 function renameFilesInDir(dir) {
   let entries;
   try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
@@ -83,7 +82,27 @@ if (fs.existsSync(oldSrc)) {
   console.log('  renamed:', OLD + '/ → ' + NEW + '/');
 }
 
-// 5. Tạo/ghi shared xcscheme (bắt buộc để xcodebuild/fastlane tìm được scheme)
+// 5. Đảm bảo file .entitlements tồn tại (Xcode sẽ fail nếu pbxproj trỏ đến file không có)
+const entitlementsPath = path.join(iosDir, NEW, NEW + '.entitlements');
+if (!fs.existsSync(entitlementsPath)) {
+  // Tạo file entitlements chuẩn cho app có push notifications
+  const entitlementsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>
+`;
+  fs.mkdirSync(path.dirname(entitlementsPath), { recursive: true });
+  fs.writeFileSync(entitlementsPath, entitlementsXml);
+  console.log('  created missing entitlements:', NEW + '/' + NEW + '.entitlements');
+} else {
+  console.log('  entitlements exists:', NEW + '/' + NEW + '.entitlements ✓');
+}
+
+// 6. Tạo/ghi shared xcscheme (bắt buộc để xcodebuild/fastlane tìm được scheme)
 const xcprojDir = path.join(iosDir, NEW + '.xcodeproj');
 const schemesDir = path.join(xcprojDir, 'xcshareddata', 'xcschemes');
 const schemeFile = path.join(schemesDir, NEW + '.xcscheme');
@@ -99,7 +118,6 @@ if (fs.existsSync(pbxprojPath)) {
     blueprintId = m[1];
     console.log('  found BlueprintIdentifier:', blueprintId);
   } else {
-    // fallback: lấy target đầu tiên
     const m2 = pbx.match(/([0-9A-F]{24})\s*\/\*[^*]+\*\/\s*=\s*\{[^{]*isa\s*=\s*PBXNativeTarget/s);
     if (m2) {
       blueprintId = m2[1];
@@ -196,4 +214,21 @@ const schemeXml = `<?xml version="1.0" encoding="UTF-8"?>
 fs.writeFileSync(schemeFile, schemeXml);
 console.log('  wrote shared scheme:', NEW + '.xcscheme', blueprintId ? '(GUID: ' + blueprintId + ')' : '(WARNING: no GUID)');
 
-console.log('✅ Done. Patched ' + patchedCount + ' files.');
+// 7. In ra danh sách file trong ios/ để debug
+console.log('\n📁 ios/ structure after rename:');
+function listDir(dir, indent) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
+  for (const e of entries) {
+    const rel = path.join(dir, e.name).replace(iosDir + path.sep, '');
+    if (e.isDirectory()) {
+      console.log(indent + '📁 ' + e.name + '/');
+      if (indent.length < 4) listDir(path.join(dir, e.name), indent + '  ');
+    } else {
+      console.log(indent + '📄 ' + e.name);
+    }
+  }
+}
+listDir(iosDir, '  ');
+
+console.log('\n✅ Done. Patched ' + patchedCount + ' files.');

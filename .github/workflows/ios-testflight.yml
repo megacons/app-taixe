@@ -65,6 +65,7 @@ jobs:
           EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           EXPO_ASC_API_KEY_PATH: /Users/runner/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
           EXPO_APPLE_TEAM_ID: 7KDFGX98DB
+          EXPO_NO_CACHE: 1
         run: |
           eas build \
             --platform ios \
