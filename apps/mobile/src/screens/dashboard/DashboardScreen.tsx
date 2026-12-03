@@ -971,10 +971,10 @@ const weekStyle = StyleSheet.create({
   dateNum:      { fontSize: 14, fontWeight: '700', color: '#1f2937', marginBottom: 4 },
   dateNumToday: { color: '#163797' },
   dot:          { width: 7, height: 7, borderRadius: 4 },
-  legendRow:    { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#f3f4f6' },
-  legendItem:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendDot:    { width: 7, height: 7, borderRadius: 4 },
-  legendLabel:  { fontSize: 10, color: '#9ca3af' },
+  legendRow:    { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#f3f4f6' },
+  legendItem:   { flexDirection: 'row', alignItems: 'center', marginRight: 10, marginBottom: 4 },
+  legendDot:    { width: 8, height: 8, borderRadius: 4, marginRight: 4 },
+  legendLabel:  { fontSize: 10, color: '#6b7280' },
 });
 
 const styles = StyleSheet.create({
