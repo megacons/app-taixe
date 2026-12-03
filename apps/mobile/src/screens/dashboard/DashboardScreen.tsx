@@ -50,7 +50,6 @@ const FUNCTIONS_EMPLOYEE = [
   { id: 'attendance_checkin', label: 'Chấm công',  icon: '📍', route: 'Attendance',       color: Colors.success },
   { id: 'adj_time',           label: 'Đổi giờ',    icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
   { id: 'salary',             label: 'Tạm ứng',    icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
-  { id: 'my_trips',           label: 'Số chuyến',  icon: '🚚', route: 'MyTrips',          color: Colors.primary },
   { id: 'discipline',         label: 'Kỷ luật',    icon: '⚠️', route: 'DisciplineList',  color: '#c0392b' },
   { id: 'leave',              label: 'Nghỉ phép',  icon: '🏖️', route: 'LeaveRequest',    color: Colors.primary },
   { id: 'history',            label: 'Lịch sử',    icon: '📅', route: 'RequestHistory',  color: Colors.primary },
@@ -603,12 +602,12 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         let dot: 'green' | 'orange' | 'purple' | 'purple_light' | 'red' | 'blue_light' | 'gray' = 'gray';
 
         if (isFuture && !isWeekend) {
-          dot = 'blue_light';
+          dot = 'blue_light'; // chưa đến ca
         } else if (!isFuture && !isWeekend) {
           if (leaveDays.has(dateStr)) {
             dot = 'purple';
           } else if (rec) {
-            const sessions = rec.sessions?.length > 0 ? rec.sessions
+            const sessions: any[] = rec.sessions?.length > 0 ? rec.sessions
               : rec.check_in_time ? [{ check_in_time: rec.check_in_time, check_out_time: rec.check_out_time }]
               : [];
             const firstCin = sessions[0]?.check_in_time ?? rec.check_in_time;
@@ -617,6 +616,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               const cinMins = new Date(firstCin).getHours() * 60 + new Date(firstCin).getMinutes();
               dot = cinMins > (sh * 60 + sm + lateMins) ? 'orange' : 'green';
             } else if (firstCin && !lastCout) {
+              // Chấm vào nhưng chưa chấm ra (kể cả hôm nay)
               dot = 'red';
             }
           }
@@ -636,6 +636,8 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   }, []);
 
   useEffect(() => { loadWeekDots(); }, [loadWeekDots]);
+  // Re-run when today's status changes (checkin/checkout)
+  useEffect(() => { loadWeekDots(); }, [status]);
 
   const loadToday = () => {
     api.get('/attendance/today').then(r => {
@@ -812,13 +814,13 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
           </View>
           <View style={weekStyle.legendRow}>
             {([
-              { color: '#d1d5db', label: 'Khong cham' },
-              { color: '#93c5fd', label: 'Chua den ca' },
-              { color: '#10b981', label: 'Dung gio' },
-              { color: '#f59e0b', label: 'Vao tre/ra som' },
-              { color: '#ef4444', label: 'Chua vao/ra' },
-              { color: '#8b5cf6', label: 'Phep co luong' },
-              { color: '#a78bfa', label: 'Phep khong luong' },
+              { color: '#d1d5db', label: 'Không chấm' },
+              { color: '#93c5fd', label: 'Chưa đến ca' },
+              { color: '#10b981', label: 'Đúng giờ' },
+              { color: '#f59e0b', label: 'Vào trễ/ra sớm' },
+              { color: '#ef4444', label: 'Chưa vào/ra' },
+              { color: '#8b5cf6', label: 'Phép có lương' },
+              { color: '#a78bfa', label: 'Phép không lương' },
             ] as const).map(l => (
               <View key={l.label} style={weekStyle.legendItem}>
                 <View style={[weekStyle.legendDot, { backgroundColor: l.color }]} />
