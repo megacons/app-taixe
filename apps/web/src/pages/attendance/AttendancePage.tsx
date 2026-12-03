@@ -345,6 +345,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
 export default function AttendancePage() {
   const [weekBase,     setWeekBase]     = useState(new Date());
   const [data,         setData]         = useState<any>(null);
+  const [dataKey,      setDataKey]      = useState(0); // Key để force re-render
   const [loading,      setLoading]      = useState(true);
   const [search,       setSearch]       = useState('');
   const [searchInput,  setSearchInput]  = useState('');
@@ -374,6 +375,7 @@ export default function AttendancePage() {
       const freshData = res.data.data;
       // Clone để force React re-render
       setData(JSON.parse(JSON.stringify(freshData)));
+      setDataKey(k => k + 1); // Tăng key để force re-render
       return freshData;
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Lỗi tải dữ liệu chấm công');
@@ -544,7 +546,7 @@ export default function AttendancePage() {
       {/* Table */}
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
+          <table key={dataKey} className="w-full text-sm border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase sticky left-0 bg-gray-50 z-10 min-w-[180px]">
