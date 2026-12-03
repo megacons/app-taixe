@@ -542,7 +542,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   // ── Lịch làm việc tuần ──
   const [weekDots, setWeekDots] = useState<
-    { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'purple' | 'purple_light' | 'red' | 'blue_light' | 'gray'; isToday: boolean }[]
+    { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'red' | 'purple' | 'gray'; isToday: boolean; isFuture: boolean; isWeekend: boolean }[]
   >([]);
   const [shiftConfig, setShiftConfig] = useState<{ shift_start: string; late_threshold: number }>({
     shift_start: '08:00', late_threshold: 5,
@@ -550,9 +550,9 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   const loadWeekDots = useCallback(async () => {
     try {
+      // Lấy config ca làm
       const cfgRes = await api.get('/attendance/config').catch(() => ({ data: { data: null } }));
-      const cfg = cfgRes.data.data ?? { shift_start: '08:00', late_threshold: 5 };
-      setShiftConfig(cfg);
+      const cfg = cfgRes.data.data ?? { shift_start: '08:00', shift_end: '17:00', late_threshold: 5, early_threshold: 5 };
 
       const today = new Date();
       const todayStr = today.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -569,74 +569,103 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         dateStrs.push(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
       }
 
-      const from = dateStrs[0];
+      const monthStr = dateStrs[0].slice(0, 7);
       const [attRes, leaveRes] = await Promise.all([
-        api.get('/attendance/list', { params: { month: from.slice(0, 7) } }).catch(() => ({ data: { data: { list: [] } } })),
-        api.get('/requests', { params: { type: 'leave', status: 'approved', from, to: dateStrs[6], limit: 50 } }).catch(() => ({ data: { data: { requests: [] } } })),
+        api.get('/attendance/list', { params: { month: monthStr } }).catch(() => ({ data: { data: { list: [] } } })),
+        api.get('/requests', {
+          params: { type: 'leave', status: 'approved', from: dateStrs[0], to: dateStrs[6], limit: 50 },
+        }).catch(() => ({ data: { data: { requests: [] } } })),
       ]);
 
+      // Map attendance theo date string
       const attMap: Record<string, any> = {};
-      (attRes.data.data?.list ?? []).forEach((a: any) => { attMap[a.date] = a; });
+      (attRes.data.data?.list ?? []).forEach((a: any) => {
+        if (a.date) attMap[a.date] = a;
+      });
 
+      // Set ngày nghỉ phép
       const leaveDays = new Set<string>();
       (leaveRes.data.data?.requests ?? []).forEach((r: any) => {
-        if (r.start_date && r.end_date) {
-          const s = new Date(r.start_date);
-          const e = new Date(r.end_date);
-          for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
-            leaveDays.add(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
-          }
+        if (!r.start_date || !r.end_date) return;
+        for (let d = new Date(r.start_date); d <= new Date(r.end_date); d.setDate(d.getDate() + 1)) {
+          leaveDays.add(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
         }
       });
 
-      const [sh, sm] = cfg.shift_start.split(':').map(Number);
-      const lateMins = cfg.late_threshold ?? 5;
+      // Parse giờ ca từ config
+      const parseTime = (t: string) => {
+        const [h, m] = (t || '08:00').split(':').map(Number);
+        return h * 60 + (m || 0);
+      };
+      const shiftStartMins = parseTime(cfg.shift_start ?? '08:00');
+      const shiftEndMins   = parseTime(cfg.shift_end   ?? '17:00');
+      const lateMins       = Number(cfg.late_threshold)  || 5;
+      const earlyMins      = Number(cfg.early_threshold) || 5;
 
       const dots = dateStrs.map((dateStr, i) => {
-        const isToday  = dateStr === todayStr;
-        const isFuture = dateStr > todayStr;
-        const rec      = attMap[dateStr];
-        const dow2     = new Date(dateStr + 'T12:00:00').getDay();
-        const isWeekend = dow2 === 0 || dow2 === 6;
+        const isToday   = dateStr === todayStr;
+        const isFuture  = dateStr > todayStr;
+        const rec       = attMap[dateStr];
+        const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-        let dot: 'green' | 'orange' | 'purple' | 'purple_light' | 'red' | 'blue_light' | 'gray' = 'gray';
+        // Ngày tương lai hoặc cuối tuần → không hiện chấm (gray)
+        let dot: 'green' | 'orange' | 'red' | 'purple' | 'gray' = 'gray';
 
-        if (isFuture && !isWeekend) {
-          dot = 'blue_light'; // chưa đến ca
-        } else if (!isFuture && !isWeekend) {
+        if (!isFuture && !isWeekend) {
           if (leaveDays.has(dateStr)) {
             dot = 'purple';
           } else if (rec) {
-            const sessions: any[] = rec.sessions?.length > 0 ? rec.sessions
-              : rec.check_in_time ? [{ check_in_time: rec.check_in_time, check_out_time: rec.check_out_time }]
-              : [];
-            const firstCin = sessions[0]?.check_in_time ?? rec.check_in_time;
-            const lastCout = sessions[sessions.length - 1]?.check_out_time ?? rec.check_out_time;
-            if (firstCin && lastCout) {
-              const cinMins = new Date(firstCin).getHours() * 60 + new Date(firstCin).getMinutes();
-              dot = cinMins > (sh * 60 + sm + lateMins) ? 'orange' : 'green';
-            } else if (firstCin && !lastCout) {
-              // Chấm vào nhưng chưa chấm ra (kể cả hôm nay)
-              dot = 'red';
+            // Lấy sessions
+            const sessions: any[] = rec.sessions?.length > 0
+              ? rec.sessions
+              : rec.check_in_time
+                ? [{ check_in_time: rec.check_in_time, check_out_time: rec.check_out_time }]
+                : [];
+
+            const firstCin  = sessions[0]?.check_in_time ?? null;
+            const lastCout  = sessions[sessions.length - 1]?.check_out_time ?? null;
+
+            if (!firstCin) {
+              dot = 'gray'; // không có check-in
+            } else if (!lastCout) {
+              dot = 'red'; // chấm vào chưa ra
+            } else {
+              // Có cả vào lẫn ra — tính phút
+              const cinTime = new Date(firstCin);
+              const coutTime = new Date(lastCout);
+              const cinMins  = cinTime.getHours() * 60 + cinTime.getMinutes();
+              const coutMins = coutTime.getHours() * 60 + coutTime.getMinutes();
+
+              const isLateIn   = cinMins  > shiftStartMins + lateMins;
+              const isEarlyOut = coutMins < shiftEndMins   - earlyMins;
+
+              if (isLateIn) {
+                dot = 'orange'; // vào trễ (bất kể ra giờ nào)
+              } else if (isEarlyOut) {
+                dot = 'red'; // vào đúng giờ nhưng ra sớm
+              } else {
+                dot = 'green'; // đúng giờ cả vào lẫn ra
+              }
             }
           }
+          // rec === null và không phải tương lai → gray (vắng mặt không giải thích)
         }
 
         return {
-          day: DAY_LABELS[i],
-          date: String(new Date(dateStr + 'T12:00:00').getDate()),
+          day:     DAY_LABELS[i],
+          date:    String(new Date(dateStr + 'T12:00:00').getDate()),
           dateStr,
           dot,
           isToday,
+          isFuture,
+          isWeekend,
         };
       });
 
-      console.log('[WeekDots] dots:', JSON.stringify(dots.map(d => ({ d: d.dateStr, dot: d.dot }))));
-      console.log('[WeekDots] attMap keys:', Object.keys(attMap));
-      console.log('[WeekDots] todayStr:', todayStr);
       setWeekDots(dots);
     } catch (e: any) {
-      console.log('[WeekDots] ERROR:', e?.message, e?.stack);
+      console.log('[WeekDots] error:', e?.message);
     }
   }, []);
 
@@ -802,17 +831,16 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
           <View style={weekStyle.row}>
             {weekDots.map((d) => {
               const dotColor =
-                d.dot === 'green'        ? '#10b981' :
-                d.dot === 'orange'       ? '#f59e0b' :
-                d.dot === 'purple'       ? '#8b5cf6' :
-                d.dot === 'purple_light' ? '#a78bfa' :
-                d.dot === 'red'          ? '#ef4444' :
-                d.dot === 'blue_light'   ? '#93c5fd' : '#d1d5db';
+                d.dot === 'green'  ? '#10b981' :
+                d.dot === 'orange' ? '#f59e0b' :
+                d.dot === 'red'    ? '#ef4444' :
+                d.dot === 'purple' ? '#8b5cf6' :
+                '#d1d5db';
               return (
                 <View key={d.dateStr} style={[weekStyle.cell, d.isToday && weekStyle.cellToday]}>
                   <Text style={[weekStyle.dayLabel, d.isToday && weekStyle.dayLabelToday]}>{d.day}</Text>
                   <Text style={[weekStyle.dateNum, d.isToday && weekStyle.dateNumToday]}>{d.date}</Text>
-                  <View style={[weekStyle.dot, { backgroundColor: dotColor }]} />
+                  <View style={[weekStyle.dot, { backgroundColor: dotColor, opacity: (d.isFuture || d.isWeekend) ? 0 : 1 }]} />
                 </View>
               );
             })}
@@ -820,12 +848,10 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
           <View style={weekStyle.legendRow}>
             {([
               { color: '#d1d5db', label: 'Không chấm' },
-              { color: '#93c5fd', label: 'Chưa đến ca' },
               { color: '#10b981', label: 'Đúng giờ' },
               { color: '#f59e0b', label: 'Vào trễ/ra sớm' },
               { color: '#ef4444', label: 'Chưa vào/ra' },
               { color: '#8b5cf6', label: 'Phép có lương' },
-              { color: '#a78bfa', label: 'Phép không lương' },
             ] as const).map(l => (
               <View key={l.label} style={weekStyle.legendItem}>
                 <View style={[weekStyle.legendDot, { backgroundColor: l.color }]} />
