@@ -833,7 +833,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               <Text style={weekStyle.navArrow}>‹</Text>
             </TouchableOpacity>
             <Text style={weekStyle.title}>
-              {weekOffsetEmp === 0 ? 'Ứch làm việc tuần này' : weekOffsetEmp === -1 ? 'Tuần trước' : (Math.abs(weekOffsetEmp) + ' tuần trước')}
+              {weekOffsetEmp === 0 ? 'Lịch làm việc tuần này' : weekOffsetEmp === -1 ? 'Tuần trước' : (Math.abs(weekOffsetEmp) + ' tuần trước')}
             </Text>
             <TouchableOpacity
               onPress={() => setWeekOffsetEmp(w => Math.min(0, w + 1))}
