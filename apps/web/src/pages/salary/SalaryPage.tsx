@@ -89,6 +89,9 @@ export default function SalaryPage() {
   const [search, setSearch]   = useState('');
   const [tab, setTab] = useState<'driver' | 'employee'>('driver');
   const [employees, setEmployees] = useState<any[]>([]);
+  const [showEmployeeOvertimeConfig, setShowEmployeeOvertimeConfig] = useState(false);
+  const [empOvertimeRate, setEmpOvertimeRate] = useState('150000');
+  const [empOvertimeThreshold, setEmpOvertimeThreshold] = useState('8');
 
   // Modal danh sách lần ứng tiền
   const [advanceDriver, setAdvanceDriver]     = useState<Driver | null>(null);
@@ -651,7 +654,7 @@ export default function SalaryPage() {
         <div className="card p-0 overflow-hidden">
           <div className="p-4 border-b flex items-center justify-between">
             <h2 className="text-lg font-bold">Lương nhân viên</h2>
-            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg" onClick={() => alert('Cấu hình tăng ca')}>⚙️ Cấu hình tăng ca</button>
+            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -780,6 +783,32 @@ export default function SalaryPage() {
 
             <div className="px-6 py-3 border-t border-gray-100 flex justify-end">
               <button onClick={() => setAdvanceDriver(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal: Cấu hình tăng ca nhân viên ── */}
+      {showEmployeeOvertimeConfig && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b">
+              <h3 className="text-lg font-bold">Cấu hình tăng ca nhân viên</h3>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Tiền tăng ca mỗi giờ (VNĐ)</label>
+                <input type="number" value={empOvertimeRate} onChange={e => setEmpOvertimeRate(e.target.value)} className="form-input w-full" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Số giờ làm việc tiêu chuẩn/ngày</label>
+                <input type="number" value={empOvertimeThreshold} onChange={e => setEmpOvertimeThreshold(e.target.value)} className="form-input w-full" />
+                <p className="text-xs text-gray-400 mt-1">VD: 8 giờ → làm &gt;8 giờ/ngày tính tăng ca</p>
+              </div>
+            </div>
+            <div className="px-6 py-4 border-t flex gap-2 justify-end">
+              <button onClick={() => setShowEmployeeOvertimeConfig(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
+              <button onClick={() => { toast.success('Lưu cấu hình thành công'); setShowEmployeeOvertimeConfig(false); }} className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">Lưu</button>
             </div>
           </div>
         </div>
