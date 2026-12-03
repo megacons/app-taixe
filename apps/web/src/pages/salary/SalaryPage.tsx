@@ -86,6 +86,7 @@ export default function SalaryPage() {
   const [month, setMonth]     = useState(now.getMonth() + 1);
   const [year, setYear]       = useState(now.getFullYear());
   const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [employees, setEmployees] = useState<any[]>([]); // Nhân viên văn phòng
   const [loading, setLoading] = useState(true);
   const [search, setSearch]   = useState('');
 
@@ -112,7 +113,22 @@ export default function SalaryPage() {
     }
   }, [month, year]);
 
-  useEffect(() => { loadDrivers(); }, [loadDrivers]);
+  const loadEmployees = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/users/salary/list', { params: { month, year } });
+      setEmployees(res.data.data?.employees ?? []);
+    } catch {
+      toast.error('Không tải được lương nhân viên');
+    } finally {
+      setLoading(false);
+    }
+  }, [month, year]);
+
+  useEffect(() => {
+    if (tab === 'driver') loadDrivers();
+    else loadEmployees();
+  }, [tab, loadDrivers, loadEmployees]);
 
   const openEdit = (d: Driver) => {
     setEditId(d._id);
@@ -733,19 +749,66 @@ export default function SalaryPage() {
         </>
       ) : (
         /* Tab nhân viên */
-        <div className="card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-900">Lương nhân viên</h2>
-            <button
-              className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors"
-              onClick={() => alert('Mở modal cấu hình công thức tăng ca')}
-            >
-              ⚙️ Cấu hình công thức tăng ca
-            </button>
+        <div className="space-y-4">
+          <div className="card p-0 overflow-hidden">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-900">Lương nhân viên văn phòng</h2>
+              <button
+                className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+                onClick={() => alert('Modal cấu hình tăng ca - sẽ làm sau')}
+              >
+                ⚙️ Cấu hình tăng ca
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Nhân viên</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Chức vụ</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương CB</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Ngày công</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương làm việc</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Ứng lương</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Thực nhận</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {loading ? (
+                    <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">Đang tải...</td></tr>
+                  ) : employees.length === 0 ? (
+                    <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">Không có dữ liệu</td></tr>
+                  ) : (
+                    employees.filter(e => e.name.toLowerCase().includes(search.toLowerCase())).map(emp => (
+                      <tr key={emp._id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            {emp.avatar ? (
+                              <img src={getImageUrl(emp.avatar)} alt="" className="w-8 h-8 rounded-full object-cover" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">
+                                {emp.name?.charAt(0)}
+                              </div>
+                            )}
+                            <div>
+                              <p className="font-semibold text-gray-900">{emp.name}</p>
+                              <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-gray-700">{emp.position || '—'}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</td>
+                        <td className="px-4 py-3 text-center text-gray-700">{emp.work_days}/{emp.days_in_month}</td>
+                        <td className="px-4 py-3 text-right text-emerald-600 font-semibold">{fmtVND(emp.work_salary)}đ</td>
+                        <td className="px-4 py-3 text-right text-orange-600">{fmtVND(emp.advance_month)}đ</td>
+                        <td className="px-4 py-3 text-right text-primary font-bold text-base">{fmtVND(emp.final_salary)}đ</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <p className="text-gray-500 text-sm">
-            Nội dung bảng lương nhân viên sẽ được hiển thị ở đây...
-          </p>
         </div>
       )}
     </>
