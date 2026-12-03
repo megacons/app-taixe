@@ -583,7 +583,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         if (r.start_date && r.end_date) {
           const s = new Date(r.start_date);
           const e = new Date(r.end_date);
-          for (const d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+          for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
             leaveDays.add(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
           }
         }
