@@ -8,6 +8,43 @@ import { vi } from 'date-fns/locale';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 
+// ── TimePicker24h ── dropdown giờ 24h
+function TimePicker24h({ value, onChange, placeholder }: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  const hours   = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+  const minutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+  const [hh, mm] = value ? value.split(':') : ['', ''];
+  return (
+    <div className="flex gap-2 items-center">
+      <select
+        value={hh || ''}
+        onChange={e => onChange(e.target.value ? `${e.target.value}:${mm || '00'}` : '')}
+        className="form-select flex-1 text-sm"
+      >
+        <option value="">-- Giờ --</option>
+        {hours.map(h => <option key={h} value={h}>{h}</option>)}
+      </select>
+      <span className="text-gray-400 font-bold">:</span>
+      <select
+        value={mm || ''}
+        onChange={e => onChange(hh ? `${hh}:${e.target.value}` : '')}
+        className="form-select flex-1 text-sm"
+        disabled={!hh}
+      >
+        <option value="">-- Phút --</option>
+        {minutes.map(m => <option key={m} value={m}>{m}</option>)}
+      </select>
+      {value && (
+        <button type="button" onClick={() => onChange('')}
+          className="text-gray-400 hover:text-red-500 text-lg leading-none px-1">×</button>
+      )}
+    </div>
+  );
+}
+
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
 function avatarSrc(url?: string | null): string | null {
@@ -602,25 +639,10 @@ export default function AttendancePage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">
                     🟢 Giờ vào ca
                   </label>
-                  <input
-                    type="text"
+                  <TimePicker24h
                     value={adjustIn}
-                    onChange={e => {
-                      const v = e.target.value.replace(/[^0-9:]/g, '');
-                      setAdjustIn(v);
-                    }}
-                    onBlur={e => {
-                      // Auto-format HH:MM
-                      const v = e.target.value.replace(/\D/g, '');
-                      if (v.length >= 3) {
-                        const h = v.slice(0, 2).padStart(2, '0');
-                        const m = v.slice(2, 4).padStart(2, '0');
-                        setAdjustIn(`${h}:${m}`);
-                      }
-                    }}
-                    className="form-input w-full"
+                    onChange={setAdjustIn}
                     placeholder="08:00"
-                    maxLength={5}
                   />
                   <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
                 </div>
@@ -628,24 +650,10 @@ export default function AttendancePage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">
                     🔴 Giờ ra ca
                   </label>
-                  <input
-                    type="text"
+                  <TimePicker24h
                     value={adjustOut}
-                    onChange={e => {
-                      const v = e.target.value.replace(/[^0-9:]/g, '');
-                      setAdjustOut(v);
-                    }}
-                    onBlur={e => {
-                      const v = e.target.value.replace(/\D/g, '');
-                      if (v.length >= 3) {
-                        const h = v.slice(0, 2).padStart(2, '0');
-                        const m = v.slice(2, 4).padStart(2, '0');
-                        setAdjustOut(`${h}:${m}`);
-                      }
-                    }}
-                    className="form-input w-full"
+                    onChange={setAdjustOut}
                     placeholder="17:00"
-                    maxLength={5}
                   />
                   <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
                 </div>
