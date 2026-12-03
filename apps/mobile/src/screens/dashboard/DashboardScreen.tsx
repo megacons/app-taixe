@@ -631,8 +631,13 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         };
       });
 
+      console.log('[WeekDots] dots:', JSON.stringify(dots.map(d => ({ d: d.dateStr, dot: d.dot }))));
+      console.log('[WeekDots] attMap keys:', Object.keys(attMap));
+      console.log('[WeekDots] todayStr:', todayStr);
       setWeekDots(dots);
-    } catch (_) {}
+    } catch (e: any) {
+      console.log('[WeekDots] ERROR:', e?.message, e?.stack);
+    }
   }, []);
 
   useEffect(() => { loadWeekDots(); }, [loadWeekDots]);
