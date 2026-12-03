@@ -368,6 +368,8 @@ export default function SalaryPage() {
         </div>
       </div>
 
+      {tab === 'driver' ? (
+        <>
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="card py-4 px-5">
@@ -644,6 +646,53 @@ export default function SalaryPage() {
         <p>* <span className="font-semibold text-orange-500">Nghỉ phép</span>: Trừ nghỉ phép = Lương cơ bản ÷ Số ngày trong tháng × Số ngày nghỉ. VD: 17tr ÷ 30 × 1 = 566.667đ/ngày.</p>
         <p>* Đơn giá TC mặc định 0đ — admin đặt riêng cho từng tài xế.</p>
       </div>
+        </>
+      ) : (
+        <div className="card p-0 overflow-hidden">
+          <div className="p-4 border-b flex items-center justify-between">
+            <h2 className="text-lg font-bold">Lương nhân viên</h2>
+            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg" onClick={() => alert('Cấu hình tăng ca')}>⚙️ Cấu hình tăng ca</button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">NHÂN VIÊN</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">CHỨC VỤ</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">LƯƠNG CB</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500">NGÀY CÔNG</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">THỰC NHẬN</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">Đang tải...</td></tr>
+                ) : employees.length === 0 ? (
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">Chưa có dữ liệu</td></tr>
+                ) : (
+                  employees.map(emp => (
+                    <tr key={emp._id} className="border-b hover:bg-gray-50">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          {emp.avatar ? <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-8 h-8 rounded-full object-cover" /> : <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold">{emp.name?.charAt(0)}</div>}
+                          <div>
+                            <p className="font-semibold">{emp.name}</p>
+                            <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">{emp.position || '—'}</td>
+                      <td className="px-4 py-3 text-right font-semibold">{fmtVND(emp.base_salary)}đ</td>
+                      <td className="px-4 py-3 text-center">{emp.work_days}/{emp.days_in_month}</td>
+                      <td className="px-4 py-3 text-right text-primary font-bold">{fmtVND(emp.final_salary)}đ</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
 
       {/* ── Modal: Danh sách lần ứng tiền ── */}
