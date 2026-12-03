@@ -424,10 +424,12 @@ router.put('/admin/adjust', authenticate, authorize('coordinator', 'accountant',
         check_in_time:  cinDate ?? att.check_in_time,
         check_out_time: coutDate ?? att.check_out_time,
       }];
+      att.markModified('sessions');
     } else if (idx < att.sessions.length) {
       // Cập nhật session theo index
       if (cinDate)  att.sessions[idx].check_in_time  = cinDate;
       if (coutDate) att.sessions[idx].check_out_time = coutDate;
+      att.markModified('sessions');
     } else {
       // Thêm session mới (trường hợp NV quên chấm vào, chỉ có chấm ra)
       att.sessions.push({ check_in_time: cinDate, check_out_time: coutDate });
