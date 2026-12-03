@@ -603,10 +603,24 @@ export default function AttendancePage() {
                     🟢 Giờ vào ca
                   </label>
                   <input
-                    type="time" value={adjustIn}
-                    onChange={e => setAdjustIn(e.target.value)}
+                    type="text"
+                    value={adjustIn}
+                    onChange={e => {
+                      const v = e.target.value.replace(/[^0-9:]/g, '');
+                      setAdjustIn(v);
+                    }}
+                    onBlur={e => {
+                      // Auto-format HH:MM
+                      const v = e.target.value.replace(/\D/g, '');
+                      if (v.length >= 3) {
+                        const h = v.slice(0, 2).padStart(2, '0');
+                        const m = v.slice(2, 4).padStart(2, '0');
+                        setAdjustIn(`${h}:${m}`);
+                      }
+                    }}
                     className="form-input w-full"
                     placeholder="08:00"
+                    maxLength={5}
                   />
                   <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
                 </div>
@@ -615,10 +629,23 @@ export default function AttendancePage() {
                     🔴 Giờ ra ca
                   </label>
                   <input
-                    type="time" value={adjustOut}
-                    onChange={e => setAdjustOut(e.target.value)}
+                    type="text"
+                    value={adjustOut}
+                    onChange={e => {
+                      const v = e.target.value.replace(/[^0-9:]/g, '');
+                      setAdjustOut(v);
+                    }}
+                    onBlur={e => {
+                      const v = e.target.value.replace(/\D/g, '');
+                      if (v.length >= 3) {
+                        const h = v.slice(0, 2).padStart(2, '0');
+                        const m = v.slice(2, 4).padStart(2, '0');
+                        setAdjustOut(`${h}:${m}`);
+                      }
+                    }}
                     className="form-input w-full"
                     placeholder="17:00"
+                    maxLength={5}
                   />
                   <p className="text-xs text-gray-400 mt-1">Để trống nếu không thay đổi</p>
                 </div>
