@@ -415,13 +415,15 @@ export default function AttendancePage() {
   // Mở modal điều chỉnh thủ công
   const openAdjust = (user: any, date: string, rec: any) => {
     setAdjustTarget({ user, date, rec });
-    // Pre-fill giờ hiện tại nếu có
+    // Pre-fill giờ hiện tại: giờ vào lấy từ session đầu, giờ ra lấy từ session cuối
     const fmtT = (iso?: string | null) => iso
       ? new Date(iso).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false })
       : '';
     const sessions = rec?.sessions ?? [];
-    const cin  = sessions[0]?.check_in_time  ?? rec?.check_in_time;
-    const cout = sessions[sessions.length - 1]?.check_out_time ?? rec?.check_out_time;
+    const firstSession = sessions[0] || {};
+    const lastSession = sessions[sessions.length - 1] || {};
+    const cin  = firstSession.check_in_time  ?? rec?.check_in_time;
+    const cout = lastSession.check_out_time ?? rec?.check_out_time;
     setAdjustIn(fmtT(cin));
     setAdjustOut(fmtT(cout));
     setAdjustNote('');
@@ -431,12 +433,16 @@ export default function AttendancePage() {
     if (!adjustTarget) return;
     setAdjustSaving(true);
     try {
+      const sessions = adjustTarget.rec?.sessions ?? [];
+      const sessionIndex = sessions.length > 1 ? sessions.length - 1 : 0; // Sửa session cuối nếu có nhiều ca
+      
       await api.put('/attendance/admin/adjust', {
         user_id:        adjustTarget.user._id,
         date:           adjustTarget.date,
         check_in_time:  adjustIn  || null,
         check_out_time: adjustOut || null,
         note:           adjustNote || 'Điều chỉnh thủ công bởi admin',
+        session_index:  sessionIndex,
       });
       toast.success('Điều chỉnh chấm công thành công');
       const freshData = await load();
