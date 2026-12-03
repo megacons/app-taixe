@@ -835,8 +835,6 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               </View>
             ))}
           </View>
-            ))}
-          </View>
         </View>
       )}
 
