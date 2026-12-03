@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+﻿import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -32,32 +32,32 @@ const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // 14 function buttons
-// Buttons cho tài xế (driver)
+// Buttons cho t├ái xß║┐ (driver)
 const FUNCTIONS_DRIVER = [
-  { id: 'add_trip',   label: 'Nhật trình xe', icon: '🚛', route: 'AddTrip',         color: Colors.primary },
-  { id: 'my_trips',   label: 'Số chuyến',      icon: '🚚', route: 'MyTrips',          color: Colors.primary },
-  { id: 'finance',    label: 'Quỹ',            icon: '💰', route: 'Finance',          color: Colors.primary },
-  { id: 'salary',     label: 'Tạm ứng',        icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
-  { id: 'discipline', label: 'Kỷ luật',       icon: '⚠️', route: 'DisciplineList',   color: '#c0392b' },
-  { id: 'attendance', label: 'Đổi giờ',       icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
-  { id: 'leave',      label: 'Nghỉ phép',     icon: '🏖️', route: 'LeaveRequest',     color: Colors.primary },
-  { id: 'history',    label: 'Lịch sử',       icon: '📅', route: 'RequestHistory',   color: Colors.primary },
-  { id: 'profile',    label: 'Hồ sơ',         icon: '👤', route: 'Profile',          color: Colors.primary },
+  { id: 'add_trip',   label: 'Nhß║¡t tr├¼nh xe', icon: '≡ƒÜ¢', route: 'AddTrip',         color: Colors.primary },
+  { id: 'my_trips',   label: 'Sß╗æ chuyß║┐n',      icon: '≡ƒÜÜ', route: 'MyTrips',          color: Colors.primary },
+  { id: 'finance',    label: 'Quß╗╣',            icon: '≡ƒÆ░', route: 'Finance',          color: Colors.primary },
+  { id: 'salary',     label: 'Tß║ím ß╗⌐ng',        icon: '≡ƒÆ╡', route: 'SalaryAdvance',    color: Colors.primary },
+  { id: 'discipline', label: 'Kß╗╖ luß║¡t',       icon: 'ΓÜá∩╕Å', route: 'DisciplineList',   color: '#c0392b' },
+  { id: 'attendance', label: '─Éß╗òi giß╗¥',       icon: '≡ƒòÉ', route: 'AttendanceAdjust', color: Colors.primary },
+  { id: 'leave',      label: 'Nghß╗ë ph├⌐p',     icon: '≡ƒÅû∩╕Å', route: 'LeaveRequest',     color: Colors.primary },
+  { id: 'history',    label: 'Lß╗ïch sß╗¡',       icon: '≡ƒôà', route: 'RequestHistory',   color: Colors.primary },
+  { id: 'profile',    label: 'Hß╗ô s╞í',         icon: '≡ƒæñ', route: 'Profile',          color: Colors.primary },
 ];
 
-// Buttons cho nhân viên (employee) — thay Nhật trình xe bằng Chấm công
+// Buttons cho nh├ón vi├¬n (employee) ΓÇö thay Nhß║¡t tr├¼nh xe bß║▒ng Chß║Ñm c├┤ng
 const FUNCTIONS_EMPLOYEE = [
-  { id: 'attendance_checkin', label: 'Chấm công',  icon: '📍', route: 'Attendance',       color: Colors.success },
-  { id: 'adj_time',           label: 'Đổi giờ',    icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
-  { id: 'salary',             label: 'Tạm ứng',    icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
-  { id: 'my_trips',           label: 'Số chuyến',  icon: '🚚', route: 'MyTrips',          color: Colors.primary },
-  { id: 'discipline',         label: 'Kỷ luật',    icon: '⚠️', route: 'DisciplineList',  color: '#c0392b' },
-  { id: 'leave',              label: 'Nghỉ phép',  icon: '🏖️', route: 'LeaveRequest',    color: Colors.primary },
-  { id: 'history',            label: 'Lịch sử',    icon: '📅', route: 'RequestHistory',  color: Colors.primary },
-  { id: 'profile',            label: 'Hồ sơ',      icon: '👤', route: 'Profile',          color: Colors.primary },
+  { id: 'attendance_checkin', label: 'Chß║Ñm c├┤ng',  icon: '≡ƒôì', route: 'Attendance',       color: Colors.success },
+  { id: 'adj_time',           label: '─Éß╗òi giß╗¥',    icon: '≡ƒòÉ', route: 'AttendanceAdjust', color: Colors.primary },
+  { id: 'salary',             label: 'Tß║ím ß╗⌐ng',    icon: '≡ƒÆ╡', route: 'SalaryAdvance',    color: Colors.primary },
+  { id: 'my_trips',           label: 'Sß╗æ chuyß║┐n',  icon: '≡ƒÜÜ', route: 'MyTrips',          color: Colors.primary },
+  { id: 'discipline',         label: 'Kß╗╖ luß║¡t',    icon: 'ΓÜá∩╕Å', route: 'DisciplineList',  color: '#c0392b' },
+  { id: 'leave',              label: 'Nghß╗ë ph├⌐p',  icon: '≡ƒÅû∩╕Å', route: 'LeaveRequest',    color: Colors.primary },
+  { id: 'history',            label: 'Lß╗ïch sß╗¡',    icon: '≡ƒôà', route: 'RequestHistory',  color: Colors.primary },
+  { id: 'profile',            label: 'Hß╗ô s╞í',      icon: '≡ƒæñ', route: 'Profile',          color: Colors.primary },
 ];
 
-// Fake weekly chart data — will be replaced by API
+// Fake weekly chart data ΓÇö will be replaced by API
 const WEEK_DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const CHART_HEIGHTS = [40, 65, 50, 85, 70, 95, 30]; // %
 
@@ -94,7 +94,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy biển số xe được admin gán
+  // Lß║Ñy biß╗ân sß╗æ xe ─æ╞░ß╗úc admin g├ín
   const fetchLicensePlate = useCallback(async () => {
     try {
       const res = await api.get('/drivers/profile/me');
@@ -105,7 +105,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy dữ liệu 7 ngày của tuần (có offset để xem tuần trước)
+  // Lß║Ñy dß╗» liß╗çu 7 ng├áy cß╗ºa tuß║ºn (c├│ offset ─æß╗â xem tuß║ºn tr╞░ß╗¢c)
   const fetchWeeklyData = useCallback(async (offset = 0) => {
     try {
       const dayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -123,7 +123,7 @@ export default function DashboardScreen() {
       const dayOfWeek  = today.getDay();
       const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
 
-      // T2 của tuần hiện tại + offset tuần
+      // T2 cß╗ºa tuß║ºn hiß╗çn tß║íi + offset tuß║ºn
       const weekMonday = new Date(today);
       weekMonday.setDate(today.getDate() - daysSinceMonday + offset * 7);
 
@@ -160,11 +160,11 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy tổng chuyến tháng của tài xế hiện tại
+  // Lß║Ñy tß╗òng chuyß║┐n th├íng cß╗ºa t├ái xß║┐ hiß╗çn tß║íi
   const fetchMonthlyTrips = useCallback(async () => {
     try {
       const now = new Date();
-      // Lấy driverId
+      // Lß║Ñy driverId
       let driverId: string | null = null;
       try {
         const driverRes = await api.get('/drivers/profile/me');
@@ -183,7 +183,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy quỹ còn lại
+  // Lß║Ñy quß╗╣ c├▓n lß║íi
   const fetchFundRemaining = useCallback(async () => {
     try {
       const now = new Date();
@@ -202,7 +202,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Refresh badge mỗi khi màn hình được focus (quay lại từ NotificationsScreen)
+  // Refresh badge mß╗ùi khi m├án h├¼nh ─æ╞░ß╗úc focus (quay lß║íi tß╗½ NotificationsScreen)
   useFocusEffect(
     useCallback(() => {
       fetchUnreadCount();
@@ -217,7 +217,7 @@ export default function DashboardScreen() {
     fetchUnreadCount();
     fetchLicensePlate();
 
-    // Realtime: lắng nghe notification mới → tăng badge ngay lập tức
+    // Realtime: lß║»ng nghe notification mß╗¢i ΓåÆ t─âng badge ngay lß║¡p tß╗⌐c
     let socket: any = null;
     try {
       const { io } = require('socket.io-client');
@@ -233,7 +233,7 @@ export default function DashboardScreen() {
       });
     } catch (_) {}
 
-    // Lắng nghe khi user đọc thông báo → giảm badge
+    // Lß║»ng nghe khi user ─æß╗ìc th├┤ng b├ío ΓåÆ giß║úm badge
     const notifReadSub = DeviceEventEmitter.addListener('NOTIF_READ', () => {
       fetchUnreadCount();
     });
@@ -244,7 +244,7 @@ export default function DashboardScreen() {
     };
   }, []);
 
-  // Khi đổi tuần
+  // Khi ─æß╗òi tuß║ºn
   useEffect(() => {
     fetchWeeklyData(weekOffset);
   }, [weekOffset]);
@@ -265,7 +265,7 @@ export default function DashboardScreen() {
   const formatCurrency = (val: number) => {
     const abs = Math.abs(val);
     const formatted = new Intl.NumberFormat('vi-VN').format(abs);
-    return `${val < 0 ? '-' : ''}${formatted}đ`;
+    return `${val < 0 ? '-' : ''}${formatted}─æ`;
   };
 
   const handleNav = (route: string) => {
@@ -282,7 +282,7 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* ─── HEADER ─── */}
+      {/* ΓöÇΓöÇΓöÇ HEADER ΓöÇΓöÇΓöÇ */}
       <View style={styles.header}>
         {/* Brand + notification */}
         <View style={styles.headerTop}>
@@ -291,7 +291,7 @@ export default function DashboardScreen() {
               {companyLogoUrl ? (
                 <Image source={{ uri: companyLogoUrl }} style={styles.logoImage} resizeMode="contain" />
               ) : (
-                <Text style={styles.logoText}>🚛</Text>
+                <Text style={styles.logoText}>≡ƒÜ¢</Text>
               )}
             </View>
             <Text style={styles.brandName}>{companyName}</Text>
@@ -300,7 +300,7 @@ export default function DashboardScreen() {
             style={styles.notifBtn}
             onPress={() => navigation.navigate('Notifications')}
           >
-            <Text style={styles.notifIcon}>🔔</Text>
+            <Text style={styles.notifIcon}>≡ƒöö</Text>
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -333,7 +333,7 @@ export default function DashboardScreen() {
             <View style={styles.onlineIndicator} />
           </View>
           <View style={styles.driverInfo}>
-            <Text style={styles.driverName}>{user?.name || 'Tài xế'}</Text>
+            <Text style={styles.driverName}>{user?.name || 'T├ái xß║┐'}</Text>
           </View>
         </TouchableOpacity>
       </View>
@@ -344,23 +344,23 @@ export default function DashboardScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
       >
-        {/* ─── KPI CARDS ─── */}
+        {/* ΓöÇΓöÇΓöÇ KPI CARDS ΓöÇΓöÇΓöÇ */}
         {user?.role !== 'employee' ? (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Chỉ số vận hành hôm nay</Text>
+              <Text style={styles.sectionTitle}>Chß╗ë sß╗æ vß║¡n h├ánh h├┤m nay</Text>
             </View>
             <View style={styles.kpiRow}>
               <KPICard
-                icon="🚛"
-                label="Số chuyến hôm nay"
+                icon="≡ƒÜ¢"
+                label="Sß╗æ chuyß║┐n h├┤m nay"
                 value={String(summary?.total_trips ?? 0)}
-                sub={summary && summary.overtime_trips > 0 ? `+${summary.overtime_trips} tăng ca` : undefined}
+                sub={summary && summary.overtime_trips > 0 ? `+${summary.overtime_trips} t─âng ca` : undefined}
                 onPress={() => navigation.navigate('TodayTrips' as any)}
               />
               <KPICard
-                icon="📦"
-                label="Tổng chuyến tháng"
+                icon="≡ƒôª"
+                label="Tß╗òng chuyß║┐n th├íng"
                 value={String(monthlyTrips)}
                 onPress={() => {
                   const now = new Date();
@@ -371,9 +371,9 @@ export default function DashboardScreen() {
                 }}
               />
               <KPICard
-                icon="💸"
-                label="Đã chi"
-                value={fundRemaining === null ? '—' : formatCurrency(fundRemaining)}
+                icon="≡ƒÆ╕"
+                label="─É├ú chi"
+                value={fundRemaining === null ? 'ΓÇö' : formatCurrency(fundRemaining)}
                 valueColor={Colors.error}
                 onPress={() => navigation.navigate('Finance' as any)}
               />
@@ -383,17 +383,17 @@ export default function DashboardScreen() {
           <EmployeeKPICard onPress={() => navigation.navigate('Attendance' as any)} />
         )}
 
-        {/* ─── WEEKLY CHART — chỉ hiển thị cho tài xế ─── */}
+        {/* ΓöÇΓöÇΓöÇ WEEKLY CHART ΓÇö chß╗ë hiß╗ân thß╗ï cho t├ái xß║┐ ΓöÇΓöÇΓöÇ */}
         {user?.role !== 'employee' && (
         <View style={styles.chartCard}>
           <View style={styles.chartHeader}>
-            <Text style={styles.chartTitle}>Số chuyến 7 ngày</Text>
+            <Text style={styles.chartTitle}>Sß╗æ chuyß║┐n 7 ng├áy</Text>
             <View style={styles.weekNav}>
               <TouchableOpacity
                 style={styles.weekNavBtn}
                 onPress={() => setWeekOffset(w => w - 1)}
               >
-                <Text style={styles.weekNavArrow}>‹</Text>
+                <Text style={styles.weekNavArrow}>ΓÇ╣</Text>
               </TouchableOpacity>
               <Text style={styles.weekNavLabel}>
                 {(() => {
@@ -413,7 +413,7 @@ export default function DashboardScreen() {
                 onPress={() => { if (weekOffset < 0) setWeekOffset(w => w + 1); }}
                 disabled={weekOffset >= 0}
               >
-                <Text style={[styles.weekNavArrow, weekOffset >= 0 && { color: Colors.gray300 }]}>›</Text>
+                <Text style={[styles.weekNavArrow, weekOffset >= 0 && { color: Colors.gray300 }]}>ΓÇ║</Text>
               </TouchableOpacity>
             </View>
             <Text style={styles.chartTotal}>
@@ -421,7 +421,7 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          {/* Bars — số chuyến hiển thị bên trong cột, căn trên */}
+          {/* Bars ΓÇö sß╗æ chuyß║┐n hiß╗ân thß╗ï b├¬n trong cß╗Öt, c─ân tr├¬n */}
           <View style={styles.chartBody}>
             {(weeklyData.length > 0
               ? weeklyData
@@ -469,7 +469,7 @@ export default function DashboardScreen() {
         </View>
         )}
 
-        {/* ─── FUNCTION BUTTONS ─── */}
+        {/* ΓöÇΓöÇΓöÇ FUNCTION BUTTONS ΓöÇΓöÇΓöÇ */}
         <View style={styles.gridContainer}>
           {FUNCTIONS.map(fn => (
             <TouchableOpacity
@@ -508,7 +508,7 @@ function KPICard({ icon, label, value, sub, valueColor, onPress }: {
         minimumFontScale={0.5}
       >{value}</Text>
       {sub && <Text style={kpiStyles.sub}>{sub}</Text>}
-      {onPress && <Text style={{ fontSize: 10, color: Colors.primary, marginTop: 2 }}>→</Text>}
+      {onPress && <Text style={{ fontSize: 10, color: Colors.primary, marginTop: 2 }}>ΓåÆ</Text>}
     </Wrapper>
   );
 }
@@ -530,7 +530,7 @@ const kpiStyles = StyleSheet.create({
   sub: { fontSize: 10, color: Colors.success, marginTop: 2, fontWeight: '600' },
 });
 
-// KPI card đặc biệt cho nhân viên — hiển thị trạng thái chấm công hôm nay
+// KPI card ─æß║╖c biß╗çt cho nh├ón vi├¬n ΓÇö hiß╗ân thß╗ï trß║íng th├íi chß║Ñm c├┤ng h├┤m nay
 function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const { companyName } = useCompanyConfig();
   const [status,       setStatus]       = useState<'none' | 'checked_in' | 'checked_out'>('none');
@@ -540,9 +540,9 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const [pendingPhoto, setPendingPhoto] = useState<{ uri: string; time: string; date: string; weekday: string; coords: string } | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<{ uri: string; address: string } | null>(null);
 
-  // ── Lịch làm việc tuần ──
+  // ΓöÇΓöÇ Lß╗ïch l├ám viß╗çc tuß║ºn ΓöÇΓöÇ
   const [weekDots, setWeekDots] = useState<
-    { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'purple' | 'red' | 'gray'; isToday: boolean }[]
+    { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'purple' | 'purple_light' | 'red' | 'blue_light' | 'gray'; isToday: boolean }[]
   >([]);
   const [shiftConfig, setShiftConfig] = useState<{ shift_start: string; late_threshold: number }>({
     shift_start: '08:00', late_threshold: 5,
@@ -550,7 +550,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   const loadWeekDots = useCallback(async () => {
     try {
-      // Lấy config ca làm
+      // Lß║Ñy config ca l├ám
       const cfgRes = await api.get('/attendance/config').catch(() => ({ data: { data: null } }));
       const cfg = cfgRes.data.data ?? { shift_start: '08:00', late_threshold: 5 };
       setShiftConfig(cfg);
@@ -570,7 +570,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         dateStrs.push(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
       }
 
-      // Lấy attendance tuần + nghỉ phép được duyệt
+      // Lß║Ñy attendance tuß║ºn + nghß╗ë ph├⌐p ─æ╞░ß╗úc duyß╗çt
       const from = dateStrs[0];
       const to   = dateStrs[6];
       const [attRes, leaveRes] = await Promise.all([
@@ -581,7 +581,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
       const attMap: Record<string, any> = {};
       (attRes.data.data?.list ?? []).forEach((a: any) => { attMap[a.date] = a; });
 
-      // Ngày được nghỉ phép duyệt
+      // Ng├áy ─æ╞░ß╗úc nghß╗ë ph├⌐p duyß╗çt
       const leaveDays = new Set<string>();
       (leaveRes.data.data?.requests ?? []).forEach((r: any) => {
         if (r.start_date && r.end_date) {
@@ -603,7 +603,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         const dow2     = new Date(dateStr + 'T12:00:00').getDay();
         const isWeekend = dow2 === 0 || dow2 === 6;
 
-        let dot: 'green' | 'orange' | 'purple' | 'red' | 'gray' = 'gray';
+        let dot: 'green' | 'orange' | 'purple' | 'purple_light' | 'red' | 'blue_light' | 'gray' = 'gray';
 
         if (!isFuture && !isWeekend) {
           if (leaveDays.has(dateStr)) {
@@ -616,13 +616,13 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             const lastCout = sessions[sessions.length - 1]?.check_out_time ?? rec.check_out_time;
 
             if (firstCin && lastCout) {
-              // Kiểm tra có đi trễ không
+              // Kiß╗âm tra c├│ ─æi trß╗à kh├┤ng
               const cinDate = new Date(firstCin);
               const cinH = cinDate.getHours() * 60 + cinDate.getMinutes();
               const shiftStartMins = sh * 60 + sm + lateThresholdMins;
               dot = cinH > shiftStartMins ? 'orange' : 'green';
             } else if (firstCin && !lastCout) {
-              dot = 'red'; // chưa chấm ra
+              dot = 'red'; // ch╞░a chß║Ñm ra
             }
           }
         }
@@ -661,7 +661,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   useEffect(() => { loadToday(); }, []);
 
-  // Watermark → submit
+  // Watermark ΓåÆ submit
   useEffect(() => {
     if (!pendingPhoto || !watermarkRef.current) return;
     const t = setTimeout(async () => {
@@ -695,7 +695,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             });
             if (results.length > 0) {
               const rg = results[0];
-              // Build địa chỉ đầy đủ: số nhà + đường + phường/xã + quận/huyện + tỉnh/thành
+              // Build ─æß╗ïa chß╗ë ─æß║ºy ─æß╗º: sß╗æ nh├á + ─æ╞░ß╗¥ng + ph╞░ß╗¥ng/x├ú + quß║¡n/huyß╗çn + tß╗ënh/th├ánh
               const parts = [
                 rg.streetNumber && rg.street ? `${rg.streetNumber} ${rg.street}` : rg.street,
                 rg.subregion ?? rg.district,
@@ -704,7 +704,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               if (parts.length > 0) {
                 addressText = parts.join(', ');
               } else {
-                // Dùng name nếu có (tên địa danh)
+                // D├╣ng name nß║┐u c├│ (t├¬n ─æß╗ïa danh)
                 addressText = rg.name ?? rg.formattedAddress ?? `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
               }
             } else {
@@ -714,20 +714,20 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             addressText = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
           }
         } else {
-          addressText = 'Không xác định vị trí';
+          addressText = 'Kh├┤ng x├íc ─æß╗ïnh vß╗ï tr├¡';
         }
       } else {
-        addressText = 'Chưa cấp quyền vị trí';
+        addressText = 'Ch╞░a cß║Ñp quyß╗ün vß╗ï tr├¡';
       }
     } catch {
-      addressText = 'Lỗi lấy vị trí';
+      addressText = 'Lß╗ùi lß║Ñy vß╗ï tr├¡';
     }
-    // Hiện preview với địa chỉ để user xác nhận trước khi gửi
+    // Hiß╗çn preview vß╗¢i ─æß╗ïa chß╗ë ─æß╗â user x├íc nhß║¡n tr╞░ß╗¢c khi gß╗¡i
     setPreviewPhoto({ uri: rawUri, address: addressText });
     setChecking(false);
   };
 
-  // User xác nhận từ preview → tạo watermark và gửi
+  // User x├íc nhß║¡n tß╗½ preview ΓåÆ tß║ío watermark v├á gß╗¡i
   const confirmCheckIn = () => {
     if (!previewPhoto) return;
     setChecking(true);
@@ -751,38 +751,38 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
       }
       await api.post('/attendance/checkin', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30000 });
       const addr = pendingPhoto?.coords;
-      Alert.alert('✅ Chấm vào thành công!', addr ? `📍 ${addr}` : 'Chấm công thành công');
+      Alert.alert('Γ£à Chß║Ñm v├áo th├ánh c├┤ng!', addr ? `≡ƒôì ${addr}` : 'Chß║Ñm c├┤ng th├ánh c├┤ng');
       loadToday();
-    } catch (e: any) { Alert.alert('Lỗi', e?.response?.data?.message ?? 'Không thể chấm vào'); }
+    } catch (e: any) { Alert.alert('Lß╗ùi', e?.response?.data?.message ?? 'Kh├┤ng thß╗â chß║Ñm v├áo'); }
     finally { setChecking(false); }
   };
 
   const handleCheckIn = () => {
-    Alert.alert('Chấm vào ca', 'Chọn cách chụp ảnh xác nhận', [
-      { text: 'Chụp ảnh', onPress: async () => {
+    Alert.alert('Chß║Ñm v├áo ca', 'Chß╗ìn c├ích chß╗Ñp ß║únh x├íc nhß║¡n', [
+      { text: 'Chß╗Ñp ß║únh', onPress: async () => {
         const { status: cs } = await Camera.requestCameraPermissionsAsync();
-        if (cs !== 'granted') { Alert.alert('Cần quyền camera'); return; }
+        if (cs !== 'granted') { Alert.alert('Cß║ºn quyß╗ün camera'); return; }
         const res = await ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.85 });
         if (!res.canceled) { setChecking(true); await applyWatermark(res.assets[0].uri); }
       }},
-      { text: 'Chọn ảnh', onPress: async () => {
+      { text: 'Chß╗ìn ß║únh', onPress: async () => {
         const res = await ImagePicker.launchImageLibraryAsync({ allowsEditing: false, quality: 0.85 });
         if (!res.canceled) { setChecking(true); await applyWatermark(res.assets[0].uri); }
       }},
-      { text: 'Hủy', style: 'cancel' },
+      { text: 'Hß╗ºy', style: 'cancel' },
     ]);
   };
 
   const handleCheckOut = () => {
-    Alert.alert('Chấm ra ca', 'Xác nhận chấm ra ca?', [
-      { text: 'Hủy', style: 'cancel' },
-      { text: 'Xác nhận', onPress: async () => {
+    Alert.alert('Chß║Ñm ra ca', 'X├íc nhß║¡n chß║Ñm ra ca?', [
+      { text: 'Hß╗ºy', style: 'cancel' },
+      { text: 'X├íc nhß║¡n', onPress: async () => {
         setChecking(true);
         try {
           await api.post('/attendance/checkout');
-          Alert.alert('✅ Chấm ra thành công!');
+          Alert.alert('Γ£à Chß║Ñm ra th├ánh c├┤ng!');
           loadToday();
-        } catch (e: any) { Alert.alert('Lỗi', e?.response?.data?.message ?? 'Không thể chấm ra'); }
+        } catch (e: any) { Alert.alert('Lß╗ùi', e?.response?.data?.message ?? 'Kh├┤ng thß╗â chß║Ñm ra'); }
         finally { setChecking(false); }
       }},
     ]);
@@ -797,10 +797,10 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   return (
     <>
-      {/* ── Widget Lịch làm việc tuần ── */}
+      {/* ΓöÇΓöÇ Widget Lß╗ïch l├ám viß╗çc tuß║ºn ΓöÇΓöÇ */}
       {weekDots.length > 0 && (
         <View style={weekStyle.card}>
-          <Text style={weekStyle.title}>Lịch làm việc</Text>
+          <Text style={weekStyle.title}>Lß╗ïch l├ám viß╗çc</Text>
           <View style={weekStyle.row}>
             {weekDots.map((d) => {
               const dotColor =
@@ -818,18 +818,23 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               );
             })}
           </View>
-          {/* Chú thích */}
+          {/* Ch├║ th├¡ch */}
           <View style={weekStyle.legendRow}>
             {[
-              { color: '#10b981', label: 'Đúng giờ' },
-              { color: '#f59e0b', label: 'Trễ' },
-              { color: '#8b5cf6', label: 'Phép' },
-              { color: '#ef4444', label: 'Chưa ra' },
+              { color: '#d1d5db', label: 'Không chấm công' },
+              { color: '#93c5fd', label: 'Chưa đến ca' },
+              { color: '#10b981', label: 'Chấm công đúng giờ' },
+              { color: '#f59e0b', label: 'Vào trễ, ra sớm' },
+              { color: '#ef4444', label: 'Chưa vào/ra ca' },
+              { color: '#8b5cf6', label: 'Nghỉ phép có lương' },
+              { color: '#a78bfa', label: 'Nghỉ phép không lương' },
             ].map(l => (
               <View key={l.label} style={weekStyle.legendItem}>
                 <View style={[weekStyle.legendDot, { backgroundColor: l.color }]} />
                 <Text style={weekStyle.legendLabel}>{l.label}</Text>
               </View>
+            ))}
+          </View>
             ))}
           </View>
         </View>
@@ -838,21 +843,21 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
       <View style={[empKpiStyles.card, { borderColor: checkedIn ? Colors.error : Colors.success }]}>
         <View style={empKpiStyles.row}>
           <Text style={empKpiStyles.shiftName}>Ca VP</Text>
-          <Text style={empKpiStyles.shiftHours}>08:00 – 17:00</Text>
+          <Text style={empKpiStyles.shiftHours}>08:00 ΓÇô 17:00</Text>
         </View>
         {(checkInTime || checkOutTime) && (
           <Text style={empKpiStyles.sub}>
             {[
-              checkInTime  ? `Vào ${fmtT(checkInTime)}`  : null,
+              checkInTime  ? `V├áo ${fmtT(checkInTime)}`  : null,
               checkOutTime ? `Ra ${fmtT(checkOutTime)}`   : null,
-            ].filter(Boolean).join(' · ')}
+            ].filter(Boolean).join(' ┬╖ ')}
           </Text>
         )}
 
-        {/* Hiện địa chỉ realtime sau khi chụp — trước khi gửi */}
+        {/* Hiß╗çn ─æß╗ïa chß╗ë realtime sau khi chß╗Ñp ΓÇö tr╞░ß╗¢c khi gß╗¡i */}
         {previewPhoto && (
           <View style={empKpiStyles.addrPreview}>
-            <Text style={empKpiStyles.addrIcon}>📍</Text>
+            <Text style={empKpiStyles.addrIcon}>≡ƒôì</Text>
             <Text style={empKpiStyles.addrText} numberOfLines={2}>{previewPhoto.address}</Text>
           </View>
         )}
@@ -869,9 +874,9 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             {checking
               ? <ActivityIndicator color={checkedIn ? Colors.error : Colors.success} size="small" />
               : previewPhoto
-              ? <Text style={[empKpiStyles.pillText, { color: Colors.success }]}>✅ Xác nhận gửi</Text>
+              ? <Text style={[empKpiStyles.pillText, { color: Colors.success }]}>Γ£à X├íc nhß║¡n gß╗¡i</Text>
               : <Text style={[empKpiStyles.pillText, { color: checkedIn ? Colors.error : Colors.success }]}>
-                  {checkedIn ? 'Ra ca' : 'Vào ca'}
+                  {checkedIn ? 'Ra ca' : 'V├áo ca'}
                 </Text>
             }
           </TouchableOpacity>
@@ -881,11 +886,11 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               onPress={() => { setPreviewPhoto(null); setChecking(false); }}
               activeOpacity={0.8}
             >
-              <Text style={{ fontSize: 16 }}>✕</Text>
+              <Text style={{ fontSize: 16 }}>Γ£ò</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={[empKpiStyles.gpsBtn, { borderColor: Colors.success }]} onPress={onPress} activeOpacity={0.8}>
-              <Text style={{ fontSize: 18 }}>📍</Text>
+              <Text style={{ fontSize: 18 }}>≡ƒôì</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -902,7 +907,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             <View style={WM.right}>
               <Text style={WM.date}>{pendingPhoto.date}</Text>
               <Text style={WM.weekday}>{pendingPhoto.weekday}</Text>
-              {pendingPhoto.coords ? <Text style={WM.coords}>📍 {pendingPhoto.coords}</Text> : null}
+              {pendingPhoto.coords ? <Text style={WM.coords}>≡ƒôì {pendingPhoto.coords}</Text> : null}
             </View>
           </View>
           <View style={WM.brand}><Text style={WM.brandText}>{companyName}</Text></View>
