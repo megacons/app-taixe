@@ -372,7 +372,9 @@ export default function AttendancePage() {
     try {
       const res = await api.get('/attendance/admin', { params: { from, to, status: statusFilter } });
       setData(res.data.data);
-    } catch (_) {}
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? 'Lỗi tải dữ liệu chấm công');
+    }
     finally { setLoading(false); }
   }, [from, to, statusFilter]);
 
@@ -432,7 +434,7 @@ export default function AttendancePage() {
       });
       toast.success('Điều chỉnh chấm công thành công');
       setAdjustTarget(null);
-      load();
+      await load();
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Có lỗi xảy ra');
     } finally {
