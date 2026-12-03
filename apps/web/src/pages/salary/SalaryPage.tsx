@@ -82,6 +82,7 @@ export default function SalaryPage() {
   const now = new Date();
   const { user } = useAuthStore();
   const canEdit = user?.role === 'manager' || user?.role === 'coordinator' || user?.role === 'accountant';
+  const [tab, setTab]         = useState<'driver' | 'employee'>('driver'); // Tab hiện tại
   const [month, setMonth]     = useState(now.getMonth() + 1);
   const [year, setYear]       = useState(now.getFullYear());
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -314,10 +315,33 @@ export default function SalaryPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Lương tài xế</h1>
+          <h1 className="text-xl font-bold text-gray-900">Bảng lương</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Lương cơ bản + phụ cấp + tiền tăng ca (mỗi ngày &gt; 4 chuyến tính tăng ca)
           </p>
+          {/* Tab switch */}
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={() => setTab('driver')}
+              className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-colors ${
+                tab === 'driver'
+                  ? 'bg-primary text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              Tài xế
+            </button>
+            <button
+              onClick={() => setTab('employee')}
+              className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-colors ${
+                tab === 'employee'
+                  ? 'bg-primary text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              Nhân viên
+            </button>
+          </div>
         </div>
         {/* Month picker + Export */}
         <div className="flex items-center gap-2 self-start">
@@ -337,8 +361,10 @@ export default function SalaryPage() {
         </div>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      {tab === 'driver' ? (
+        <>
+          {/* Summary cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="card py-4 px-5">
           <p className="text-xs text-gray-500 mb-1">Tổng tài xế</p>
           <p className="text-2xl font-bold text-gray-900">
@@ -702,6 +728,24 @@ export default function SalaryPage() {
               <button onClick={() => setAdvanceDriver(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
             </div>
           </div>
+        </div>
+      )}
+        </>
+      ) : (
+        /* Tab nhân viên */
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-gray-900">Lương nhân viên</h2>
+            <button
+              className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+              onClick={() => alert('Mở modal cấu hình công thức tăng ca')}
+            >
+              ⚙️ Cấu hình công thức tăng ca
+            </button>
+          </div>
+          <p className="text-gray-500 text-sm">
+            Nội dung bảng lương nhân viên sẽ được hiển thị ở đây...
+          </p>
         </div>
       )}
     </>
