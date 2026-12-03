@@ -24,7 +24,7 @@ function TimePicker24h({ value, onChange, placeholder }: {
         onChange={e => onChange(e.target.value ? `${e.target.value}:${mm || '00'}` : '')}
         className="form-select flex-1 text-sm"
       >
-        <option value="">-- Giờ --</option>
+        <option value="">--</option>
         {hours.map(h => <option key={h} value={h}>{h}</option>)}
       </select>
       <span className="text-gray-400 font-bold">:</span>
@@ -34,7 +34,7 @@ function TimePicker24h({ value, onChange, placeholder }: {
         className="form-select flex-1 text-sm"
         disabled={!hh}
       >
-        <option value="">-- Phút --</option>
+        <option value="">--</option>
         {minutes.map(m => <option key={m} value={m}>{m}</option>)}
       </select>
       {value && (
