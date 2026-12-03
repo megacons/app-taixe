@@ -372,8 +372,10 @@ export default function AttendancePage() {
     try {
       const res = await api.get('/attendance/admin', { params: { from, to, status: statusFilter } });
       setData(res.data.data);
+      return res.data.data;
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Lỗi tải dữ liệu chấm công');
+      return null;
     }
     finally { setLoading(false); }
   }, [from, to, statusFilter]);
@@ -433,8 +435,9 @@ export default function AttendancePage() {
         note:           adjustNote || 'Điều chỉnh thủ công bởi admin',
       });
       toast.success('Điều chỉnh chấm công thành công');
+      const freshData = await load();
+      console.log('[Adjust] Fresh data for', adjustTarget.user.name, ':', freshData?.users?.find((u: any) => u._id === adjustTarget.user._id)?.attendance?.[adjustTarget.date]);
       setAdjustTarget(null);
-      await load();
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Có lỗi xảy ra');
     } finally {
