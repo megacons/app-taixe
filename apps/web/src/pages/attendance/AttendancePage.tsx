@@ -371,8 +371,10 @@ export default function AttendancePage() {
     setLoading(true);
     try {
       const res = await api.get('/attendance/admin', { params: { from, to, status: statusFilter } });
-      setData(res.data.data);
-      return res.data.data;
+      const freshData = res.data.data;
+      // Clone để force React re-render
+      setData(JSON.parse(JSON.stringify(freshData)));
+      return freshData;
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Lỗi tải dữ liệu chấm công');
       return null;
