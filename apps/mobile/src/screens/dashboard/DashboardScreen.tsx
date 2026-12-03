@@ -544,11 +544,12 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const [weekDots, setWeekDots] = useState<
     { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'red' | 'purple' | 'gray'; isToday: boolean; isFuture: boolean; isWeekend: boolean }[]
   >([]);
+  const [weekOffsetEmp, setWeekOffsetEmp] = useState(0);
   const [shiftConfig, setShiftConfig] = useState<{ shift_start: string; late_threshold: number }>({
     shift_start: '08:00', late_threshold: 5,
   });
 
-  const loadWeekDots = useCallback(async () => {
+  const loadWeekDots = useCallback(async (offset = 0) => {
     try {
       // Lấy config ca làm
       const cfgRes = await api.get('/attendance/config').catch(() => ({ data: { data: null } }));
@@ -559,7 +560,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
       const dow = today.getDay();
       const daysSinceMonday = dow === 0 ? 6 : dow - 1;
       const monday = new Date(today);
-      monday.setDate(today.getDate() - daysSinceMonday);
+      monday.setDate(today.getDate() - daysSinceMonday + offset * 7);
 
       const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
       const dateStrs: string[] = [];
@@ -669,9 +670,9 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
     }
   }, []);
 
-  useEffect(() => { loadWeekDots(); }, [loadWeekDots]);
+  useEffect(() => { loadWeekDots(weekOffsetEmp); }, [loadWeekDots, weekOffsetEmp]);
   // Re-run when today's status changes (checkin/checkout)
-  useEffect(() => { loadWeekDots(); }, [status]);
+  useEffect(() => { loadWeekDots(weekOffsetEmp); }, [status]);
 
   const loadToday = () => {
     api.get('/attendance/today').then(r => {
@@ -827,7 +828,21 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
     <>
       {weekDots.length > 0 && (
         <View style={weekStyle.card}>
-          <Text style={weekStyle.title}>Lich lam viec tuan nay</Text>
+          <View style={weekStyle.header}>
+            <TouchableOpacity onPress={() => setWeekOffsetEmp(w => w - 1)} style={weekStyle.navBtn}>
+              <Text style={weekStyle.navArrow}>‹</Text>
+            </TouchableOpacity>
+            <Text style={weekStyle.title}>
+              {weekOffsetEmp === 0 ? 'Ứch làm việc tuần này' : weekOffsetEmp === -1 ? 'Tuần trước' : (Math.abs(weekOffsetEmp) + ' tuần trước')}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setWeekOffsetEmp(w => Math.min(0, w + 1))}
+              style={[weekStyle.navBtn, weekOffsetEmp >= 0 && { opacity: 0.3 }]}
+              disabled={weekOffsetEmp >= 0}
+            >
+              <Text style={weekStyle.navArrow}>›</Text>
+            </TouchableOpacity>
+          </View>
           <View style={weekStyle.row}>
             {weekDots.map((d) => {
               const dotColor =
@@ -840,7 +855,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
                 <View key={d.dateStr} style={[weekStyle.cell, d.isToday && weekStyle.cellToday]}>
                   <Text style={[weekStyle.dayLabel, d.isToday && weekStyle.dayLabelToday]}>{d.day}</Text>
                   <Text style={[weekStyle.dateNum, d.isToday && weekStyle.dateNumToday]}>{d.date}</Text>
-                  <View style={[weekStyle.dot, { backgroundColor: dotColor, opacity: (d.isFuture || d.isWeekend) ? 0 : 1 }]} />
+                  <View style={[weekStyle.dot, { backgroundColor: (d.isFuture || d.isWeekend) ? 'transparent' : dotColor }]} />
                 </View>
               );
             })}
@@ -993,7 +1008,10 @@ const empKpiStyles = StyleSheet.create({
 
 const weekStyle = StyleSheet.create({
   card:         { backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#e5e7eb' },
-  title:        { fontSize: 13, fontWeight: '700', color: '#374151', marginBottom: 10 },
+  header:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+  title:        { fontSize: 13, fontWeight: '700', color: '#374151', flex: 1, textAlign: 'center' },
+  navBtn:       { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  navArrow:     { fontSize: 22, fontWeight: '700', color: '#163797' },
   row:          { flexDirection: 'row', justifyContent: 'space-between' },
   cell:         { flex: 1, alignItems: 'center', paddingVertical: 4, borderRadius: 8 },
   cellToday:    { backgroundColor: 'rgba(22,55,151,0.08)' },
