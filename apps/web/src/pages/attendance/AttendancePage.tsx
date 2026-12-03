@@ -722,15 +722,17 @@ export default function AttendancePage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Giờ bắt đầu ca</label>
-                  <input type="time" value={config.shift_start}
-                    onChange={e => setConfig((c: any) => ({ ...c, shift_start: e.target.value }))}
-                    className="form-input w-full" />
+                  <TimePicker24h
+                    value={config.shift_start}
+                    onChange={v => setConfig((c: any) => ({ ...c, shift_start: v }))}
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Giờ kết thúc ca</label>
-                  <input type="time" value={config.shift_end}
-                    onChange={e => setConfig((c: any) => ({ ...c, shift_end: e.target.value }))}
-                    className="form-input w-full" />
+                  <TimePicker24h
+                    value={config.shift_end}
+                    onChange={v => setConfig((c: any) => ({ ...c, shift_end: v }))}
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
