@@ -335,6 +335,20 @@ export default function SalaryPage() {
           <p className="text-sm text-gray-500 mt-0.5">
             Lương cơ bản + phụ cấp + tiền tăng ca (mỗi ngày &gt; 4 chuyến tính tăng ca)
           </p>
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={() => setTab('driver')}
+              className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition ${tab === 'driver' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            >
+              Tài xế
+            </button>
+            <button
+              onClick={() => setTab('employee')}
+              className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition ${tab === 'employee' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            >
+              Nhân viên
+            </button>
+          </div>
         </div>
         {/* Month picker + Export */}
         <div className="flex items-center gap-2 self-start">
