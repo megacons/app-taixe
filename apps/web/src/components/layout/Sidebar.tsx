@@ -59,7 +59,7 @@ const navItems: NavItem[] = [
     roles: ['coordinator', 'accountant', 'manager'],
   },
   {
-    label: 'Lương tài xế',
+    label: 'Bảng lương',
     icon: CurrencyDollarIcon,
     path: '/salary',
     roles: ['coordinator', 'accountant', 'manager'],
