@@ -256,7 +256,7 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
     const result = employees.map(emp => {
       const uid = String(emp._id);
       const attRecords = attByUser[uid] || [];
-      const workDays = attRecords.filter(a => a.check_in_time && a.check_out_time).length();
+      const workDays = attRecords.filter(a => a.check_in_time && a.check_out_time).length;
       const advance = advanceByUser[uid] || 0;
       const baseSalary = emp.base_salary || 0;
       const dailySalary = baseSalary / daysInMonth;
