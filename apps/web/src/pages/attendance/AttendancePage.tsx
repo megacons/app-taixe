@@ -15,7 +15,7 @@ function TimePicker24h({ value, onChange, placeholder }: {
   placeholder?: string;
 }) {
   const hours   = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  const minutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
   const [hh, mm] = value ? value.split(':') : ['', ''];
   return (
     <div className="flex gap-2 items-center">
