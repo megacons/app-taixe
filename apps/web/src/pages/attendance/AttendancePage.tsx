@@ -436,7 +436,16 @@ export default function AttendancePage() {
       });
       toast.success('Điều chỉnh chấm công thành công');
       const freshData = await load();
-      console.log('[Adjust] Fresh data for', adjustTarget.user.name, ':', freshData?.users?.find((u: any) => u._id === adjustTarget.user._id)?.attendance?.[adjustTarget.date]);
+      if (!freshData) {
+        toast.error('Không thể tải lại dữ liệu. Vui lòng refresh trang.');
+        setAdjustTarget(null);
+        return;
+      }
+      const targetUserId = String(adjustTarget.user._id);
+      const foundUser = freshData?.users?.find((u: any) => String(u._id) === targetUserId);
+      console.log('[Adjust] Looking for userId:', targetUserId);
+      console.log('[Adjust] Found user:', foundUser?.name);
+      console.log('[Adjust] Fresh attendance:', foundUser?.attendance?.[adjustTarget.date]);
       setAdjustTarget(null);
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? 'Có lỗi xảy ra');
