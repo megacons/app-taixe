@@ -91,6 +91,7 @@ export default function SalaryPage() {
   const [employees, setEmployees] = useState<any[]>([]);
   const [showEmployeeOvertimeConfig, setShowEmployeeOvertimeConfig] = useState(false);
   const [empStandardHours, setEmpStandardHours] = useState('8');
+  const [empStandardDaysOverride, setEmpStandardDaysOverride] = useState<string>(''); // override số ngày chuẩn
   // Ngày lễ
   const [showHolidayModal, setShowHolidayModal] = useState(false);
   const [holidays, setHolidays] = useState<string[]>([]); // 'YYYY-MM-DD'
@@ -150,6 +151,12 @@ export default function SalaryPage() {
 
   /** Tính ngày công chuẩn: ngày trong tháng − Chủ nhật − ngày lễ */
   const calcStandardDays = (): number => {
+    // Nếu có override thì dùng override
+    if (empStandardDaysOverride) {
+      const parsed = parseInt(empStandardDaysOverride);
+      if (!isNaN(parsed) && parsed > 0) return parsed;
+    }
+    // Nếu không thì tự tính
     const daysInMonth = new Date(year, month, 0).getDate();
     let sundays = 0;
     for (let d = 1; d <= daysInMonth; d++) {
@@ -1044,19 +1051,35 @@ export default function SalaryPage() {
               </p>
             </div>
             <div className="p-6 space-y-4">
-              {/* Ngày công chuẩn — tự động tính */}
-              <div className="bg-blue-50 rounded-xl px-4 py-3 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-blue-800">Ngày công chuẩn tháng {month}/{year}</p>
-                  <p className="text-xs text-blue-500 mt-0.5">
-                    = {new Date(year, month, 0).getDate()} ngày
-                    {` − ${(() => { let s = 0; const dm = new Date(year, month, 0).getDate(); for (let d = 1; d <= dm; d++) if (new Date(year, month-1, d).getDay() === 0) s++; return s; })()} CN`}
-                    {holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length > 0
-                      ? ` − ${holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length} ngày lễ`
-                      : ''}
-                  </p>
+              {/* Ngày công chuẩn — hiển thị tự động + có thể override */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ngày công chuẩn tháng {month}/{year}</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    value={empStandardDaysOverride || calcStandardDays()}
+                    onChange={e => setEmpStandardDaysOverride(e.target.value)}
+                    className="form-input flex-1 text-right font-bold text-lg"
+                    placeholder={String(calcStandardDays())}
+                  />
+                  <span className="text-gray-500 text-sm">ngày</span>
+                  {empStandardDaysOverride && (
+                    <button
+                      onClick={() => setEmpStandardDaysOverride('')}
+                      className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded text-gray-600"
+                      title="Reset về tự động"
+                    >
+                      ↺ Auto
+                    </button>
+                  )}
                 </div>
-                <span className="text-3xl font-bold text-blue-700">{calcStandardDays()}</span>
+                <p className="text-xs text-gray-400 mt-1">
+                  Tự động: {new Date(year, month, 0).getDate()} ngày
+                  {` − ${(() => { let s = 0; const dm = new Date(year, month, 0).getDate(); for (let d = 1; d <= dm; d++) if (new Date(year, month-1, d).getDay() === 0) s++; return s; })()} CN`}
+                  {holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length > 0
+                    ? ` − ${holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length} ngày lễ`
+                    : ''} = {calcStandardDays()} ngày
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Số giờ làm việc tiêu chuẩn/ngày</label>
