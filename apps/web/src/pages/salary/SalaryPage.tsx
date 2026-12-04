@@ -719,51 +719,64 @@ export default function SalaryPage() {
             <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
           </div>
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase sticky left-0 bg-gray-50 z-10">Nhân viên</th>
-                <th className="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Trạng thái</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương CB</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Đơn giá TC</th>
-                <th className="px-3 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Ngày công</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương làm việc</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-orange-500">Tiền TC</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-red-500">Ứng lương</th>
-                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-primary">Tổng lương</th>
-                <th className="px-3 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Sửa</th>
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-100">
+                <th className="px-4 py-3 text-left   text-xs font-semibold text-gray-500 uppercase tracking-wide sticky left-0 bg-gray-50 z-10">Nhân viên</th>
+                <th className="px-4 py-3 text-left   text-xs font-semibold text-gray-500 uppercase tracking-wide">Trạng thái</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-gray-500 uppercase tracking-wide">Lương CB</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-gray-500 uppercase tracking-wide">Đơn giá TC</th>
+                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">Ngày công</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-emerald-600 uppercase tracking-wide">Lương làm việc</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-amber-600 uppercase tracking-wide">Tiền TC</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-red-500 uppercase tracking-wide">Ứng lương</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-primary uppercase tracking-wide">Tổng lương</th>
+                {canEdit && <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-20">Sửa</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {loading ? (
-                <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">Đang tải...</td></tr>
+                Array.from({ length: 4 }).map((_, i) => (
+                  <tr key={i}>
+                    {Array.from({ length: 10 }).map((__, j) => (
+                      <td key={j} className="px-4 py-4">
+                        <div className="h-4 bg-gray-100 rounded animate-pulse" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
               ) : employees.length === 0 ? (
-                <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">Chưa có dữ liệu</td></tr>
+                <tr>
+                  <td colSpan={10} className="text-center py-12 text-gray-400">
+                    <p className="text-3xl mb-2">👤</p>
+                    <p>Không tìm thấy nhân viên</p>
+                  </td>
+                </tr>
               ) : (
                 employees.filter(e => e.name?.toLowerCase().includes(search.toLowerCase())).map(emp => {
                   const isEditing = editEmpId === emp._id;
                   return (
                   <tr key={emp._id} className="hover:bg-gray-50 border-b border-gray-100">
-                    <td className="px-4 py-3.5 sticky left-0 bg-white border-r border-gray-100">
-                      <div className="flex items-center gap-2.5">
+                    <td className="px-4 py-3.5 sticky left-0 bg-white hover:bg-gray-50 border-r border-gray-100">
+                      <div className="flex items-center gap-3">
                         {emp.avatar ? (
-                          <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-9 h-9 rounded-full object-cover ring-2 ring-gray-100" />
+                          <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-xs font-bold text-blue-700">{emp.name?.charAt(0)}</div>
+                          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold flex-shrink-0">{emp.name?.charAt(0)}</div>
                         )}
                         <div className="min-w-[120px]">
-                          <p className="font-semibold text-gray-900 text-sm">{emp.name}</p>
+                          <p className="font-semibold text-gray-900">{emp.name}</p>
                           <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className={`inline-block px-2.5 py-1 text-xs font-semibold rounded-full ${emp.status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'}`}>
+                      <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${emp.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
                         {emp.status === 'active' ? 'Hoạt động' : 'Nghỉ'}
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       {isEditing ? (
-                        <input type="text" inputMode="numeric" className="input text-right w-28" value={empForm.base_salary} onChange={e => setEmpForm({ ...empForm, base_salary: toDisplay(e.target.value) })} placeholder="0" />
+                        <input type="text" inputMode="numeric" className="input text-right w-32" value={empForm.base_salary} onChange={e => setEmpForm({ ...empForm, base_salary: toDisplay(e.target.value) })} placeholder="0" />
                       ) : (
                         <span className="font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</span>
                       )}
@@ -802,18 +815,18 @@ export default function SalaryPage() {
                     </td>
                     {canEdit && (
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center justify-center gap-1">
+                      <div className="flex items-center justify-center gap-1.5">
                         {isEditing ? (
                           <>
-                            <button onClick={saveEditEmp} disabled={savingEmp} className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors" title="Lưu">
+                            <button onClick={saveEditEmp} disabled={savingEmp} className="w-7 h-7 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 flex items-center justify-center transition-all shadow-sm hover:shadow" title="Lưu">
                               <CheckCircleIcon className="w-4 h-4" />
                             </button>
-                            <button onClick={() => setEditEmpId(null)} className="p-1.5 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors" title="Hủy">
+                            <button onClick={() => setEditEmpId(null)} className="w-7 h-7 rounded-full bg-gray-400 text-white hover:bg-gray-500 flex items-center justify-center transition-all shadow-sm hover:shadow" title="Hủy">
                               <XMarkIcon className="w-4 h-4" />
                             </button>
                           </>
                         ) : (
-                          <button onClick={() => openEditEmp(emp)} className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors" title="Sửa lương">
+                          <button onClick={() => openEditEmp(emp)} className="w-7 h-7 rounded-full bg-blue-500 text-white hover:bg-blue-600 flex items-center justify-center transition-all shadow-sm hover:shadow" title="Sửa lương">
                             <PencilSquareIcon className="w-4 h-4" />
                           </button>
                         )}
