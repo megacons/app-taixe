@@ -279,10 +279,12 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
 
 router.put('/:id/salary', authenticate, authorize('accountant', 'manager'), async (req, res, next) => {
   try {
-    const { base_salary } = req.body;
+    const { base_salary, overtime_rate, note } = req.body;
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy nhân viên' });
     if (base_salary !== undefined) user.base_salary = base_salary;
+    if (overtime_rate !== undefined) user.overtime_rate = overtime_rate;
+    if (note !== undefined) user.salary_note = note;
     await user.save();
     res.json({ success: true, message: 'Cập nhật lương thành công', data: user });
   } catch (err) { next(err); }
