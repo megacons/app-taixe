@@ -95,6 +95,8 @@ export default function SalaryPage() {
   const [showDriverOvertimeConfig, setShowDriverOvertimeConfig] = useState(false);
   const [driverOvertimeRate, setDriverOvertimeRate] = useState('100000');
   const [driverOvertimeThreshold, setDriverOvertimeThreshold] = useState('4');
+  const [editingEmployee, setEditingEmployee] = useState<any>(null);
+  const [empEditForm, setEmpEditForm] = useState({ base_salary: '' });
 
   // Modal danh sách lần ứng tiền
   const [advanceDriver, setAdvanceDriver]     = useState<Driver | null>(null);
@@ -732,7 +734,11 @@ export default function SalaryPage() {
                     <td className="px-3 py-3 text-right text-red-500">{fmtVND(emp.advance_month)}đ</td>
                     <td className="px-3 py-3 text-right text-primary font-bold text-base">{fmtVND(emp.final_salary)}đ</td>
                     <td className="px-3 py-3 text-center">
-                      <button className="text-blue-600 hover:text-blue-800" title="Sửa lương">
+                      <button 
+                        onClick={() => { setEditingEmployee(emp); setEmpEditForm({ base_salary: String(emp.base_salary || 0) }); }} 
+                        className="text-blue-600 hover:text-blue-800" 
+                        title="Sửa lương"
+                      >
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                     </td>
@@ -831,6 +837,51 @@ export default function SalaryPage() {
 
             <div className="px-6 py-3 border-t border-gray-100 flex justify-end">
               <button onClick={() => setAdvanceDriver(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal: Sửa lương nhân viên ── */}
+      {editingEmployee && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b">
+              <h3 className="text-lg font-bold">Sửa lương: {editingEmployee.name}</h3>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Lương cơ bản (VNĐ)</label>
+                <input 
+                  type="number" 
+                  value={empEditForm.base_salary} 
+                  onChange={e => setEmpEditForm({ ...empEditForm, base_salary: e.target.value })} 
+                  className="form-input w-full" 
+                />
+              </div>
+              <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
+                <p className="font-medium text-gray-700 mb-1">Thông tin hiện tại:</p>
+                <p>Chức vụ: {editingEmployee.position || '—'}</p>
+                <p>Ngày công: {editingEmployee.work_days}/{editingEmployee.days_in_month}</p>
+              </div>
+            </div>
+            <div className="px-6 py-4 border-t flex gap-2 justify-end">
+              <button onClick={() => setEditingEmployee(null)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
+              <button 
+                onClick={async () => {
+                  try {
+                    await api.put(`/users/${editingEmployee._id}/salary`, { base_salary: Number(empEditForm.base_salary) });
+                    toast.success('Cập nhật lương thành công');
+                    setEditingEmployee(null);
+                    if (tab === 'employee') loadEmployees();
+                  } catch (e: any) {
+                    toast.error(e?.response?.data?.message ?? 'Lỗi cập nhật');
+                  }
+                }} 
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90"
+              >
+                Lưu
+              </button>
             </div>
           </div>
         </div>
