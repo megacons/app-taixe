@@ -1047,13 +1047,15 @@ export default function SalaryPage() {
             <div className="px-6 py-4 border-b">
               <h3 className="text-lg font-bold">Cấu hình tăng ca nhân viên</h3>
               <p className="text-xs text-gray-500 mt-1">
-                Công thức: (Lương CB ÷ Ngày công chuẩn ÷ Giờ TC/ngày) × Số giờ TC × 1.5
+                Công thức: (Lương CB ÷ Ngày công chuẩn ÷ Số giờ TC/ngày) × Giờ TC × 1.5
               </p>
             </div>
             <div className="p-6 space-y-4">
-              {/* Ngày công chuẩn — hiển thị tự động + có thể override */}
+              {/* Ngày công chuẩn */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ngày công chuẩn tháng {month}/{year}</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Ngày công chuẩn tháng {month}/{year}
+                </label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -1061,35 +1063,57 @@ export default function SalaryPage() {
                     onChange={e => setEmpStandardDaysOverride(e.target.value)}
                     className="form-input flex-1 text-right font-bold text-lg"
                     placeholder={String(calcStandardDays())}
+                    min="1"
+                    max="31"
                   />
-                  <span className="text-gray-500 text-sm">ngày</span>
+                  <span className="text-gray-500 text-sm font-medium">ngày</span>
                   {empStandardDaysOverride && (
                     <button
                       onClick={() => setEmpStandardDaysOverride('')}
-                      className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded text-gray-600"
+                      className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded text-gray-600 font-medium"
                       title="Reset về tự động"
                     >
-                      ↺ Auto
+                      ↺
                     </button>
                   )}
                 </div>
                 <p className="text-xs text-gray-400 mt-1">
-                  Tự động: {new Date(year, month, 0).getDate()} ngày
-                  {` − ${(() => { let s = 0; const dm = new Date(year, month, 0).getDate(); for (let d = 1; d <= dm; d++) if (new Date(year, month-1, d).getDay() === 0) s++; return s; })()} CN`}
-                  {holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length > 0
-                    ? ` − ${holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length} ngày lễ`
-                    : ''} = {calcStandardDays()} ngày
+                  Tự động: {(() => {
+                    const dm = new Date(year, month, 0).getDate();
+                    let sun = 0;
+                    for (let d = 1; d <= dm; d++) if (new Date(year, month-1, d).getDay() === 0) sun++;
+                    const hol = holidays.filter(h => {
+                      const d = new Date(h);
+                      return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0;
+                    }).length;
+                    return `${dm} ngày − ${sun} CN${hol > 0 ? ` − ${hol} lễ` : ''} = ${dm - sun - hol}`;
+                  })()}
                 </p>
               </div>
+
+              {/* Số giờ tiêu chuẩn/ngày */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Số giờ làm việc tiêu chuẩn/ngày</label>
-                <input type="number" value={empStandardHours} onChange={e => setEmpStandardHours(e.target.value)} className="form-input w-full" placeholder="8" />
-                <p className="text-xs text-gray-400 mt-1">VD: 8 giờ → làm &gt;8 giờ/ngày tính tăng ca × 1.5</p>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Số giờ làm việc tiêu chuẩn/ngày
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    value={empStandardHours}
+                    onChange={e => setEmpStandardHours(e.target.value)}
+                    className="form-input flex-1 text-right font-semibold"
+                    placeholder="8"
+                    min="1"
+                    max="24"
+                  />
+                  <span className="text-gray-500 text-sm font-medium">giờ</span>
+                </div>
+                <p className="text-xs text-gray-400 mt-1">VD: 8 giờ → làm &gt;8 giờ/ngày tính TC × 1.5</p>
               </div>
             </div>
             <div className="px-6 py-4 border-t flex gap-2 justify-end">
-              <button onClick={() => setShowEmployeeOvertimeConfig(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
-              <button onClick={() => { toast.success('Lưu cấu hình thành công'); setShowEmployeeOvertimeConfig(false); }} className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">Lưu</button>
+              <button onClick={() => setShowEmployeeOvertimeConfig(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 font-medium">Hủy</button>
+              <button onClick={() => { toast.success('Lưu cấu hình thành công'); setShowEmployeeOvertimeConfig(false); }} className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 font-medium">Lưu</button>
             </div>
           </div>
         </div>
