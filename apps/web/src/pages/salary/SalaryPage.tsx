@@ -728,7 +728,9 @@ export default function SalaryPage() {
                       </span>
                     </td>
                     <td className="px-3 py-3 text-right font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</td>
-                    <td className="px-3 py-3 text-center text-gray-700">{emp.work_days}/{emp.days_in_month}</td>
+                    <td className="px-3 py-3 text-center text-gray-700">
+                      {emp.work_days > 0 ? `${emp.work_days}/${emp.days_in_month}` : '—'}
+                    </td>
                     <td className="px-3 py-3 text-right text-emerald-600 font-semibold">{fmtVND(emp.work_salary)}đ</td>
                     <td className="px-3 py-3 text-right text-orange-600 font-semibold">{fmtVND(emp.overtime_pay ?? 0)}đ</td>
                     <td className="px-3 py-3 text-right text-red-500">{fmtVND(emp.advance_month)}đ</td>
