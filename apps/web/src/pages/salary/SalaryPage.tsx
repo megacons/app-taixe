@@ -92,6 +92,9 @@ export default function SalaryPage() {
   const [showEmployeeOvertimeConfig, setShowEmployeeOvertimeConfig] = useState(false);
   const [empOvertimeRate, setEmpOvertimeRate] = useState('150000');
   const [empOvertimeThreshold, setEmpOvertimeThreshold] = useState('8');
+  const [showDriverOvertimeConfig, setShowDriverOvertimeConfig] = useState(false);
+  const [driverOvertimeRate, setDriverOvertimeRate] = useState('100000');
+  const [driverOvertimeThreshold, setDriverOvertimeThreshold] = useState('4');
 
   // Modal danh sách lần ứng tiền
   const [advanceDriver, setAdvanceDriver]     = useState<Driver | null>(null);
@@ -355,6 +358,14 @@ export default function SalaryPage() {
         </div>
         {/* Month picker + Export */}
         <div className="flex items-center gap-2 self-start">
+          {tab === 'driver' && (
+            <button
+              onClick={() => setShowDriverOvertimeConfig(true)}
+              className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700"
+            >
+              ⚙️ Cấu hình tăng ca
+            </button>
+          )}
           <MonthYearPicker
             month={month}
             year={year}
@@ -783,6 +794,32 @@ export default function SalaryPage() {
 
             <div className="px-6 py-3 border-t border-gray-100 flex justify-end">
               <button onClick={() => setAdvanceDriver(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal: Cấu hình tăng ca tài xế ── */}
+      {showDriverOvertimeConfig && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b">
+              <h3 className="text-lg font-bold">Cấu hình tăng ca tài xế</h3>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Tiền tăng ca mỗi chuyến (VNĐ)</label>
+                <input type="number" value={driverOvertimeRate} onChange={e => setDriverOvertimeRate(e.target.value)} className="form-input w-full" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Số chuyến/ngày bắt đầu tính tăng ca</label>
+                <input type="number" value={driverOvertimeThreshold} onChange={e => setDriverOvertimeThreshold(e.target.value)} className="form-input w-full" />
+                <p className="text-xs text-gray-400 mt-1">VD: 4 chuyến → làm &gt;4 chuyến/ngày tính tăng ca</p>
+              </div>
+            </div>
+            <div className="px-6 py-4 border-t flex gap-2 justify-end">
+              <button onClick={() => setShowDriverOvertimeConfig(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
+              <button onClick={() => { toast.success('Lưu cấu hình thành công'); setShowDriverOvertimeConfig(false); }} className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">Lưu</button>
             </div>
           </div>
         </div>

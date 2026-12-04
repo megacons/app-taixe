@@ -8,7 +8,6 @@ import { useConfigStore } from '@/stores/configStore';
 /* ── Tab definitions ── */
 const TABS = [
   { id: 'company',  label: 'Thông tin công ty', icon: '🏢' },
-  { id: 'overtime', label: 'Tăng ca tài xế',   icon: '💰' },
 ] as const;
 
 type TabId = typeof TABS[number]['id'];
@@ -264,24 +263,6 @@ export default function SystemConfigPage() {
                 </button>
               </div>
             </div>
-          )}
-
-          {/* ═══ Tab: Tăng ca tài xế ═══ */}
-          {activeTab === 'overtime' && (
-            <ConfigSection
-              title="Tăng ca tài xế"
-              description="Cấu hình ngưỡng tăng ca và mức tiền cho tài xế."
-              configs={configsByCategory('salary')}
-              editKey={editKey}
-              editValue={editValue}
-              setEditValue={setEditValue}
-              onEdit={startEdit}
-              onSave={saveEdit}
-              onCancel={() => setEditKey(null)}
-              saving={saving}
-              formatValue={formatValue}
-              loading={loading}
-            />
           )}
 
           {/* ── Info note ── */}
