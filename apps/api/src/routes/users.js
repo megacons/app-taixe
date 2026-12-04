@@ -138,6 +138,39 @@ router.post(
 );
 
 /**
+ * GET /users/holidays?month=M&year=Y
+ * Lấy danh sách ngày lễ của tháng
+ */
+router.get('/holidays', authenticate, async (req, res, next) => {
+  try {
+    const { month, year } = req.query;
+    if (!month || !year) return res.status(400).json({ success: false, message: 'Thiếu month/year' });
+    const key = `holidays_${year}_${String(month).padStart(2, '0')}`;
+    const cfg = await SystemConfig.findOne({ key }).lean();
+    res.json({ success: true, data: { holidays: cfg?.value ?? [] } });
+  } catch (err) { next(err); }
+});
+
+/**
+ * PUT /users/holidays
+ * Lưu danh sách ngày lễ của tháng
+ * body: { month, year, holidays: ['2025-04-30', '2025-05-01', ...] }
+ */
+router.put('/holidays', authenticate, authorize('accountant', 'manager'), async (req, res, next) => {
+  try {
+    const { month, year, holidays } = req.body;
+    if (!month || !year) return res.status(400).json({ success: false, message: 'Thiếu month/year' });
+    const key = `holidays_${year}_${String(month).padStart(2, '0')}`;
+    await SystemConfig.findOneAndUpdate(
+      { key },
+      { key, value: holidays ?? [], data_type: 'array', category: 'salary', description: `Ngày lễ tháng ${month}/${year}` },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, message: 'Lưu ngày lễ thành công' });
+  } catch (err) { next(err); }
+});
+
+/**
  * PUT /users/:id
  * Cập nhật thông tin nhân viên
  */
@@ -305,39 +338,6 @@ router.put('/:id/salary', authenticate, authorize('accountant', 'manager'), asyn
     if (note !== undefined) user.salary_note = note;
     await user.save();
     res.json({ success: true, message: 'Cập nhật lương thành công', data: user });
-  } catch (err) { next(err); }
-});
-
-/**
- * GET /users/holidays?month=M&year=Y
- * Lấy danh sách ngày lễ của tháng
- */
-router.get('/holidays', authenticate, async (req, res, next) => {
-  try {
-    const { month, year } = req.query;
-    if (!month || !year) return res.status(400).json({ success: false, message: 'Thiếu month/year' });
-    const key = `holidays_${year}_${String(month).padStart(2, '0')}`;
-    const cfg = await SystemConfig.findOne({ key }).lean();
-    res.json({ success: true, data: { holidays: cfg?.value ?? [] } });
-  } catch (err) { next(err); }
-});
-
-/**
- * PUT /users/holidays
- * Lưu danh sách ngày lễ của tháng
- * body: { month, year, holidays: ['2025-04-30', '2025-05-01', ...] }
- */
-router.put('/holidays', authenticate, authorize('accountant', 'manager'), async (req, res, next) => {
-  try {
-    const { month, year, holidays } = req.body;
-    if (!month || !year) return res.status(400).json({ success: false, message: 'Thiếu month/year' });
-    const key = `holidays_${year}_${String(month).padStart(2, '0')}`;
-    await SystemConfig.findOneAndUpdate(
-      { key },
-      { key, value: holidays ?? [], data_type: 'array', category: 'salary', description: `Ngày lễ tháng ${month}/${year}` },
-      { upsert: true, new: true }
-    );
-    res.json({ success: true, message: 'Lưu ngày lễ thành công' });
   } catch (err) { next(err); }
 });
 
