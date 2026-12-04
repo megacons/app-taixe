@@ -90,8 +90,8 @@ export default function SalaryPage() {
   const [tab, setTab] = useState<'driver' | 'employee'>('driver');
   const [employees, setEmployees] = useState<any[]>([]);
   const [showEmployeeOvertimeConfig, setShowEmployeeOvertimeConfig] = useState(false);
-  const [empOvertimeRate, setEmpOvertimeRate] = useState('150000');
-  const [empOvertimeThreshold, setEmpOvertimeThreshold] = useState('8');
+  const [empStandardDays, setEmpStandardDays] = useState('26');
+  const [empStandardHours, setEmpStandardHours] = useState('8');
   const [showDriverOvertimeConfig, setShowDriverOvertimeConfig] = useState(false);
   const [driverOvertimeRate, setDriverOvertimeRate] = useState('100000');
   const [driverOvertimeThreshold, setDriverOvertimeThreshold] = useState('4');
@@ -965,16 +965,20 @@ export default function SalaryPage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
             <div className="px-6 py-4 border-b">
               <h3 className="text-lg font-bold">Cấu hình tăng ca nhân viên</h3>
+              <p className="text-xs text-gray-500 mt-1">
+                Công thức: (Lương CB ÷ Ngày công chuẩn ÷ 8 giờ) × Số giờ TC × 1.5
+              </p>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Tiền tăng ca mỗi giờ (VNĐ)</label>
-                <input type="number" value={empOvertimeRate} onChange={e => setEmpOvertimeRate(e.target.value)} className="form-input w-full" />
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ngày công chuẩn (ngày)</label>
+                <input type="number" value={empStandardDays} onChange={e => setEmpStandardDays(e.target.value)} className="form-input w-full" placeholder="26" />
+                <p className="text-xs text-gray-400 mt-1">VD: 26 ngày/tháng</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Số giờ làm việc tiêu chuẩn/ngày</label>
-                <input type="number" value={empOvertimeThreshold} onChange={e => setEmpOvertimeThreshold(e.target.value)} className="form-input w-full" />
-                <p className="text-xs text-gray-400 mt-1">VD: 8 giờ → làm &gt;8 giờ/ngày tính tăng ca</p>
+                <input type="number" value={empStandardHours} onChange={e => setEmpStandardHours(e.target.value)} className="form-input w-full" placeholder="8" />
+                <p className="text-xs text-gray-400 mt-1">VD: 8 giờ → làm &gt;8 giờ/ngày tính tăng ca × 1.5</p>
               </div>
             </div>
             <div className="px-6 py-4 border-t flex gap-2 justify-end">
