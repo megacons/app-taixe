@@ -662,50 +662,87 @@ export default function SalaryPage() {
       </div>
         </>
       ) : (
-        <div className="card p-0 overflow-hidden">
-          <div className="p-4 border-b flex items-center justify-between">
-            <h2 className="text-lg font-bold">Lương nhân viên</h2>
-            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
+        <>
+        {/* Summary cards cho nhân viên */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="card py-4 px-5">
+            <p className="text-xs text-gray-500 mb-1">Tổng số NV</p>
+            <p className="text-2xl font-bold text-gray-900">{employees.length} <span className="text-sm text-gray-400 font-normal">người</span></p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">NHÂN VIÊN</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">CHỨC VỤ</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">LƯƠNG CB</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500">NGÀY CÔNG</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">THỰC NHẬN</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">Đang tải...</td></tr>
-                ) : employees.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">Chưa có dữ liệu</td></tr>
-                ) : (
-                  employees.map(emp => (
-                    <tr key={emp._id} className="border-b hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          {emp.avatar ? <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-8 h-8 rounded-full object-cover" /> : <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold">{emp.name?.charAt(0)}</div>}
-                          <div>
-                            <p className="font-semibold">{emp.name}</p>
-                            <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">{emp.position || '—'}</td>
-                      <td className="px-4 py-3 text-right font-semibold">{fmtVND(emp.base_salary)}đ</td>
-                      <td className="px-4 py-3 text-center">{emp.work_days}/{emp.days_in_month}</td>
-                      <td className="px-4 py-3 text-right text-primary font-bold">{fmtVND(emp.final_salary)}đ</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+          <div className="card py-4 px-5">
+            <p className="text-xs text-gray-500 mb-1">Tổng lương - phụ cấp</p>
+            <p className="text-2xl font-bold text-primary">{fmtVND(employees.reduce((s, e) => s + (e.base_salary ?? 0), 0))} <span className="text-sm text-gray-400 font-normal">đ</span></p>
+          </div>
+          <div className="card py-4 px-5">
+            <p className="text-xs text-gray-500 mb-1">Tổng tiền tăng ca</p>
+            <p className="text-2xl font-bold text-orange-500">{fmtVND(employees.reduce((s, e) => s + (e.overtime_pay ?? 0), 0))} <span className="text-sm text-gray-400 font-normal">đ</span></p>
+          </div>
+          <div className="card py-4 px-5">
+            <p className="text-xs text-gray-500 mb-1">Tổng chi thực tế</p>
+            <p className="text-2xl font-bold text-emerald-600">{fmtVND(employees.reduce((s, e) => s + (e.final_salary ?? 0), 0))} <span className="text-sm text-gray-400 font-normal">đ</span></p>
           </div>
         </div>
+
+        {/* Table nhân viên */}
+        <div className="card p-0 overflow-x-auto">
+          <div className="p-4 border-b flex items-center justify-between">
+            <h2 className="text-lg font-bold">Chi tiết lương nhân viên</h2>
+            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
+          </div>
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 border-b">
+              <tr>
+                <th className="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase sticky left-0 bg-gray-50 z-10">Nhân viên</th>
+                <th className="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Trạng thái</th>
+                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương CB</th>
+                <th className="px-3 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Ngày công</th>
+                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Lương làm việc</th>
+                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-orange-500">Tiền TC</th>
+                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-red-500">Ứng lương</th>
+                <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase text-primary">Tổng lương</th>
+                <th className="px-3 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Sửa</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {loading ? (
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400">Đang tải...</td></tr>
+              ) : employees.length === 0 ? (
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400">Chưa có dữ liệu</td></tr>
+              ) : (
+                employees.filter(e => e.name?.toLowerCase().includes(search.toLowerCase())).map(emp => (
+                  <tr key={emp._id} className="hover:bg-gray-50">
+                    <td className="px-3 py-3 sticky left-0 bg-white">
+                      <div className="flex items-center gap-2">
+                        {emp.avatar ? <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-8 h-8 rounded-full object-cover" /> : <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">{emp.name?.charAt(0)}</div>}
+                        <div>
+                          <p className="font-semibold text-gray-900">{emp.name}</p>
+                          <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className={`px-2 py-1 text-xs font-semibold rounded ${emp.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                        {emp.status === 'active' ? 'Hoạt động' : 'Nghỉ'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 text-right font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</td>
+                    <td className="px-3 py-3 text-center text-gray-700">{emp.work_days}/{emp.days_in_month}</td>
+                    <td className="px-3 py-3 text-right text-emerald-600 font-semibold">{fmtVND(emp.work_salary)}đ</td>
+                    <td className="px-3 py-3 text-right text-orange-600 font-semibold">{fmtVND(emp.overtime_pay ?? 0)}đ</td>
+                    <td className="px-3 py-3 text-right text-red-500">{fmtVND(emp.advance_month)}đ</td>
+                    <td className="px-3 py-3 text-right text-primary font-bold text-base">{fmtVND(emp.final_salary)}đ</td>
+                    <td className="px-3 py-3 text-center">
+                      <button className="text-blue-600 hover:text-blue-800" title="Sửa lương">
+                        <PencilSquareIcon className="w-5 h-5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        </>
       )}
     </div>
 
