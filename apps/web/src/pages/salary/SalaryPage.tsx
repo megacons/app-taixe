@@ -95,8 +95,9 @@ export default function SalaryPage() {
   const [showDriverOvertimeConfig, setShowDriverOvertimeConfig] = useState(false);
   const [driverOvertimeRate, setDriverOvertimeRate] = useState('100000');
   const [driverOvertimeThreshold, setDriverOvertimeThreshold] = useState('4');
-  const [editingEmployee, setEditingEmployee] = useState<any>(null);
-  const [empEditForm, setEmpEditForm] = useState({ base_salary: '', overtime_rate: '', note: '' });
+  const [editEmpId, setEditEmpId] = useState<string | null>(null);
+  const [empForm, setEmpForm] = useState({ base_salary: '', overtime_rate: '' });
+  const [savingEmp, setSavingEmp] = useState(false);
 
   // Modal danh sách lần ứng tiền
   const [advanceDriver, setAdvanceDriver]     = useState<Driver | null>(null);
@@ -137,6 +138,32 @@ export default function SalaryPage() {
     if (tab === 'driver') loadDrivers();
     else loadEmployees();
   }, [tab, loadDrivers, loadEmployees]);
+
+  const openEditEmp = (emp: any) => {
+    setEditEmpId(emp._id);
+    setEmpForm({
+      base_salary: toDisplay(String(emp.base_salary ?? 0)),
+      overtime_rate: toDisplay(String(emp.overtime_rate ?? 0)),
+    });
+  };
+
+  const saveEditEmp = async () => {
+    if (!editEmpId) return;
+    setSavingEmp(true);
+    try {
+      await api.put(`/users/${editEmpId}/salary`, {
+        base_salary: toNumber(empForm.base_salary),
+        overtime_rate: toNumber(empForm.overtime_rate),
+      });
+      toast.success('Cập nhật thành công');
+      setEditEmpId(null);
+      await loadEmployees();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? 'Lỗi cập nhật');
+    } finally {
+      setSavingEmp(false);
+    }
+  };
 
   const openEdit = (d: Driver) => {
     setEditId(d._id);
@@ -712,7 +739,9 @@ export default function SalaryPage() {
               ) : employees.length === 0 ? (
                 <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">Chưa có dữ liệu</td></tr>
               ) : (
-                employees.filter(e => e.name?.toLowerCase().includes(search.toLowerCase())).map(emp => (
+                employees.filter(e => e.name?.toLowerCase().includes(search.toLowerCase())).map(emp => {
+                  const isEditing = editEmpId === emp._id;
+                  return (
                   <tr key={emp._id} className="hover:bg-gray-50">
                     <td className="px-3 py-3 sticky left-0 bg-white">
                       <div className="flex items-center gap-2">
@@ -728,8 +757,20 @@ export default function SalaryPage() {
                         {emp.status === 'active' ? 'Hoạt động' : 'Nghỉ'}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</td>
-                    <td className="px-3 py-3 text-right text-amber-600 font-semibold">{fmtVND(emp.overtime_rate ?? 0)}đ</td>
+                    <td className="px-3 py-3 text-right font-semibold text-gray-900">
+                      {isEditing ? (
+                        <input type="text" value={empForm.base_salary} onChange={e => setEmpForm({ ...empForm, base_salary: toDisplay(e.target.value) })} className="form-input w-28 text-sm" />
+                      ) : (
+                        `${fmtVND(emp.base_salary)}đ`
+                      )}
+                    </td>
+                    <td className="px-3 py-3 text-right text-amber-600 font-semibold">
+                      {isEditing ? (
+                        <input type="text" value={empForm.overtime_rate} onChange={e => setEmpForm({ ...empForm, overtime_rate: toDisplay(e.target.value) })} className="form-input w-28 text-sm" />
+                      ) : (
+                        `${fmtVND(emp.overtime_rate ?? 0)}đ`
+                      )}
+                    </td>
                     <td className="px-3 py-3 text-center text-gray-700">
                       {emp.work_days > 0 ? `${emp.work_days}/${emp.days_in_month}` : '—'}
                     </td>
@@ -738,23 +779,23 @@ export default function SalaryPage() {
                     <td className="px-3 py-3 text-right text-red-500">{fmtVND(emp.advance_month)}đ</td>
                     <td className="px-3 py-3 text-right text-primary font-bold text-base">{fmtVND(emp.final_salary)}đ</td>
                     <td className="px-3 py-3 text-center">
-                      <button 
-                        onClick={() => { 
-                          setEditingEmployee(emp); 
-                          setEmpEditForm({ 
-                            base_salary: String(emp.base_salary || 0),
-                            overtime_rate: String(emp.overtime_rate || 0),
-                            note: emp.salary_note || ''
-                          }); 
-                        }} 
-                        className="text-blue-600 hover:text-blue-800" 
-                        title="Sửa lương"
-                      >
-                        <PencilSquareIcon className="w-5 h-5" />
-                      </button>
+                      {isEditing ? (
+                        <div className="flex gap-1 justify-center">
+                          <button onClick={saveEditEmp} disabled={savingEmp} className="text-green-600 hover:text-green-800">
+                            <CheckCircleIcon className="w-5 h-5" />
+                          </button>
+                          <button onClick={() => setEditEmpId(null)} className="text-gray-500 hover:text-gray-700">
+                            <XMarkIcon className="w-5 h-5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button onClick={() => openEditEmp(emp)} className="text-blue-600 hover:text-blue-800" title="Sửa lương">
+                          <PencilSquareIcon className="w-5 h-5" />
+                        </button>
+                      )}
                     </td>
                   </tr>
-                ))
+                )})
               )}
             </tbody>
           </table>
@@ -848,73 +889,6 @@ export default function SalaryPage() {
 
             <div className="px-6 py-3 border-t border-gray-100 flex justify-end">
               <button onClick={() => setAdvanceDriver(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Modal: Sửa lương nhân viên ── */}
-      {editingEmployee && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
-            <div className="px-6 py-4 border-b">
-              <h3 className="text-lg font-bold">Sửa lương: {editingEmployee.name}</h3>
-            </div>
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Lương cơ bản (VNĐ)</label>
-                <input 
-                  type="number" 
-                  value={empEditForm.base_salary} 
-                  onChange={e => setEmpEditForm({ ...empEditForm, base_salary: e.target.value })} 
-                  className="form-input w-full" 
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Đơn giá tăng ca (VNĐ/giờ)</label>
-                <input 
-                  type="number" 
-                  value={empEditForm.overtime_rate} 
-                  onChange={e => setEmpEditForm({ ...empEditForm, overtime_rate: e.target.value })} 
-                  className="form-input w-full" 
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ghi chú</label>
-                <textarea 
-                  value={empEditForm.note} 
-                  onChange={e => setEmpEditForm({ ...empEditForm, note: e.target.value })} 
-                  className="form-input w-full" 
-                  rows={2}
-                />
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
-                <p className="font-medium text-gray-700 mb-1">Thông tin hiện tại:</p>
-                <p>Chức vụ: {editingEmployee.position || '—'}</p>
-                <p>Ngày công: {editingEmployee.work_days}/{editingEmployee.days_in_month}</p>
-              </div>
-            </div>
-            <div className="px-6 py-4 border-t flex gap-2 justify-end">
-              <button onClick={() => setEditingEmployee(null)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
-              <button 
-                onClick={async () => {
-                  try {
-                    await api.put(`/users/${editingEmployee._id}/salary`, { 
-                      base_salary: Number(empEditForm.base_salary),
-                      overtime_rate: Number(empEditForm.overtime_rate),
-                      note: empEditForm.note
-                    });
-                    toast.success('Cập nhật lương thành công');
-                    setEditingEmployee(null);
-                    if (tab === 'employee') loadEmployees();
-                  } catch (e: any) {
-                    toast.error(e?.response?.data?.message ?? 'Lỗi cập nhật');
-                  }
-                }} 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90"
-              >
-                Lưu
-              </button>
             </div>
           </div>
         </div>
