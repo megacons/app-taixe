@@ -253,13 +253,30 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
     });
 
     const daysInMonth = new Date(year, month, 0).getDate();
+
+    // Tính ngày công chuẩn: trừ Chủ nhật + ngày lễ
+    let sundays = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (new Date(year, month - 1, d).getDay() === 0) sundays++;
+    }
+    // Lấy ngày lễ từ SystemConfig
+    const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
+    const holidayCfg = await SystemConfig.findOne({ key: holidayKey }).lean();
+    const holidays = holidayCfg?.value ?? [];
+    // Đếm ngày lễ không trùng Chủ nhật
+    const holidayCount = holidays.filter(h => {
+      const hd = new Date(h);
+      return hd.getFullYear() === year && hd.getMonth() + 1 === month && hd.getDay() !== 0;
+    }).length;
+    const standardDays = daysInMonth - sundays - holidayCount;
+
     const result = employees.map(emp => {
       const uid = String(emp._id);
       const attRecords = attByUser[uid] || [];
       const workDays = attRecords.filter(a => a.check_in_time && a.check_out_time).length;
       const advance = advanceByUser[uid] || 0;
       const baseSalary = emp.base_salary || 0;
-      const dailySalary = baseSalary / daysInMonth;
+      const dailySalary = baseSalary / (standardDays || 1); // tránh chia 0
       const workSalary = dailySalary * workDays;
       const finalSalary = workSalary - advance;
 
@@ -267,6 +284,7 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
         ...emp,
         work_days: workDays,
         days_in_month: daysInMonth,
+        standard_days: standardDays,
         advance_month: advance,
         work_salary: Math.round(workSalary),
         final_salary: Math.round(finalSalary),

@@ -864,7 +864,7 @@ export default function SalaryPage() {
                     </td>
                     <td className="px-4 py-3.5 text-center">
                       {emp.work_days > 0 ? (
-                        <span className="text-gray-700 font-medium">{emp.work_days}/{emp.days_in_month}</span>
+                        <span className="text-gray-700 font-medium">{emp.work_days}/{calcStandardDays()}</span>
                       ) : (
                         <span className="text-gray-300">—</span>
                       )}
