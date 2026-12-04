@@ -742,58 +742,84 @@ export default function SalaryPage() {
                 employees.filter(e => e.name?.toLowerCase().includes(search.toLowerCase())).map(emp => {
                   const isEditing = editEmpId === emp._id;
                   return (
-                  <tr key={emp._id} className="hover:bg-gray-50">
-                    <td className="px-3 py-3 sticky left-0 bg-white">
-                      <div className="flex items-center gap-2">
-                        {emp.avatar ? <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-8 h-8 rounded-full object-cover" /> : <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">{emp.name?.charAt(0)}</div>}
-                        <div>
-                          <p className="font-semibold text-gray-900">{emp.name}</p>
+                  <tr key={emp._id} className="hover:bg-gray-50 border-b border-gray-100">
+                    <td className="px-4 py-3.5 sticky left-0 bg-white border-r border-gray-100">
+                      <div className="flex items-center gap-2.5">
+                        {emp.avatar ? (
+                          <img src={getImageUrl(emp.avatar) ?? undefined} alt="" className="w-9 h-9 rounded-full object-cover ring-2 ring-gray-100" />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-xs font-bold text-blue-700">{emp.name?.charAt(0)}</div>
+                        )}
+                        <div className="min-w-[120px]">
+                          <p className="font-semibold text-gray-900 text-sm">{emp.name}</p>
                           <p className="text-xs text-gray-500">{emp.employee_id || '—'}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3">
-                      <span className={`px-2 py-1 text-xs font-semibold rounded ${emp.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <td className="px-4 py-3.5">
+                      <span className={`inline-block px-2.5 py-1 text-xs font-semibold rounded-full ${emp.status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'}`}>
                         {emp.status === 'active' ? 'Hoạt động' : 'Nghỉ'}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right font-semibold text-gray-900">
+                    <td className="px-4 py-3.5 text-right">
                       {isEditing ? (
-                        <input type="text" value={empForm.base_salary} onChange={e => setEmpForm({ ...empForm, base_salary: toDisplay(e.target.value) })} className="form-input w-28 text-sm" />
+                        <input type="text" inputMode="numeric" className="input text-right w-28" value={empForm.base_salary} onChange={e => setEmpForm({ ...empForm, base_salary: toDisplay(e.target.value) })} placeholder="0" />
                       ) : (
-                        `${fmtVND(emp.base_salary)}đ`
+                        <span className="font-semibold text-gray-900">{fmtVND(emp.base_salary)}đ</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right text-amber-600 font-semibold">
+                    <td className="px-4 py-3.5 text-right">
                       {isEditing ? (
-                        <input type="text" value={empForm.overtime_rate} onChange={e => setEmpForm({ ...empForm, overtime_rate: toDisplay(e.target.value) })} className="form-input w-28 text-sm" />
+                        <input type="text" inputMode="numeric" className="input text-right w-28" value={empForm.overtime_rate} onChange={e => setEmpForm({ ...empForm, overtime_rate: toDisplay(e.target.value) })} placeholder="0" />
                       ) : (
-                        `${fmtVND(emp.overtime_rate ?? 0)}đ`
+                        <span className="text-gray-600">{fmtVND(emp.overtime_rate ?? 0)}đ</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-center text-gray-700">
-                      {emp.work_days > 0 ? `${emp.work_days}/${emp.days_in_month}` : '—'}
+                    <td className="px-4 py-3.5 text-center">
+                      {emp.work_days > 0 ? (
+                        <span className="text-gray-700 font-medium">{emp.work_days}/{emp.days_in_month}</span>
+                      ) : (
+                        <span className="text-gray-300">—</span>
+                      )}
                     </td>
-                    <td className="px-3 py-3 text-right text-emerald-600 font-semibold">{fmtVND(emp.work_salary)}đ</td>
-                    <td className="px-3 py-3 text-right text-orange-600 font-semibold">{fmtVND(emp.overtime_pay ?? 0)}đ</td>
-                    <td className="px-3 py-3 text-right text-red-500">{fmtVND(emp.advance_month)}đ</td>
-                    <td className="px-3 py-3 text-right text-primary font-bold text-base">{fmtVND(emp.final_salary)}đ</td>
-                    <td className="px-3 py-3 text-center">
-                      {isEditing ? (
-                        <div className="flex gap-1 justify-center">
-                          <button onClick={saveEditEmp} disabled={savingEmp} className="text-green-600 hover:text-green-800">
-                            <CheckCircleIcon className="w-5 h-5" />
+                    <td className="px-4 py-3.5 text-right">
+                      <span className="font-semibold text-emerald-600">{fmtVND(emp.work_salary)}đ</span>
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <span className={`font-semibold ${(emp.overtime_pay ?? 0) > 0 ? 'text-amber-600' : 'text-gray-300'}`}>
+                        {fmtVND(emp.overtime_pay ?? 0)}đ
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      {(emp.advance_month ?? 0) > 0 ? (
+                        <span className="font-semibold text-red-500">-{fmtVND(emp.advance_month)}đ</span>
+                      ) : (
+                        <span className="text-gray-300">0đ</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <span className="font-bold text-primary text-base">{fmtVND(emp.final_salary)}đ</span>
+                    </td>
+                    {canEdit && (
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-center gap-1">
+                        {isEditing ? (
+                          <>
+                            <button onClick={saveEditEmp} disabled={savingEmp} className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors" title="Lưu">
+                              <CheckCircleIcon className="w-4 h-4" />
+                            </button>
+                            <button onClick={() => setEditEmpId(null)} className="p-1.5 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors" title="Hủy">
+                              <XMarkIcon className="w-4 h-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <button onClick={() => openEditEmp(emp)} className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors" title="Sửa lương">
+                            <PencilSquareIcon className="w-4 h-4" />
                           </button>
-                          <button onClick={() => setEditEmpId(null)} className="text-gray-500 hover:text-gray-700">
-                            <XMarkIcon className="w-5 h-5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button onClick={() => openEditEmp(emp)} className="text-blue-600 hover:text-blue-800" title="Sửa lương">
-                          <PencilSquareIcon className="w-5 h-5" />
-                        </button>
-                      )}
+                        )}
+                      </div>
                     </td>
+                    )}
                   </tr>
                 )})
               )}
