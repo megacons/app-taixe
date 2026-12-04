@@ -90,8 +90,12 @@ export default function SalaryPage() {
   const [tab, setTab] = useState<'driver' | 'employee'>('driver');
   const [employees, setEmployees] = useState<any[]>([]);
   const [showEmployeeOvertimeConfig, setShowEmployeeOvertimeConfig] = useState(false);
-  const [empStandardDays, setEmpStandardDays] = useState('26');
   const [empStandardHours, setEmpStandardHours] = useState('8');
+  // Ngày lễ
+  const [showHolidayModal, setShowHolidayModal] = useState(false);
+  const [holidays, setHolidays] = useState<string[]>([]); // 'YYYY-MM-DD'
+  const [holidayInput, setHolidayInput] = useState('');
+  const [savingHolidays, setSavingHolidays] = useState(false);
   const [showDriverOvertimeConfig, setShowDriverOvertimeConfig] = useState(false);
   const [driverOvertimeRate, setDriverOvertimeRate] = useState('100000');
   const [driverOvertimeThreshold, setDriverOvertimeThreshold] = useState('4');
@@ -136,8 +140,67 @@ export default function SalaryPage() {
 
   useEffect(() => {
     if (tab === 'driver') loadDrivers();
-    else loadEmployees();
+    else { loadEmployees(); loadHolidays(); }
   }, [tab, loadDrivers, loadEmployees]);
+
+  // Thêm: load lại holidays khi đổi tháng/năm (nếu đang ở tab nhân viên)
+  useEffect(() => {
+    if (tab === 'employee') loadHolidays();
+  }, [month, year]);
+
+  /** Tính ngày công chuẩn: ngày trong tháng − Chủ nhật − ngày lễ */
+  const calcStandardDays = (): number => {
+    const daysInMonth = new Date(year, month, 0).getDate();
+    let sundays = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (new Date(year, month - 1, d).getDay() === 0) sundays++;
+    }
+    // Lọc ngày lễ trong tháng này (không trùng Chủ nhật)
+    const holidaysThisMonth = holidays.filter(h => {
+      const hd = new Date(h);
+      return hd.getFullYear() === year && hd.getMonth() + 1 === month && hd.getDay() !== 0;
+    });
+    return daysInMonth - sundays - holidaysThisMonth.length;
+  };
+
+  const loadHolidays = async () => {
+    try {
+      const res = await api.get('/users/holidays', { params: { month, year } });
+      setHolidays(res.data.data?.holidays ?? []);
+    } catch { /* không báo lỗi, để mặc định rỗng */ }
+  };
+
+  const saveHolidays = async (newList: string[]) => {
+    setSavingHolidays(true);
+    try {
+      await api.put('/users/holidays', { month, year, holidays: newList });
+      setHolidays(newList);
+      toast.success('Lưu ngày lễ thành công');
+    } catch {
+      toast.error('Lưu thất bại');
+    } finally {
+      setSavingHolidays(false);
+    }
+  };
+
+  const addHoliday = () => {
+    if (!holidayInput) return;
+    // Validate YYYY-MM-DD
+    const d = new Date(holidayInput);
+    if (isNaN(d.getTime())) { toast.error('Ngày không hợp lệ'); return; }
+    if (holidays.includes(holidayInput)) { toast.error('Ngày này đã có'); return; }
+    const next = [...holidays, holidayInput].sort();
+    saveHolidays(next).then(() => setHolidayInput(''));
+  };
+
+  const removeHoliday = (date: string) => {
+    saveHolidays(holidays.filter(h => h !== date));
+  };
+
+  const formatDateVN = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
 
   const openEditEmp = (emp: any) => {
     setEditEmpId(emp._id);
@@ -716,7 +779,18 @@ export default function SalaryPage() {
         <div className="card p-0 overflow-x-auto">
           <div className="p-4 border-b flex items-center justify-between">
             <h2 className="text-lg font-bold">Chi tiết lương nhân viên</h2>
-            <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
+            <div className="flex items-center gap-2">
+              <button
+                className="px-4 py-2 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 flex items-center gap-1.5"
+                onClick={() => setShowHolidayModal(true)}
+              >
+                📅 Ngày lễ
+                {holidays.length > 0 && (
+                  <span className="bg-white/30 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{holidays.length}</span>
+                )}
+              </button>
+              <button className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90" onClick={() => setShowEmployeeOvertimeConfig(true)}>⚙️ Cấu hình tăng ca</button>
+            </div>
           </div>
           <table className="w-full text-sm">
             <thead>
@@ -966,14 +1040,23 @@ export default function SalaryPage() {
             <div className="px-6 py-4 border-b">
               <h3 className="text-lg font-bold">Cấu hình tăng ca nhân viên</h3>
               <p className="text-xs text-gray-500 mt-1">
-                Công thức: (Lương CB ÷ Ngày công chuẩn ÷ 8 giờ) × Số giờ TC × 1.5
+                Công thức: (Lương CB ÷ Ngày công chuẩn ÷ Giờ TC/ngày) × Số giờ TC × 1.5
               </p>
             </div>
             <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Ngày công chuẩn (ngày)</label>
-                <input type="number" value={empStandardDays} onChange={e => setEmpStandardDays(e.target.value)} className="form-input w-full" placeholder="26" />
-                <p className="text-xs text-gray-400 mt-1">VD: 26 ngày/tháng</p>
+              {/* Ngày công chuẩn — tự động tính */}
+              <div className="bg-blue-50 rounded-xl px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-blue-800">Ngày công chuẩn tháng {month}/{year}</p>
+                  <p className="text-xs text-blue-500 mt-0.5">
+                    = {new Date(year, month, 0).getDate()} ngày
+                    {` − ${(() => { let s = 0; const dm = new Date(year, month, 0).getDate(); for (let d = 1; d <= dm; d++) if (new Date(year, month-1, d).getDay() === 0) s++; return s; })()} CN`}
+                    {holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length > 0
+                      ? ` − ${holidays.filter(h => { const d = new Date(h); return d.getFullYear()===year && d.getMonth()+1===month && d.getDay()!==0; }).length} ngày lễ`
+                      : ''}
+                  </p>
+                </div>
+                <span className="text-3xl font-bold text-blue-700">{calcStandardDays()}</span>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Số giờ làm việc tiêu chuẩn/ngày</label>
@@ -984,6 +1067,81 @@ export default function SalaryPage() {
             <div className="px-6 py-4 border-t flex gap-2 justify-end">
               <button onClick={() => setShowEmployeeOvertimeConfig(false)} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Hủy</button>
               <button onClick={() => { toast.success('Lưu cấu hình thành công'); setShowEmployeeOvertimeConfig(false); }} className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">Lưu</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ── Modal: Quản lý ngày lễ ── */}
+      {showHolidayModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 flex flex-col max-h-[85vh]">
+            <div className="px-6 py-4 border-b">
+              <h3 className="text-lg font-bold">Ngày lễ tháng {month}/{year}</h3>
+              <p className="text-xs text-gray-500 mt-1">
+                Ngày công chuẩn hiện tại: <span className="font-bold text-blue-600">{calcStandardDays()} ngày</span>
+                <span className="text-gray-400 ml-1">(tự động trừ Chủ nhật + ngày lễ)</span>
+              </p>
+            </div>
+
+            {/* Thêm ngày lễ */}
+            <div className="px-6 py-4 border-b bg-gray-50">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Thêm ngày lễ</label>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={holidayInput}
+                  onChange={e => setHolidayInput(e.target.value)}
+                  min={`${year}-${String(month).padStart(2,'0')}-01`}
+                  max={`${year}-${String(month).padStart(2,'0')}-${new Date(year, month, 0).getDate()}`}
+                  className="form-input flex-1 text-sm"
+                />
+                <button
+                  onClick={addHoliday}
+                  disabled={!holidayInput || savingHolidays}
+                  className="px-4 py-2 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 disabled:opacity-50"
+                >
+                  + Thêm
+                </button>
+              </div>
+            </div>
+
+            {/* Danh sách ngày lễ */}
+            <div className="overflow-auto flex-1 px-6 py-4">
+              {holidays.filter(h => {
+                const d = new Date(h);
+                return d.getFullYear() === year && d.getMonth() + 1 === month;
+              }).length === 0 ? (
+                <div className="text-center py-8 text-gray-400">
+                  <p className="text-3xl mb-2">🏖️</p>
+                  <p className="text-sm">Chưa có ngày lễ nào trong tháng này</p>
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {holidays
+                    .filter(h => { const d = new Date(h); return d.getFullYear() === year && d.getMonth() + 1 === month; })
+                    .map(h => (
+                      <li key={h} className="flex items-center justify-between bg-orange-50 border border-orange-100 rounded-xl px-4 py-2.5">
+                        <div>
+                          <p className="text-sm font-semibold text-gray-800 capitalize">{formatDateVN(h)}</p>
+                          {new Date(h).getDay() === 0 && (
+                            <p className="text-xs text-orange-500">⚠️ Trùng Chủ nhật — không trừ thêm</p>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => removeHoliday(h)}
+                          disabled={savingHolidays}
+                          className="w-7 h-7 rounded-full bg-red-100 text-red-500 hover:bg-red-200 flex items-center justify-center transition-colors disabled:opacity-50"
+                        >
+                          <XMarkIcon className="w-4 h-4" />
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="px-6 py-4 border-t flex justify-end">
+              <button onClick={() => setShowHolidayModal(false)} className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-semibold">Đóng</button>
             </div>
           </div>
         </div>
