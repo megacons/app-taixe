@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+﻿import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -32,31 +32,31 @@ const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // 14 function buttons
-// Buttons cho tài xế (driver)
+// Buttons cho tÃ i xáº¿ (driver)
 const FUNCTIONS_DRIVER = [
-  { id: 'add_trip',   label: 'Nhật trình xe', icon: '🚛', route: 'AddTrip',         color: Colors.primary },
-  { id: 'my_trips',   label: 'Số chuyến',      icon: '🚚', route: 'MyTrips',          color: Colors.primary },
-  { id: 'finance',    label: 'Quỹ',            icon: '💰', route: 'Finance',          color: Colors.primary },
-  { id: 'salary',     label: 'Tạm ứng',        icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
-  { id: 'discipline', label: 'Kỷ luật',       icon: '⚠️', route: 'DisciplineList',   color: '#c0392b' },
-  { id: 'attendance', label: 'Đổi giờ',       icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
-  { id: 'leave',      label: 'Nghỉ phép',     icon: '🏖️', route: 'LeaveRequest',     color: Colors.primary },
-  { id: 'history',    label: 'Lịch sử',       icon: '📅', route: 'RequestHistory',   color: Colors.primary },
-  { id: 'profile',    label: 'Hồ sơ',         icon: '👤', route: 'Profile',          color: Colors.primary },
+  { id: 'add_trip',   label: 'Nháº­t trÃ¬nh xe', icon: 'ðŸš›', route: 'AddTrip',         color: Colors.primary },
+  { id: 'my_trips',   label: 'Sá»‘ chuyáº¿n',      icon: 'ðŸšš', route: 'MyTrips',          color: Colors.primary },
+  { id: 'finance',    label: 'Quá»¹',            icon: 'ðŸ’°', route: 'Finance',          color: Colors.primary },
+  { id: 'salary',     label: 'Táº¡m á»©ng',        icon: 'ðŸ’µ', route: 'SalaryAdvance',    color: Colors.primary },
+  { id: 'discipline', label: 'Ká»· luáº­t',       icon: 'âš ï¸', route: 'DisciplineList',   color: '#c0392b' },
+  { id: 'attendance', label: 'Äá»•i giá»',       icon: 'ðŸ•', route: 'AttendanceAdjust', color: Colors.primary },
+  { id: 'leave',      label: 'Nghá»‰ phÃ©p',     icon: 'ðŸ–ï¸', route: 'LeaveRequest',     color: Colors.primary },
+  { id: 'history',    label: 'Lá»‹ch sá»­',       icon: 'ðŸ“…', route: 'RequestHistory',   color: Colors.primary },
+  { id: 'profile',    label: 'Há»“ sÆ¡',         icon: 'ðŸ‘¤', route: 'Profile',          color: Colors.primary },
 ];
 
-// Buttons cho nhân viên (employee) — thay Nhật trình xe bằng Chấm công
+// Buttons cho nhÃ¢n viÃªn (employee) â€” thay Nháº­t trÃ¬nh xe báº±ng Cháº¥m cÃ´ng
 const FUNCTIONS_EMPLOYEE = [
-  { id: 'attendance_checkin', label: 'Chấm công',  icon: '📍', route: 'Attendance',       color: Colors.success },
-  { id: 'adj_time',           label: 'Đổi giờ',    icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
-  { id: 'salary',             label: 'Tạm ứng',    icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
-  { id: 'discipline',         label: 'Kỷ luật',    icon: '⚠️', route: 'DisciplineList',  color: '#c0392b' },
-  { id: 'leave',              label: 'Nghỉ phép',  icon: '🏖️', route: 'LeaveRequest',    color: Colors.primary },
-  { id: 'history',            label: 'Lịch sử',    icon: '📅', route: 'RequestHistory',  color: Colors.primary },
-  { id: 'profile',            label: 'Hồ sơ',      icon: '👤', route: 'Profile',          color: Colors.primary },
+  { id: 'attendance_checkin', label: 'Cháº¥m cÃ´ng',  icon: 'ðŸ“', route: 'Attendance',       color: Colors.success },
+  { id: 'adj_time',           label: 'Äá»•i giá»',    icon: 'ðŸ•', route: 'AttendanceAdjust', color: Colors.primary },
+  { id: 'salary',             label: 'Táº¡m á»©ng',    icon: 'ðŸ’µ', route: 'SalaryAdvance',    color: Colors.primary },
+  { id: 'discipline',         label: 'Ká»· luáº­t',    icon: 'âš ï¸', route: 'DisciplineList',  color: '#c0392b' },
+  { id: 'leave',              label: 'Nghá»‰ phÃ©p',  icon: 'ðŸ–ï¸', route: 'LeaveRequest',    color: Colors.primary },
+  { id: 'history',            label: 'Lá»‹ch sá»­',    icon: 'ðŸ“…', route: 'RequestHistory',  color: Colors.primary },
+  { id: 'profile',            label: 'Há»“ sÆ¡',      icon: 'ðŸ‘¤', route: 'Profile',          color: Colors.primary },
 ];
 
-// Fake weekly chart data — will be replaced by API
+// Fake weekly chart data â€” will be replaced by API
 const WEEK_DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const CHART_HEIGHTS = [40, 65, 50, 85, 70, 95, 30]; // %
 
@@ -93,7 +93,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy biển số xe được admin gán
+  // Láº¥y biá»ƒn sá»‘ xe Ä‘Æ°á»£c admin gÃ¡n
   const fetchLicensePlate = useCallback(async () => {
     try {
       const res = await api.get('/drivers/profile/me');
@@ -104,7 +104,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy dữ liệu 7 ngày của tuần (có offset để xem tuần trước)
+  // Láº¥y dá»¯ liá»‡u 7 ngÃ y cá»§a tuáº§n (cÃ³ offset Ä‘á»ƒ xem tuáº§n trÆ°á»›c)
   const fetchWeeklyData = useCallback(async (offset = 0) => {
     try {
       const dayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -122,7 +122,7 @@ export default function DashboardScreen() {
       const dayOfWeek  = today.getDay();
       const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
 
-      // T2 của tuần hiện tại + offset tuần
+      // T2 cá»§a tuáº§n hiá»‡n táº¡i + offset tuáº§n
       const weekMonday = new Date(today);
       weekMonday.setDate(today.getDate() - daysSinceMonday + offset * 7);
 
@@ -159,11 +159,11 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy tổng chuyến tháng của tài xế hiện tại
+  // Láº¥y tá»•ng chuyáº¿n thÃ¡ng cá»§a tÃ i xáº¿ hiá»‡n táº¡i
   const fetchMonthlyTrips = useCallback(async () => {
     try {
       const now = new Date();
-      // Lấy driverId
+      // Láº¥y driverId
       let driverId: string | null = null;
       try {
         const driverRes = await api.get('/drivers/profile/me');
@@ -182,7 +182,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Lấy quỹ còn lại
+  // Láº¥y quá»¹ cÃ²n láº¡i
   const fetchFundRemaining = useCallback(async () => {
     try {
       const now = new Date();
@@ -201,7 +201,7 @@ export default function DashboardScreen() {
     } catch (_) {}
   }, []);
 
-  // Refresh badge mỗi khi màn hình được focus (quay lại từ NotificationsScreen)
+  // Refresh badge má»—i khi mÃ n hÃ¬nh Ä‘Æ°á»£c focus (quay láº¡i tá»« NotificationsScreen)
   useFocusEffect(
     useCallback(() => {
       fetchUnreadCount();
@@ -216,7 +216,7 @@ export default function DashboardScreen() {
     fetchUnreadCount();
     fetchLicensePlate();
 
-    // Realtime: lắng nghe notification mới → tăng badge ngay lập tức
+    // Realtime: láº¯ng nghe notification má»›i â†’ tÄƒng badge ngay láº­p tá»©c
     let socket: any = null;
     try {
       const { io } = require('socket.io-client');
@@ -232,7 +232,7 @@ export default function DashboardScreen() {
       });
     } catch (_) {}
 
-    // Lắng nghe khi user đọc thông báo → giảm badge
+    // Láº¯ng nghe khi user Ä‘á»c thÃ´ng bÃ¡o â†’ giáº£m badge
     const notifReadSub = DeviceEventEmitter.addListener('NOTIF_READ', () => {
       fetchUnreadCount();
     });
@@ -243,7 +243,7 @@ export default function DashboardScreen() {
     };
   }, []);
 
-  // Khi đổi tuần
+  // Khi Ä‘á»•i tuáº§n
   useEffect(() => {
     fetchWeeklyData(weekOffset);
   }, [weekOffset]);
@@ -264,7 +264,7 @@ export default function DashboardScreen() {
   const formatCurrency = (val: number) => {
     const abs = Math.abs(val);
     const formatted = new Intl.NumberFormat('vi-VN').format(abs);
-    return `${val < 0 ? '-' : ''}${formatted}đ`;
+    return `${val < 0 ? '-' : ''}${formatted}Ä‘`;
   };
 
   const handleNav = (route: string) => {
@@ -281,7 +281,7 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* ─── HEADER ─── */}
+      {/* â”€â”€â”€ HEADER â”€â”€â”€ */}
       <View style={styles.header}>
         {/* Brand + notification */}
         <View style={styles.headerTop}>
@@ -290,7 +290,7 @@ export default function DashboardScreen() {
               {companyLogoUrl ? (
                 <Image source={{ uri: companyLogoUrl }} style={styles.logoImage} resizeMode="contain" />
               ) : (
-                <Text style={styles.logoText}>🚛</Text>
+                <Text style={styles.logoText}>ðŸš›</Text>
               )}
             </View>
             <Text style={styles.brandName}>{companyName}</Text>
@@ -299,7 +299,7 @@ export default function DashboardScreen() {
             style={styles.notifBtn}
             onPress={() => navigation.navigate('Notifications')}
           >
-            <Text style={styles.notifIcon}>🔔</Text>
+            <Text style={styles.notifIcon}>ðŸ””</Text>
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -332,7 +332,7 @@ export default function DashboardScreen() {
             <View style={styles.onlineIndicator} />
           </View>
           <View style={styles.driverInfo}>
-            <Text style={styles.driverName}>{user?.name || 'Tài xế'}</Text>
+            <Text style={styles.driverName}>{user?.name || 'TÃ i xáº¿'}</Text>
           </View>
         </TouchableOpacity>
       </View>
@@ -343,23 +343,23 @@ export default function DashboardScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
       >
-        {/* ─── KPI CARDS ─── */}
+        {/* â”€â”€â”€ KPI CARDS â”€â”€â”€ */}
         {user?.role !== 'employee' ? (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Chỉ số vận hành hôm nay</Text>
+              <Text style={styles.sectionTitle}>Chá»‰ sá»‘ váº­n hÃ nh hÃ´m nay</Text>
             </View>
             <View style={styles.kpiRow}>
               <KPICard
-                icon="🚛"
-                label="Số chuyến hôm nay"
+                icon="ðŸš›"
+                label="Sá»‘ chuyáº¿n hÃ´m nay"
                 value={String(summary?.total_trips ?? 0)}
-                sub={summary && summary.overtime_trips > 0 ? `+${summary.overtime_trips} tăng ca` : undefined}
+                sub={summary && summary.overtime_trips > 0 ? `+${summary.overtime_trips} tÄƒng ca` : undefined}
                 onPress={() => navigation.navigate('TodayTrips' as any)}
               />
               <KPICard
-                icon="📦"
-                label="Tổng chuyến tháng"
+                icon="ðŸ“¦"
+                label="Tá»•ng chuyáº¿n thÃ¡ng"
                 value={String(monthlyTrips)}
                 onPress={() => {
                   const now = new Date();
@@ -370,9 +370,9 @@ export default function DashboardScreen() {
                 }}
               />
               <KPICard
-                icon="💸"
-                label="Đã chi"
-                value={fundRemaining === null ? '—' : formatCurrency(fundRemaining)}
+                icon="ðŸ’¸"
+                label="ÄÃ£ chi"
+                value={fundRemaining === null ? 'â€”' : formatCurrency(fundRemaining)}
                 valueColor={Colors.error}
                 onPress={() => navigation.navigate('Finance' as any)}
               />
@@ -382,17 +382,17 @@ export default function DashboardScreen() {
           <EmployeeKPICard onPress={() => navigation.navigate('Attendance' as any)} />
         )}
 
-        {/* ─── WEEKLY CHART — chỉ hiển thị cho tài xế ─── */}
+        {/* â”€â”€â”€ WEEKLY CHART â€” chá»‰ hiá»ƒn thá»‹ cho tÃ i xáº¿ â”€â”€â”€ */}
         {user?.role !== 'employee' && (
         <View style={styles.chartCard}>
           <View style={styles.chartHeader}>
-            <Text style={styles.chartTitle}>Số chuyến 7 ngày</Text>
+            <Text style={styles.chartTitle}>Sá»‘ chuyáº¿n 7 ngÃ y</Text>
             <View style={styles.weekNav}>
               <TouchableOpacity
                 style={styles.weekNavBtn}
                 onPress={() => setWeekOffset(w => w - 1)}
               >
-                <Text style={styles.weekNavArrow}>‹</Text>
+                <Text style={styles.weekNavArrow}>â€¹</Text>
               </TouchableOpacity>
               <Text style={styles.weekNavLabel}>
                 {(() => {
@@ -412,7 +412,7 @@ export default function DashboardScreen() {
                 onPress={() => { if (weekOffset < 0) setWeekOffset(w => w + 1); }}
                 disabled={weekOffset >= 0}
               >
-                <Text style={[styles.weekNavArrow, weekOffset >= 0 && { color: Colors.gray300 }]}>›</Text>
+                <Text style={[styles.weekNavArrow, weekOffset >= 0 && { color: Colors.gray300 }]}>â€º</Text>
               </TouchableOpacity>
             </View>
             <Text style={styles.chartTotal}>
@@ -420,7 +420,7 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          {/* Bars — số chuyến hiển thị bên trong cột, căn trên */}
+          {/* Bars â€” sá»‘ chuyáº¿n hiá»ƒn thá»‹ bÃªn trong cá»™t, cÄƒn trÃªn */}
           <View style={styles.chartBody}>
             {(weeklyData.length > 0
               ? weeklyData
@@ -468,7 +468,7 @@ export default function DashboardScreen() {
         </View>
         )}
 
-        {/* ─── FUNCTION BUTTONS ─── */}
+        {/* â”€â”€â”€ FUNCTION BUTTONS â”€â”€â”€ */}
         <View style={styles.gridContainer}>
           {FUNCTIONS.map(fn => (
             <TouchableOpacity
@@ -507,7 +507,7 @@ function KPICard({ icon, label, value, sub, valueColor, onPress }: {
         minimumFontScale={0.5}
       >{value}</Text>
       {sub && <Text style={kpiStyles.sub}>{sub}</Text>}
-      {onPress && <Text style={{ fontSize: 10, color: Colors.primary, marginTop: 2 }}>→</Text>}
+      {onPress && <Text style={{ fontSize: 10, color: Colors.primary, marginTop: 2 }}>â†’</Text>}
     </Wrapper>
   );
 }
@@ -529,7 +529,7 @@ const kpiStyles = StyleSheet.create({
   sub: { fontSize: 10, color: Colors.success, marginTop: 2, fontWeight: '600' },
 });
 
-// KPI card đặc biệt cho nhân viên — hiển thị trạng thái chấm công hôm nay
+// KPI card Ä‘áº·c biá»‡t cho nhÃ¢n viÃªn â€” hiá»ƒn thá»‹ tráº¡ng thÃ¡i cháº¥m cÃ´ng hÃ´m nay
 function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const { companyName } = useCompanyConfig();
   const [status,       setStatus]       = useState<'none' | 'checked_in' | 'checked_out'>('none');
@@ -540,7 +540,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const [previewPhoto, setPreviewPhoto] = useState<{ uri: string; address: string } | null>(null);
   const watermarkRef = useRef<View>(null);
 
-  // ── Lịch làm việc tuần ──
+  // â”€â”€ Lá»‹ch lÃ m viá»‡c tuáº§n â”€â”€
   const [weekDots, setWeekDots] = useState<
     { day: string; date: string; dateStr: string; dot: 'green' | 'orange' | 'red' | 'purple' | 'gray'; isToday: boolean; isFuture: boolean; isWeekend: boolean }[]
   >([]);
@@ -551,7 +551,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   const loadWeekDots = useCallback(async (offset = 0) => {
     try {
-      // Lấy config ca làm
+      // Láº¥y config ca lÃ m
       const cfgRes = await api.get('/attendance/config').catch(() => ({ data: { data: null } }));
       const cfg = cfgRes.data.data ?? { shift_start: '08:00', shift_end: '17:00', late_threshold: 5, early_threshold: 5 };
 
@@ -570,7 +570,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         dateStrs.push(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
       }
 
-      // Lấy tất cả tháng có trong tuần này (có thể 1 hoặc 2 tháng)
+      // Láº¥y táº¥t cáº£ thÃ¡ng cÃ³ trong tuáº§n nÃ y (cÃ³ thá»ƒ 1 hoáº·c 2 thÃ¡ng)
       const months = new Set(dateStrs.map(d => d.slice(0, 7)));
       const attListPromises = Array.from(months).map(m =>
         api.get('/attendance/list', { params: { month: m } }).catch(() => ({ data: { data: { list: [] } } }))
@@ -583,7 +583,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         ...attListPromises,
       ]);
 
-      // Map attendance theo date string từ tất cả tháng
+      // Map attendance theo date string tá»« táº¥t cáº£ thÃ¡ng
       const attMap: Record<string, any> = {};
       attResults.forEach(attRes => {
         (attRes.data.data?.list ?? []).forEach((a: any) => {
@@ -593,7 +593,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
       console.log('[WeekDots] attMap keys:', Object.keys(attMap));
 
-      // Set ngày nghỉ phép
+      // Set ngÃ y nghá»‰ phÃ©p
       const leaveDays = new Set<string>();
       (leaveRes.data.data?.requests ?? []).forEach((r: any) => {
         if (!r.start_date || !r.end_date) return;
@@ -602,7 +602,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         }
       });
 
-      // Parse giờ ca từ config
+      // Parse giá» ca tá»« config
       const parseTime = (t: string) => {
         const [h, m] = (t || '08:00').split(':').map(Number);
         return h * 60 + (m || 0);
@@ -622,7 +622,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         // Debug log
         console.log(`[WeekDot] ${dateStr} (${DAY_LABELS[i]}): rec=${!!rec}, leave=${leaveDays.has(dateStr)}, weekend=${isWeekend}, future=${isFuture}, dot will be calculated...`);
 
-        // Ngày tương lai → không tính (gray)
+        // NgÃ y tÆ°Æ¡ng lai â†’ khÃ´ng tÃ­nh (gray)
         let dot: 'green' | 'orange' | 'red' | 'purple' | 'gray' = 'gray';
 
         if (!isFuture) {
@@ -630,7 +630,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             dot = 'purple';
             console.log(`[WeekDot] ${dateStr}: set PURPLE (leave)`);
           } else if (rec) {
-            // Lấy sessions
+            // Láº¥y sessions
             const sessions: any[] = rec.sessions?.length > 0
               ? rec.sessions
               : rec.check_in_time
@@ -649,7 +649,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               dot = 'red';
               console.log(`[WeekDot] ${dateStr}: set RED (no check-out)`);
             } else {
-              // Có cả vào lẫn ra — tính phút
+              // CÃ³ cáº£ vÃ o láº«n ra â€” tÃ­nh phÃºt
               const cinTime = new Date(firstCin);
               const coutTime = new Date(lastCout);
               const cinMins  = cinTime.getHours() * 60 + cinTime.getMinutes();
@@ -711,7 +711,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
   useEffect(() => { loadToday(); }, []);
 
-  // Watermark → submit
+  // Watermark â†’ submit
   useEffect(() => {
     if (!pendingPhoto || !watermarkRef.current) return;
     const t = setTimeout(async () => {
@@ -745,7 +745,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             });
             if (results.length > 0) {
               const rg = results[0];
-              // Build địa chỉ đầy đủ: số nhà + đường + phường/xã + quận/huyện + tỉnh/thành
+              // Build Ä‘á»‹a chá»‰ Ä‘áº§y Ä‘á»§: sá»‘ nhÃ  + Ä‘Æ°á»ng + phÆ°á»ng/xÃ£ + quáº­n/huyá»‡n + tá»‰nh/thÃ nh
               const parts = [
                 rg.streetNumber && rg.street ? `${rg.streetNumber} ${rg.street}` : rg.street,
                 rg.subregion ?? rg.district,
@@ -754,7 +754,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               if (parts.length > 0) {
                 addressText = parts.join(', ');
               } else {
-                // Dùng name nếu có (tên địa danh)
+                // DÃ¹ng name náº¿u cÃ³ (tÃªn Ä‘á»‹a danh)
                 addressText = rg.name ?? rg.formattedAddress ?? `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
               }
             } else {
@@ -764,20 +764,20 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             addressText = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
           }
         } else {
-          addressText = 'Không xác định vị trí';
+          addressText = 'KhÃ´ng xÃ¡c Ä‘á»‹nh vá»‹ trÃ­';
         }
       } else {
-        addressText = 'Chưa cấp quyền vị trí';
+        addressText = 'ChÆ°a cáº¥p quyá»n vá»‹ trÃ­';
       }
     } catch {
-      addressText = 'Lỗi lấy vị trí';
+      addressText = 'Lá»—i láº¥y vá»‹ trÃ­';
     }
-    // Hiện preview với địa chỉ để user xác nhận trước khi gửi
+    // Hiá»‡n preview vá»›i Ä‘á»‹a chá»‰ Ä‘á»ƒ user xÃ¡c nháº­n trÆ°á»›c khi gá»­i
     setPreviewPhoto({ uri: rawUri, address: addressText });
     setChecking(false);
   };
 
-  // User xác nhận từ preview → tạo watermark và gửi
+  // User xÃ¡c nháº­n tá»« preview â†’ táº¡o watermark vÃ  gá»­i
   const confirmCheckIn = () => {
     if (!previewPhoto) return;
     setChecking(true);
@@ -801,38 +801,38 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
       }
       await api.post('/attendance/checkin', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30000 });
       const addr = pendingPhoto?.coords;
-      Alert.alert('✅ Chấm vào thành công!', addr ? `📍 ${addr}` : 'Chấm công thành công');
+      Alert.alert('âœ… Cháº¥m vÃ o thÃ nh cÃ´ng!', addr ? `ðŸ“ ${addr}` : 'Cháº¥m cÃ´ng thÃ nh cÃ´ng');
       loadToday();
-    } catch (e: any) { Alert.alert('Lỗi', e?.response?.data?.message ?? 'Không thể chấm vào'); }
+    } catch (e: any) { Alert.alert('Lá»—i', e?.response?.data?.message ?? 'KhÃ´ng thá»ƒ cháº¥m vÃ o'); }
     finally { setChecking(false); }
   };
 
   const handleCheckIn = () => {
-    Alert.alert('Chấm vào ca', 'Chọn cách chụp ảnh xác nhận', [
-      { text: 'Chụp ảnh', onPress: async () => {
+    Alert.alert('Cháº¥m vÃ o ca', 'Chá»n cÃ¡ch chá»¥p áº£nh xÃ¡c nháº­n', [
+      { text: 'Chá»¥p áº£nh', onPress: async () => {
         const { status: cs } = await Camera.requestCameraPermissionsAsync();
-        if (cs !== 'granted') { Alert.alert('Cần quyền camera'); return; }
+        if (cs !== 'granted') { Alert.alert('Cáº§n quyá»n camera'); return; }
         const res = await ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.85 });
         if (!res.canceled) { setChecking(true); await applyWatermark(res.assets[0].uri); }
       }},
-      { text: 'Chọn ảnh', onPress: async () => {
+      { text: 'Chá»n áº£nh', onPress: async () => {
         const res = await ImagePicker.launchImageLibraryAsync({ allowsEditing: false, quality: 0.85 });
         if (!res.canceled) { setChecking(true); await applyWatermark(res.assets[0].uri); }
       }},
-      { text: 'Hủy', style: 'cancel' },
+      { text: 'Há»§y', style: 'cancel' },
     ]);
   };
 
   const handleCheckOut = () => {
-    Alert.alert('Chấm ra ca', 'Xác nhận chấm ra ca?', [
-      { text: 'Hủy', style: 'cancel' },
-      { text: 'Xác nhận', onPress: async () => {
+    Alert.alert('Cháº¥m ra ca', 'XÃ¡c nháº­n cháº¥m ra ca?', [
+      { text: 'Há»§y', style: 'cancel' },
+      { text: 'XÃ¡c nháº­n', onPress: async () => {
         setChecking(true);
         try {
           await api.post('/attendance/checkout');
-          Alert.alert('✅ Chấm ra thành công!');
+          Alert.alert('âœ… Cháº¥m ra thÃ nh cÃ´ng!');
           loadToday();
-        } catch (e: any) { Alert.alert('Lỗi', e?.response?.data?.message ?? 'Không thể chấm ra'); }
+        } catch (e: any) { Alert.alert('Lá»—i', e?.response?.data?.message ?? 'KhÃ´ng thá»ƒ cháº¥m ra'); }
         finally { setChecking(false); }
       }},
     ]);
@@ -846,76 +846,21 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
   const checkedIn = status === 'checked_in';
 
   return (
-    <>
-      {weekDots.length > 0 && (
-        <View style={weekStyle.card}>
-          <View style={weekStyle.header}>
-            <TouchableOpacity onPress={() => setWeekOffsetEmp(w => w - 1)} style={weekStyle.navBtn}>
-              <Text style={weekStyle.navArrow}>‹</Text>
-            </TouchableOpacity>
-            <Text style={weekStyle.title}>
-              {weekOffsetEmp === 0 ? 'Lịch làm việc tuần này' : weekOffsetEmp === -1 ? 'Tuần trước' : (Math.abs(weekOffsetEmp) + ' tuần trước')}
-            </Text>
-            <TouchableOpacity
-              onPress={() => setWeekOffsetEmp(w => Math.min(0, w + 1))}
-              style={[weekStyle.navBtn, weekOffsetEmp >= 0 && { opacity: 0.3 }]}
-              disabled={weekOffsetEmp >= 0}
-            >
-              <Text style={weekStyle.navArrow}>›</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={weekStyle.row}>
-            {weekDots.map((d) => {
-              const dotColor =
-                d.dot === 'green'  ? '#10b981' :
-                d.dot === 'orange' ? '#f59e0b' :
-                d.dot === 'red'    ? '#ef4444' :
-                d.dot === 'purple' ? '#8b5cf6' :
-                '#d1d5db';
-              return (
-                <View key={d.dateStr} style={[weekStyle.cell, d.isToday && weekStyle.cellToday]}>
-                  <Text style={[weekStyle.dayLabel, d.isToday && weekStyle.dayLabelToday]}>{d.day}</Text>
-                  <Text style={[weekStyle.dateNum, d.isToday && weekStyle.dateNumToday]}>{d.date}</Text>
-                  <View style={[weekStyle.dot, { backgroundColor: (d.isFuture || d.isWeekend) ? 'transparent' : dotColor }]} />
-                </View>
-              );
-            })}
-          </View>
-          <View style={weekStyle.legendRow}>
-            {([
-              { color: '#d1d5db', label: 'Không chấm' },
-              { color: '#10b981', label: 'Đúng giờ' },
-              { color: '#f59e0b', label: 'Vào trễ/ra sớm' },
-              { color: '#ef4444', label: 'Chưa vào/ra' },
-              { color: '#8b5cf6', label: 'Phép có lương' },
-            ] as const).map(l => (
-              <View key={l.label} style={weekStyle.legendItem}>
-                <View style={[weekStyle.legendDot, { backgroundColor: l.color }]} />
-                <Text style={weekStyle.legendLabel}>{l.label}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-
-      <View style={[empKpiStyles.card, { borderColor: checkedIn ? Colors.error : Colors.success }]}>
-        <View style={empKpiStyles.row}>
-          <Text style={empKpiStyles.shiftName}>Ca VP</Text>
-          <Text style={empKpiStyles.shiftHours}>08:00 – 17:00</Text>
+          <Text style={empKpiStyles.shiftHours}>08:00 â€“ 17:00</Text>
         </View>
         {(checkInTime || checkOutTime) && (
           <Text style={empKpiStyles.sub}>
             {[
-              checkInTime  ? `Vào ${fmtT(checkInTime)}`  : null,
+              checkInTime  ? `VÃ o ${fmtT(checkInTime)}`  : null,
               checkOutTime ? `Ra ${fmtT(checkOutTime)}`   : null,
-            ].filter(Boolean).join(' · ')}
+            ].filter(Boolean).join(' Â· ')}
           </Text>
         )}
 
-        {/* Hiện địa chỉ realtime sau khi chụp — trước khi gửi */}
+        {/* Hiá»‡n Ä‘á»‹a chá»‰ realtime sau khi chá»¥p â€” trÆ°á»›c khi gá»­i */}
         {previewPhoto && (
           <View style={empKpiStyles.addrPreview}>
-            <Text style={empKpiStyles.addrIcon}>📍</Text>
+            <Text style={empKpiStyles.addrIcon}>ðŸ“</Text>
             <Text style={empKpiStyles.addrText} numberOfLines={2}>{previewPhoto.address}</Text>
           </View>
         )}
@@ -932,9 +877,9 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             {checking
               ? <ActivityIndicator color={checkedIn ? Colors.error : Colors.success} size="small" />
               : previewPhoto
-              ? <Text style={[empKpiStyles.pillText, { color: Colors.success }]}>✅ Xác nhận gửi</Text>
+              ? <Text style={[empKpiStyles.pillText, { color: Colors.success }]}>âœ… XÃ¡c nháº­n gá»­i</Text>
               : <Text style={[empKpiStyles.pillText, { color: checkedIn ? Colors.error : Colors.success }]}>
-                  {checkedIn ? 'Ra ca' : 'Vào ca'}
+                  {checkedIn ? 'Ra ca' : 'VÃ o ca'}
                 </Text>
             }
           </TouchableOpacity>
@@ -944,29 +889,29 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               onPress={() => { setPreviewPhoto(null); setChecking(false); }}
               activeOpacity={0.8}
             >
-              <Text style={{ fontSize: 16 }}>✕</Text>
+              <Text style={{ fontSize: 16 }}>âœ•</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={[empKpiStyles.gpsBtn, { borderColor: Colors.success }]} onPress={onPress} activeOpacity={0.8}>
-              <Text style={{ fontSize: 18 }}>📍</Text>
+              <Text style={{ fontSize: 18 }}>ðŸ“</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
 
-      {/* Lịch làm việc tuần */}
+      {/* Lá»‹ch lÃ m viá»‡c tuáº§n */}
       <View style={weekStyle.card}>
         <View style={weekStyle.header}>
           <TouchableOpacity style={weekStyle.navBtn} onPress={() => setWeekOffsetEmp(w => w - 1)}>
-            <Text style={weekStyle.navArrow}>‹</Text>
+            <Text style={weekStyle.navArrow}>â€¹</Text>
           </TouchableOpacity>
-          <Text style={weekStyle.title}>Lịch làm việc tuần</Text>
+          <Text style={weekStyle.title}>Lá»‹ch lÃ m viá»‡c tuáº§n</Text>
           <TouchableOpacity
             style={weekStyle.navBtn}
             onPress={() => { if (weekOffsetEmp < 0) setWeekOffsetEmp(w => w + 1); }}
             disabled={weekOffsetEmp >= 0}
           >
-            <Text style={[weekStyle.navArrow, weekOffsetEmp >= 0 && { color: '#d1d5db' }]}>›</Text>
+            <Text style={[weekStyle.navArrow, weekOffsetEmp >= 0 && { color: '#d1d5db' }]}>â€º</Text>
           </TouchableOpacity>
         </View>
         <View style={weekStyle.row}>
@@ -974,7 +919,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             <View key={i} style={[weekStyle.cell, item.isToday && weekStyle.cellToday]}>
               <Text style={[weekStyle.dayLabel, item.isToday && weekStyle.dayLabelToday]}>{item.day}</Text>
               <Text style={[weekStyle.dateNum, item.isToday && weekStyle.dateNumToday]}>{item.date}</Text>
-              {/* Hiển thị dot cho mọi ngày không phải tương lai */}
+              {/* Hiá»ƒn thá»‹ dot cho má»i ngÃ y khÃ´ng pháº£i tÆ°Æ¡ng lai */}
               {!item.isFuture && (
                 <View style={[
                   weekStyle.dot,
@@ -983,7 +928,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
                   item.dot === 'red'    && { backgroundColor: '#ef4444' },
                   item.dot === 'purple' && { backgroundColor: '#8b5cf6' },
                   item.dot === 'gray'   && { backgroundColor: '#d1d5db' },
-                  item.isWeekend && { opacity: 0.3 }, // làm mờ cuối tuần
+                  item.isWeekend && { opacity: 0.3 }, // lÃ m má» cuá»‘i tuáº§n
                 ]} />
               )}
             </View>
@@ -992,19 +937,19 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         <View style={weekStyle.legendRow}>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#10b981' }]} />
-            <Text style={weekStyle.legendLabel}>Đúng giờ</Text>
+            <Text style={weekStyle.legendLabel}>ÄÃºng giá»</Text>
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#f59e0b' }]} />
-            <Text style={weekStyle.legendLabel}>Trễ</Text>
+            <Text style={weekStyle.legendLabel}>Trá»…</Text>
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#ef4444' }]} />
-            <Text style={weekStyle.legendLabel}>Sớm/Thiếu</Text>
+            <Text style={weekStyle.legendLabel}>Sá»›m/Thiáº¿u</Text>
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#8b5cf6' }]} />
-            <Text style={weekStyle.legendLabel}>Nghỉ phép</Text>
+            <Text style={weekStyle.legendLabel}>Nghá»‰ phÃ©p</Text>
           </View>
         </View>
       </View>
@@ -1021,7 +966,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             <View style={WM.right}>
               <Text style={WM.date}>{pendingPhoto.date}</Text>
               <Text style={WM.weekday}>{pendingPhoto.weekday}</Text>
-              {pendingPhoto.coords ? <Text style={WM.coords}>📍 {pendingPhoto.coords}</Text> : null}
+              {pendingPhoto.coords ? <Text style={WM.coords}>ðŸ“ {pendingPhoto.coords}</Text> : null}
             </View>
           </View>
           <View style={WM.brand}><Text style={WM.brandText}>{companyName}</Text></View>
