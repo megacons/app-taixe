@@ -283,7 +283,7 @@ function ExpenseForm({ onClose, onSuccess, applyWatermark, watermarkedImage, set
         type:  'expense',
         title: `Chi phí - ${format(date!, 'dd/MM/yyyy')}`,
         payload: {
-          date:         format(date!, 'yyyy-MM-dd'),
+          date:         `${date!.getFullYear()}-${String(date!.getMonth() + 1).padStart(2, '0')}-${String(date!.getDate()).padStart(2, '0')}`,
           amount:       rawAmount(),
           note:         note.trim(),
           expense_type: 'Chi phí vận hành',
