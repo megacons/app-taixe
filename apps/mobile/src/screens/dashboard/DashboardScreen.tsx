@@ -959,61 +959,6 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         </View>
       </View>
 
-      {/* Lịch làm việc tuần */}
-      <View style={weekStyle.card}>
-        <View style={weekStyle.header}>
-          <TouchableOpacity style={weekStyle.navBtn} onPress={() => setWeekOffsetEmp(w => w - 1)}>
-            <Text style={weekStyle.navArrow}>‹</Text>
-          </TouchableOpacity>
-          <Text style={weekStyle.title}>Lịch làm việc tuần</Text>
-          <TouchableOpacity
-            style={weekStyle.navBtn}
-            onPress={() => { if (weekOffsetEmp < 0) setWeekOffsetEmp(w => w + 1); }}
-            disabled={weekOffsetEmp >= 0}
-          >
-            <Text style={[weekStyle.navArrow, weekOffsetEmp >= 0 && { color: '#d1d5db' }]}>›</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={weekStyle.row}>
-          {weekDots.map((item, i) => (
-            <View key={i} style={[weekStyle.cell, item.isToday && weekStyle.cellToday]}>
-              <Text style={[weekStyle.dayLabel, item.isToday && weekStyle.dayLabelToday]}>{item.day}</Text>
-              <Text style={[weekStyle.dateNum, item.isToday && weekStyle.dateNumToday]}>{item.date}</Text>
-              {/* Hiển thị dot cho mọi ngày không phải tương lai */}
-              {!item.isFuture && (
-                <View style={[
-                  weekStyle.dot,
-                  item.dot === 'green'  && { backgroundColor: '#10b981' },
-                  item.dot === 'orange' && { backgroundColor: '#f59e0b' },
-                  item.dot === 'red'    && { backgroundColor: '#ef4444' },
-                  item.dot === 'purple' && { backgroundColor: '#8b5cf6' },
-                  item.dot === 'gray'   && { backgroundColor: '#d1d5db' },
-                  item.isWeekend && { opacity: 0.3 }, // làm mờ cuối tuần
-                ]} />
-              )}
-            </View>
-          ))}
-        </View>
-        <View style={weekStyle.legendRow}>
-          <View style={weekStyle.legendItem}>
-            <View style={[weekStyle.legendDot, { backgroundColor: '#10b981' }]} />
-            <Text style={weekStyle.legendLabel}>Đúng giờ</Text>
-          </View>
-          <View style={weekStyle.legendItem}>
-            <View style={[weekStyle.legendDot, { backgroundColor: '#f59e0b' }]} />
-            <Text style={weekStyle.legendLabel}>Trễ</Text>
-          </View>
-          <View style={weekStyle.legendItem}>
-            <View style={[weekStyle.legendDot, { backgroundColor: '#ef4444' }]} />
-            <Text style={weekStyle.legendLabel}>Sớm/Thiếu</Text>
-          </View>
-          <View style={weekStyle.legendItem}>
-            <View style={[weekStyle.legendDot, { backgroundColor: '#8b5cf6' }]} />
-            <Text style={weekStyle.legendLabel}>Nghỉ phép</Text>
-          </View>
-        </View>
-      </View>
-
       {/* Hidden watermark compositor */}
       {pendingPhoto && (
         <View ref={watermarkRef} collapsable={false}
