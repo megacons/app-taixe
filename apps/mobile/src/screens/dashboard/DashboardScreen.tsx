@@ -570,19 +570,28 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         dateStrs.push(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }));
       }
 
-      const monthStr = dateStrs[0].slice(0, 7);
-      const [attRes, leaveRes] = await Promise.all([
-        api.get('/attendance/list', { params: { month: monthStr } }).catch(() => ({ data: { data: { list: [] } } })),
+      // Lấy tất cả tháng có trong tuần này (có thể 1 hoặc 2 tháng)
+      const months = new Set(dateStrs.map(d => d.slice(0, 7)));
+      const attListPromises = Array.from(months).map(m =>
+        api.get('/attendance/list', { params: { month: m } }).catch(() => ({ data: { data: { list: [] } } }))
+      );
+
+      const [leaveRes, ...attResults] = await Promise.all([
         api.get('/requests', {
           params: { type: 'leave', status: 'approved', from: dateStrs[0], to: dateStrs[6], limit: 50 },
         }).catch(() => ({ data: { data: { requests: [] } } })),
+        ...attListPromises,
       ]);
 
-      // Map attendance theo date string
+      // Map attendance theo date string từ tất cả tháng
       const attMap: Record<string, any> = {};
-      (attRes.data.data?.list ?? []).forEach((a: any) => {
-        if (a.date) attMap[a.date] = a;
+      attResults.forEach(attRes => {
+        (attRes.data.data?.list ?? []).forEach((a: any) => {
+          if (a.date) attMap[a.date] = a;
+        });
       });
+
+      console.log('[WeekDots] attMap keys:', Object.keys(attMap));
 
       // Set ngày nghỉ phép
       const leaveDays = new Set<string>();
@@ -611,16 +620,15 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
         // Debug log
-        if (i === 0 || rec) {
-          console.log(`[WeekDot] ${dateStr} (${DAY_LABELS[i]}): rec=${!!rec}, leave=${leaveDays.has(dateStr)}, weekend=${isWeekend}, future=${isFuture}`);
-        }
+        console.log(`[WeekDot] ${dateStr} (${DAY_LABELS[i]}): rec=${!!rec}, leave=${leaveDays.has(dateStr)}, weekend=${isWeekend}, future=${isFuture}, dot will be calculated...`);
 
         // Ngày tương lai → không tính (gray)
         let dot: 'green' | 'orange' | 'red' | 'purple' | 'gray' = 'gray';
 
-        if (!isFuture && !isWeekend) {
+        if (!isFuture) {
           if (leaveDays.has(dateStr)) {
             dot = 'purple';
+            console.log(`[WeekDot] ${dateStr}: set PURPLE (leave)`);
           } else if (rec) {
             // Lấy sessions
             const sessions: any[] = rec.sessions?.length > 0
@@ -632,12 +640,14 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             const firstCin  = sessions[0]?.check_in_time ?? null;
             const lastCout  = sessions[sessions.length - 1]?.check_out_time ?? null;
 
-            console.log(`[WeekDot] ${dateStr}: cin=${firstCin}, cout=${lastCout}`);
+            console.log(`[WeekDot] ${dateStr}: cin=${firstCin}, cout=${lastCout}, weekend=${isWeekend}`);
 
             if (!firstCin) {
-              dot = 'gray'; // không có check-in
+              dot = 'gray';
+              console.log(`[WeekDot] ${dateStr}: set GRAY (no check-in)`);
             } else if (!lastCout) {
-              dot = 'red'; // chấm vào chưa ra
+              dot = 'red';
+              console.log(`[WeekDot] ${dateStr}: set RED (no check-out)`);
             } else {
               // Có cả vào lẫn ra — tính phút
               const cinTime = new Date(firstCin);
@@ -649,15 +659,19 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               const isEarlyOut = coutMins < shiftEndMins   - earlyMins;
 
               if (isLateIn) {
-                dot = 'orange'; // vào trễ (bất kể ra giờ nào)
+                dot = 'orange';
+                console.log(`[WeekDot] ${dateStr}: set ORANGE (late in)`);
               } else if (isEarlyOut) {
-                dot = 'red'; // vào đúng giờ nhưng ra sớm
+                dot = 'red';
+                console.log(`[WeekDot] ${dateStr}: set RED (early out)`);
               } else {
-                dot = 'green'; // đúng giờ cả vào lẫn ra
+                dot = 'green';
+                console.log(`[WeekDot] ${dateStr}: set GREEN (on time)`);
               }
             }
+          } else {
+            console.log(`[WeekDot] ${dateStr}: no rec, stay GRAY`);
           }
-          // rec === null và không phải tương lai → gray (vắng mặt không giải thích)
         }
 
         return {
