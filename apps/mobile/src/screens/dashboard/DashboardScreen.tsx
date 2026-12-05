@@ -610,7 +610,12 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
         const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay();
         const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-        // Ngày tương lai hoặc cuối tuần → không hiện chấm (gray)
+        // Debug log
+        if (i === 0 || rec) {
+          console.log(`[WeekDot] ${dateStr} (${DAY_LABELS[i]}): rec=${!!rec}, leave=${leaveDays.has(dateStr)}, weekend=${isWeekend}, future=${isFuture}`);
+        }
+
+        // Ngày tương lai → không tính (gray)
         let dot: 'green' | 'orange' | 'red' | 'purple' | 'gray' = 'gray';
 
         if (!isFuture && !isWeekend) {
@@ -626,6 +631,8 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
 
             const firstCin  = sessions[0]?.check_in_time ?? null;
             const lastCout  = sessions[sessions.length - 1]?.check_out_time ?? null;
+
+            console.log(`[WeekDot] ${dateStr}: cin=${firstCin}, cout=${lastCout}`);
 
             if (!firstCin) {
               dot = 'gray'; // không có check-in
@@ -953,7 +960,8 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
             <View key={i} style={[weekStyle.cell, item.isToday && weekStyle.cellToday]}>
               <Text style={[weekStyle.dayLabel, item.isToday && weekStyle.dayLabelToday]}>{item.day}</Text>
               <Text style={[weekStyle.dateNum, item.isToday && weekStyle.dateNumToday]}>{item.date}</Text>
-              {!item.isFuture && !item.isWeekend && (
+              {/* Hiển thị dot cho mọi ngày không phải tương lai */}
+              {!item.isFuture && (
                 <View style={[
                   weekStyle.dot,
                   item.dot === 'green'  && { backgroundColor: '#10b981' },
@@ -961,6 +969,7 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
                   item.dot === 'red'    && { backgroundColor: '#ef4444' },
                   item.dot === 'purple' && { backgroundColor: '#8b5cf6' },
                   item.dot === 'gray'   && { backgroundColor: '#d1d5db' },
+                  item.isWeekend && { opacity: 0.3 }, // làm mờ cuối tuần
                 ]} />
               )}
             </View>
