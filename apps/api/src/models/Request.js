@@ -102,10 +102,12 @@ requestSchema.plugin(softDeletePlugin);
 // Auto-generate request number
 requestSchema.pre('save', async function (next) {
   if (this.isNew && !this.request_number) {
-    const count = await mongoose.model('Request').countDocuments();
     const prefix = this.type.substring(0, 3).toUpperCase();
     const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    this.request_number = `${prefix}-${date}-${String(count + 1).padStart(4, '0')}`;
+    // Dùng timestamp milliseconds + random 2 số để tránh duplicate
+    const timestamp = Date.now().toString().slice(-6); // 6 số cuối
+    const random = String(Math.floor(Math.random() * 100)).padStart(2, '0');
+    this.request_number = `${prefix}-${date}-${timestamp}${random}`;
   }
   next();
 });
