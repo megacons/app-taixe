@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const softDeletePlugin = require('./plugins/softDelete');
 
 const userSchema = new mongoose.Schema(
@@ -60,7 +60,10 @@ const userSchema = new mongoose.Schema(
     branch:      { type: String, default: null, trim: true },  // Chi nhánh
     department:  { type: String, default: null, trim: true },  // Phòng ban
     position:    { type: String, default: null, trim: true },  // Chức danh
-    join_date:   { type: Date,   default: null },               // Ngày vào làm
+    join_date:   { type: Date,   default: null },
+    base_salary:   { type: Number, default: 0 },
+    overtime_rate: { type: Number, default: 0 },
+    salary_note:   { type: String, default: null },
   },
   {
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },

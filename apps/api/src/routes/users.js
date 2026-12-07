@@ -246,7 +246,7 @@ router.delete('/:id', authenticate, authorize('coordinator', 'manager'), async (
  */
 router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 'manager'), async (req, res, next) => {
   try {
-    const { Attendance, Request } = require('../models');
+    const { Attendance, Request, SystemConfig } = require('../models');
     const month = parseInt(req.query.month) || new Date().getMonth() + 1;
     const year  = parseInt(req.query.year)  || new Date().getFullYear();
     const monthStr = `${year}-${String(month).padStart(2, '0')}`;
@@ -254,9 +254,11 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
     const employees = await User.find({
       is_deleted: { $ne: true },
       role: { $in: ['employee', 'coordinator', 'accountant', 'manager'] },
-    }).select('name employee_id department position status base_salary avatar').lean();
+    }).select('name employee_id department position status base_salary overtime_rate avatar').lean();
 
     const userIds = employees.map(e => e._id);
+
+    // Chấm công
     const attList = await Attendance.find({
       user_id: { $in: userIds },
       date: { $regex: `^${monthStr}` },
@@ -269,34 +271,60 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       attByUser[uid].push(a);
     });
 
+    // Tạm ứng lương đã duyệt
     const advanceList = await Request.find({
-      user_id: { $in: userIds },
+      created_by: { $in: userIds },
       type: 'salary_advance',
       status: 'approved',
       created_at: {
         $gte: new Date(year, month - 1, 1),
-        $lt: new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1),
+        $lt:  new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1),
       },
     }).lean();
 
     const advanceByUser = {};
     advanceList.forEach(r => {
-      const uid = String(r.user_id);
-      advanceByUser[uid] = (advanceByUser[uid] || 0) + (r.amount || 0);
+      const uid = String(r.created_by);
+      advanceByUser[uid] = (advanceByUser[uid] || 0) + (r.payload?.amount || r.amount || 0);
+    });
+
+    // Yêu cầu tăng ca đã duyệt trong tháng
+    const overtimeList = await Request.find({
+      created_by: { $in: userIds },
+      type: 'overtime',
+      status: 'approved',
+      created_at: {
+        $gte: new Date(year, month - 1, 1),
+        $lt:  new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1),
+      },
+    }).lean();
+
+    // Map userId → { count, totalHours }
+    const overtimeByUser = {};
+    overtimeList.forEach(r => {
+      const uid = String(r.created_by);
+      if (!overtimeByUser[uid]) overtimeByUser[uid] = { count: 0, total_hours: 0 };
+      overtimeByUser[uid].count += 1;
+      // Tính số giờ từ start_time / end_time nếu có
+      const { start_time, end_time } = r.payload || {};
+      if (start_time && end_time) {
+        const [sh, sm] = start_time.split(':').map(Number);
+        const [eh, em] = end_time.split(':').map(Number);
+        const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+        if (hours > 0) overtimeByUser[uid].total_hours += hours;
+      }
     });
 
     const daysInMonth = new Date(year, month, 0).getDate();
 
-    // Tính ngày công chuẩn: trừ Chủ nhật + ngày lễ
+    // Ngày công chuẩn
     let sundays = 0;
     for (let d = 1; d <= daysInMonth; d++) {
       if (new Date(year, month - 1, d).getDay() === 0) sundays++;
     }
-    // Lấy ngày lễ từ SystemConfig
     const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
     const holidayCfg = await SystemConfig.findOne({ key: holidayKey }).lean();
     const holidays = holidayCfg?.value ?? [];
-    // Đếm ngày lễ không trùng Chủ nhật
     const holidayCount = holidays.filter(h => {
       const hd = new Date(h);
       return hd.getFullYear() === year && hd.getMonth() + 1 === month && hd.getDay() !== 0;
@@ -306,21 +334,32 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
     const result = employees.map(emp => {
       const uid = String(emp._id);
       const attRecords = attByUser[uid] || [];
-      const workDays = attRecords.filter(a => a.check_in_time && a.check_out_time).length;
-      const advance = advanceByUser[uid] || 0;
+      const workDays   = attRecords.filter(a => a.check_in_time && a.check_out_time).length;
+      const advance    = advanceByUser[uid] || 0;
       const baseSalary = emp.base_salary || 0;
-      const dailySalary = baseSalary / (standardDays || 1); // tránh chia 0
-      const workSalary = dailySalary * workDays;
-      const finalSalary = workSalary - advance;
+      const overtimeRate = emp.overtime_rate || 0; // đơn giá/giờ tăng ca
+
+      // Lương làm việc theo ngày công
+      const dailySalary = baseSalary / (standardDays || 1);
+      const workSalary  = dailySalary * workDays;
+
+      // Tiền tăng ca = số giờ tăng ca × đơn giá/giờ
+      const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0 };
+      const overtimePay = Math.round(otData.total_hours * overtimeRate);
+
+      const finalSalary = Math.round(workSalary) + overtimePay - advance;
 
       return {
         ...emp,
-        work_days: workDays,
-        days_in_month: daysInMonth,
-        standard_days: standardDays,
-        advance_month: advance,
-        work_salary: Math.round(workSalary),
-        final_salary: Math.round(finalSalary),
+        work_days:      workDays,
+        days_in_month:  daysInMonth,
+        standard_days:  standardDays,
+        advance_month:  advance,
+        work_salary:    Math.round(workSalary),
+        overtime_count: otData.count,
+        overtime_hours: Math.round(otData.total_hours * 10) / 10,
+        overtime_pay:   overtimePay,
+        final_salary:   finalSalary,
       };
     });
 
