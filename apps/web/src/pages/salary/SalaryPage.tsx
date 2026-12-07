@@ -880,9 +880,16 @@ export default function SalaryPage() {
                       <span className="font-semibold text-emerald-600">{fmtVND(emp.work_salary)}đ</span>
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <span className={`font-semibold ${(emp.overtime_pay ?? 0) > 0 ? 'text-amber-600' : 'text-gray-300'}`}>
-                        {fmtVND(emp.overtime_pay ?? 0)}đ
-                      </span>
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span className={`font-semibold ${(emp.overtime_pay ?? 0) > 0 ? 'text-amber-600' : 'text-gray-300'}`}>
+                          {fmtVND(emp.overtime_pay ?? 0)}đ
+                        </span>
+                        {(emp.overtime_count ?? 0) > 0 && (
+                          <span className="text-xs text-amber-500">
+                            {emp.overtime_count} lần · {emp.overtime_hours}h
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       {(emp.advance_month ?? 0) > 0 ? (
