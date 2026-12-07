@@ -179,8 +179,8 @@ export default function OvertimeRequestScreen() {
       </View>
 
       <Modal visible={showTypePicker} transparent animationType="fade" statusBarTranslucent>
-        <View style={M.overlay}>
-          <View style={M.sheet}>
+        <TouchableOpacity style={M.overlay} activeOpacity={1} onPress={() => setShowTypePicker(false)}>
+          <TouchableOpacity activeOpacity={1} onPress={e => e.stopPropagation()} style={M.sheet}>
             <View style={M.sheetHeader}>
               <TouchableOpacity onPress={() => setShowTypePicker(false)} style={M.closeBtn}>
                 <Text style={M.closeText}>✕</Text>
@@ -202,8 +202,8 @@ export default function OvertimeRequestScreen() {
                 <Text style={[M.itemText, overtimeType === t && M.itemTextActive]}>{t}</Text>
               </TouchableOpacity>
             ))}
-          </View>
-        </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
     </SafeAreaView>
   );
