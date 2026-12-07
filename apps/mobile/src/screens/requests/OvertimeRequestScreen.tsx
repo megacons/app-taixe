@@ -178,10 +178,10 @@ export default function OvertimeRequestScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Modal chọn loại tăng ca */}
-      <Modal visible={showTypePicker} transparent animationType="slide">
+      <Modal visible={showTypePicker} transparent animationType="slide" statusBarTranslucent>
         <View style={M.overlay}>
           <View style={M.sheet}>
+            <View style={M.handle} />
             <View style={M.sheetHeader}>
               <TouchableOpacity onPress={() => setShowTypePicker(false)} style={M.closeBtn}>
                 <Text style={M.closeText}>✕</Text>
@@ -203,7 +203,6 @@ export default function OvertimeRequestScreen() {
                 <Text style={[M.itemText, overtimeType === t && M.itemTextActive]}>{t}</Text>
               </TouchableOpacity>
             ))}
-            <View style={{ height: 24 }} />
           </View>
         </View>
       </Modal>
@@ -275,24 +274,40 @@ const S = StyleSheet.create({
 
 const M = StyleSheet.create({
   overlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.45)',
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: Colors.white, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-    paddingTop: 8,
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 0,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+  },
+  handle: {
+    width: 40, height: 4, borderRadius: 2,
+    backgroundColor: Colors.gray300,
+    alignSelf: 'center',
+    marginTop: 10, marginBottom: 4,
   },
   sheetHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: Colors.gray100,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray100,
   },
   sheetTitle:  { fontSize: 17, fontWeight: '700', color: Colors.gray900 },
   closeBtn:    { width: 32, height: 32, justifyContent: 'center', alignItems: 'center' },
   closeText:   { fontSize: 16, color: Colors.gray500, fontWeight: '600' },
   item: {
-    paddingHorizontal: 24, paddingVertical: 18,
-    borderBottomWidth: 1, borderBottomColor: Colors.gray100,
+    paddingHorizontal: 24,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray100,
   },
   itemText:       { fontSize: 16, color: Colors.primary },
   itemTextActive: { fontWeight: '700' },
