@@ -67,7 +67,7 @@ async function sendExpoPush(tokens, title, body, data = {}) {
 const REQUEST_TYPES = [
   'salary_advance', 'reward', 'discipline',
   'attendance_adjustment', 'leave', 'expense',
-  'purchase', 'additional_trip', 'trip_delete',
+  'purchase', 'additional_trip', 'trip_delete', 'overtime',
 ];
 
 /**
@@ -328,7 +328,7 @@ router.post(
             salary_advance: 'Tạm ứng lương', expense: 'Chi phí',
             leave: 'Nghỉ phép', purchase: 'Mua hàng',
             additional_trip: 'Thêm chuyến', attendance_adjustment: 'Điều chỉnh công',
-            trip_delete: 'Xóa chuyến',
+            trip_delete: 'Xóa chuyến', overtime: 'Tăng ca',
           }[request.type] ?? 'Yêu cầu';
           await sendExpoPush(
             tokens,

@@ -50,6 +50,7 @@ const FUNCTIONS_EMPLOYEE = [
   { id: 'attendance_checkin', label: 'Chấm công',  icon: '📍', route: 'Attendance',       color: Colors.success },
   { id: 'finance',            label: 'Đã chi',     icon: '💰', route: 'Finance',          color: Colors.primary },
   { id: 'adj_time',           label: 'Đổi giờ',    icon: '🕐', route: 'AttendanceAdjust', color: Colors.primary },
+  { id: 'overtime',           label: 'Tăng ca',    icon: '⏰', route: 'OvertimeRequest',  color: Colors.primary },
   { id: 'salary',             label: 'Tạm ứng',    icon: '💵', route: 'SalaryAdvance',    color: Colors.primary },
   { id: 'discipline',         label: 'Kỷ luật',    icon: '⚠️', route: 'DisciplineList',  color: '#c0392b' },
   { id: 'leave',              label: 'Nghỉ phép',  icon: '🏖️', route: 'LeaveRequest',    color: Colors.primary },

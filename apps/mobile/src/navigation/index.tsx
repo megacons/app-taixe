@@ -32,6 +32,7 @@ import LeaveRequestScreen from '@/screens/requests/LeaveRequestScreen';
 import ExpenseRequestScreen from '@/screens/requests/ExpenseRequestScreen';
 import PurchaseRequestScreen from '@/screens/requests/PurchaseRequestScreen';
 import AdditionalTripScreen from '@/screens/requests/AdditionalTripScreen';
+import OvertimeRequestScreen from '@/screens/requests/OvertimeRequestScreen';
 import AttendanceAdjustScreen from '@/screens/requests/AttendanceAdjustScreen';
 import RequestHistoryScreen from '@/screens/requests/RequestHistoryScreen';
 import RequestDetailScreen from '@/screens/requests/RequestDetailScreen';
@@ -58,6 +59,7 @@ export type RootStackParamList = {
   PurchaseRequest: undefined;
   AdditionalTrip: undefined;
   Attendance: undefined;
+  OvertimeRequest: undefined;
   AttendanceAdjust: undefined;
   RequestHistory: { type?: string } | undefined;
   RequestDetail: { requestId: string };
@@ -151,6 +153,7 @@ export default function Navigation() {
             <Stack.Screen name="AdditionalTrip" component={AdditionalTripScreen} />
             <Stack.Screen name="Attendance"      component={AttendanceScreen} />
             <Stack.Screen name="AttendanceAdjust" component={AttendanceAdjustScreen} />
+            <Stack.Screen name="OvertimeRequest" component={OvertimeRequestScreen} />
             <Stack.Screen name="RequestHistory" component={RequestHistoryScreen} />
             <Stack.Screen name="RequestDetail" component={RequestDetailScreen} />
             <Stack.Screen name="RewardList" component={RewardListScreen} />

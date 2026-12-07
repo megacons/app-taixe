@@ -17,7 +17,7 @@ const TYPE_LABEL: Record<string, string> = {
   expense: 'Chi phí', purchase: 'Mua hàng',
   additional_trip: 'Thêm chuyến', attendance_adjustment: 'Đổi giờ',
   reward: 'Khen thưởng', discipline: 'Kỷ luật',
-  trip_delete: 'Xóa chuyến',
+  trip_delete: 'Xóa chuyến', overtime: 'Tăng ca',
 };
 
 // Dịch tên field trong payload sang tiếng Việt
@@ -55,6 +55,7 @@ const PAYLOAD_KEY_LABEL: Record<string, string> = {
   date:               'Ngày',
   check_in_time:      'Giờ vào',
   check_out_time:     'Giờ ra',
+  overtime_type:      'Loại tăng ca',
   // Khen thưởng / Kỷ luật
   type:               'Loại',
   violation:          'Vi phạm',

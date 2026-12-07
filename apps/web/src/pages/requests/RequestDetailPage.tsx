@@ -13,7 +13,7 @@ const TYPE_LABEL: Record<string, string> = {
   expense: 'Chi phí', purchase: 'Mua hàng',
   additional_trip: 'Thêm chuyến', attendance_adjustment: 'Đổi giờ',
   reward: 'Khen thưởng', discipline: 'Kỷ luật',
-  trip_delete: 'Xóa chuyến',
+  trip_delete: 'Xóa chuyến', overtime: 'Tăng ca',
 };
 
 const PAYLOAD_KEY_LABEL: Record<string, string> = {
@@ -26,6 +26,7 @@ const PAYLOAD_KEY_LABEL: Record<string, string> = {
   check_in_time: 'Giờ vào', check_out_time: 'Giờ ra',
   trip_count: 'Số chuyến xóa', trip_summary: 'Chi tiết chuyến',
   trip_ids: 'ID các chuyến',
+  overtime_type: 'Loại tăng ca',
 };
 
 const fmtKey = (k: string) =>
