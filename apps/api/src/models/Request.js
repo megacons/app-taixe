@@ -20,6 +20,7 @@ const requestSchema = new mongoose.Schema(
         'purchase',
         'additional_trip',
         'trip_delete',
+        'overtime',
       ],
       required: true,
       index: true,
