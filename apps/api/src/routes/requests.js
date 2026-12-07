@@ -483,6 +483,36 @@ router.put(
       }
       // ────────────────────────────────────────────────────────────────────────
 
+      // ── Khi duyệt yêu cầu tăng ca (overtime) → lưu overtime_hours vào User ──
+      if (request.type === 'overtime') {
+        try {
+          const { User } = require('../models');
+          const { start_time, end_time } = request.payload ?? {};
+          if (start_time && end_time) {
+            const [sh, sm] = start_time.split(':').map(Number);
+            const [eh, em] = end_time.split(':').map(Number);
+            const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+            if (hours > 0) {
+              // Tính tiền tăng ca ngay lúc duyệt dựa trên overtime_rate của user
+              const userId = request.created_by._id ?? request.created_by;
+              const user = await User.findById(userId).lean();
+              const rate = user?.overtime_rate ?? 0;
+              const otPay = Math.round(hours * rate);
+              // Lưu vào payload để salary/list có thể đọc lại
+              request.payload = {
+                ...request.payload,
+                approved_hours: hours,
+                approved_pay:   otPay,
+              };
+              await request.save();
+              console.info(`[overtime] Approved ${hours}h × ${rate}đ/h = ${otPay}đ for ${user?.name}`);
+            }
+          }
+        } catch (otErr) {
+          console.warn('[overtime] Error processing:', otErr.message);
+        }
+      }
+
       // ── Khi duyệt yêu cầu chi (expense) → check balance + tự động tạo FundEntry ──
       if (request.type === 'expense' && request.driver_id) {
         try {

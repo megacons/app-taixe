@@ -299,19 +299,26 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       },
     }).lean();
 
-    // Map userId → { count, totalHours }
+    // Map userId → { count, totalHours, totalPay }
     const overtimeByUser = {};
     overtimeList.forEach(r => {
       const uid = String(r.created_by);
-      if (!overtimeByUser[uid]) overtimeByUser[uid] = { count: 0, total_hours: 0 };
+      if (!overtimeByUser[uid]) overtimeByUser[uid] = { count: 0, total_hours: 0, total_pay: 0 };
       overtimeByUser[uid].count += 1;
-      // Tính số giờ từ start_time / end_time nếu có
-      const { start_time, end_time } = r.payload || {};
-      if (start_time && end_time) {
-        const [sh, sm] = start_time.split(':').map(Number);
-        const [eh, em] = end_time.split(':').map(Number);
-        const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
-        if (hours > 0) overtimeByUser[uid].total_hours += hours;
+      // Dùng approved_pay nếu đã có (tính lúc duyệt), không thì tính lại
+      if (r.payload?.approved_pay) {
+        overtimeByUser[uid].total_pay   += r.payload.approved_pay;
+        overtimeByUser[uid].total_hours += r.payload.approved_hours ?? 0;
+      } else {
+        const { start_time, end_time } = r.payload || {};
+        if (start_time && end_time) {
+          const [sh, sm] = start_time.split(':').map(Number);
+          const [eh, em] = end_time.split(':').map(Number);
+          const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+          if (hours > 0) {
+            overtimeByUser[uid].total_hours += hours;
+          }
+        }
       }
     });
 
@@ -343,9 +350,11 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       const dailySalary = baseSalary / (standardDays || 1);
       const workSalary  = dailySalary * workDays;
 
-      // Tiền tăng ca = số giờ tăng ca × đơn giá/giờ
-      const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0 };
-      const overtimePay = Math.round(otData.total_hours * overtimeRate);
+      // Tiền tăng ca: ưu tiên total_pay đã tính lúc duyệt, fallback tính theo rate
+      const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0, total_pay: 0 };
+      const overtimePay = otData.total_pay > 0
+        ? otData.total_pay
+        : Math.round(otData.total_hours * overtimeRate);
 
       const finalSalary = Math.round(workSalary) + overtimePay - advance;
 
