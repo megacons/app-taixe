@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ArrowDownTrayIcon, EyeIcon, PencilIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useApi } from '@/hooks/useApi';
 import Modal from '@/components/ui/Modal';
@@ -40,7 +40,6 @@ interface Trip {
 }
 
 const now = new Date();
-const DAYS   = Array.from({ length: 31 }, (_, i) => i + 1);
 const MONTHS = Array.from({ length: 12 }, (_, i) => ({ v: i + 1, l: `Tháng ${i + 1}` }));
 
 const fmtDate = (tripDate: string) => {
@@ -54,6 +53,21 @@ export default function TripsPage() {
   const [month, setMonth]       = useState('');
   const [year, setYear]         = useState('');
   const [driverId, setDriverId] = useState('');
+
+  // Số ngày trong tháng đang chọn — tránh chọn ngày 31 khi tháng chỉ có 30 ngày
+  const daysInMonth = useMemo(() => {
+    const m = parseInt(month);
+    const y = parseInt(year) || now.getFullYear();
+    if (!m) return 31;
+    return new Date(y, m, 0).getDate(); // ngày 0 của tháng kế = ngày cuối tháng hiện tại
+  }, [month, year]);
+
+  // Reset ngày nếu ngày đang chọn vượt quá số ngày của tháng
+  useEffect(() => {
+    if (day && parseInt(day) > daysInMonth) setDay('');
+  }, [daysInMonth]);
+
+  const DAYS = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const [detail, setDetail]     = useState<Trip | null>(null);
   const [editTrip, setEditTrip] = useState<Trip | null>(null);
   const [editNote, setEditNote] = useState('');
