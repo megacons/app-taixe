@@ -8,6 +8,8 @@ const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
+    console.log('[Auth] path:', req.path, '| Authorization:', authHeader ? authHeader.slice(0, 30) + '...' : 'NONE');
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({
         success: false,

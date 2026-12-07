@@ -256,7 +256,15 @@ router.get('/:id', authenticate, async (req, res, next) => {
 router.post(
   '/',
   authenticate,
-  authorize('driver', 'coordinator', 'manager'),
+  (req, res, next) => {
+    console.log('[POST /requests] ✅ Authenticated:', req.user?.name, '| role:', req.user?.role, '| userId:', req.user?._id);
+    next();
+  },
+  authorize('driver', 'employee', 'coordinator', 'manager'),
+  (req, res, next) => {
+    console.log('[POST /requests] ✅ Authorized | type:', req.body?.type);
+    next();
+  },
   [
     body('type').isIn(REQUEST_TYPES).withMessage('Loại yêu cầu không hợp lệ'),
     body('title').trim().notEmpty().withMessage('Tiêu đề là bắt buộc'),
@@ -398,6 +406,64 @@ router.put(
       });
 
       await request.save();
+
+      // ── Khi duyệt điều chỉnh giờ → cập nhật Attendance ──
+      if (request.type === 'attendance_adjustment') {
+        try {
+          const Attendance = require('../models/Attendance');
+          const { date, check_in_time, check_out_time } = request.payload ?? {};
+
+          if (date) {
+            // Tạo Date từ "HH:MM" + date "YYYY-MM-DD" theo giờ VN (UTC+7)
+            const toUTC = (dateStr, timeStr) => {
+              if (!timeStr) return null;
+              const [h, m] = timeStr.split(':').map(Number);
+              const d = new Date(`${dateStr}T00:00:00.000Z`);
+              d.setUTCHours(h - 7, m, 0, 0); // VN = UTC+7
+              return d;
+            };
+
+            const cinDate  = toUTC(date, check_in_time);
+            const coutDate = toUTC(date, check_out_time);
+
+            // Tìm bản ghi attendance ngày đó của user
+            const att = await Attendance.findOne({
+              user_id: request.created_by._id ?? request.created_by,
+              date,
+            });
+
+            if (att) {
+              // Cập nhật session đầu tiên
+              if (att.sessions.length > 0) {
+                if (cinDate)  att.sessions[0].check_in_time  = cinDate;
+                if (coutDate) att.sessions[att.sessions.length - 1].check_out_time = coutDate;
+              } else if (cinDate) {
+                att.sessions.push({ check_in_time: cinDate, check_out_time: coutDate });
+              }
+              // Cập nhật fields tổng hợp
+              if (cinDate)  att.check_in_time  = cinDate;
+              if (coutDate) att.check_out_time = coutDate;
+              if (cinDate && coutDate) att.status = 'checked_out';
+              else if (cinDate) att.status = 'checked_in';
+              await att.save();
+              console.info(`[attendance_adjustment] Updated attendance for ${date}`);
+            } else if (cinDate) {
+              // Chưa có bản ghi → tạo mới
+              await Attendance.create({
+                user_id: request.created_by._id ?? request.created_by,
+                date,
+                sessions: [{ check_in_time: cinDate, check_out_time: coutDate }],
+                check_in_time:  cinDate,
+                check_out_time: coutDate,
+                status: coutDate ? 'checked_out' : 'checked_in',
+              });
+              console.info(`[attendance_adjustment] Created attendance for ${date}`);
+            }
+          }
+        } catch (attErr) {
+          console.warn('[attendance_adjustment] Error updating attendance:', attErr.message);
+        }
+      }
 
       // ── Khi duyệt yêu cầu xóa chuyến (trip_delete) → soft delete các trip ──
       if (request.type === 'trip_delete') {
@@ -785,3 +851,4 @@ router.delete('/:id', authenticate, async (req, res, next) => {
 });
 
 module.exports = router;
+
