@@ -178,10 +178,9 @@ export default function OvertimeRequestScreen() {
         </TouchableOpacity>
       </View>
 
-      <Modal visible={showTypePicker} transparent animationType="slide" statusBarTranslucent>
+      <Modal visible={showTypePicker} transparent animationType="fade" statusBarTranslucent>
         <View style={M.overlay}>
           <View style={M.sheet}>
-            <View style={M.handle} />
             <View style={M.sheetHeader}>
               <TouchableOpacity onPress={() => setShowTypePicker(false)} style={M.closeBtn}>
                 <Text style={M.closeText}>✕</Text>
@@ -275,22 +274,18 @@ const S = StyleSheet.create({
 const M = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
   },
   sheet: {
     backgroundColor: Colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 0,
-    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+    borderRadius: 16,
+    width: '100%',
+    overflow: 'hidden',
   },
-  handle: {
-    width: 40, height: 4, borderRadius: 2,
-    backgroundColor: Colors.gray300,
-    alignSelf: 'center',
-    marginTop: 10, marginBottom: 4,
-  },
+  handle: { display: 'none', width: 0, height: 0 },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
