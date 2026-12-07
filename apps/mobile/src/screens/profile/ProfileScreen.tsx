@@ -18,7 +18,7 @@ import type { RootStackParamList } from '@/navigation';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 const NAVY  = '#163797';
 const ORANGE = '#fbbd23';
 

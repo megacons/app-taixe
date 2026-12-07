@@ -104,7 +104,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const res = await api.get('/auth/me');
           const freshUser = res.data.data ?? res.data.user;
           if (freshUser) {
-            const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+            const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
             // Convert avatar relative → full URL
             if (freshUser.avatar && !freshUser.avatar.startsWith('http')) {

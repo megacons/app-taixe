@@ -12,7 +12,7 @@ import { format, parseISO } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import RenderHtml from 'react-native-render-html';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 const isHtmlContent = (msg: string) => /<[a-z][\s\S]*>/i.test(msg);
 

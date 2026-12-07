@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Colors } from '@/constants/colors';
 import api from '@/lib/api';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 const STATUS_COLOR: Record<string, string> = {
   active: Colors.success, inactive: Colors.gray400,

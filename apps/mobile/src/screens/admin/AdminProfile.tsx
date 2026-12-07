@@ -10,7 +10,7 @@ import { useCompanyConfig } from '@/hooks/useCompanyConfig';
 import api from '@/lib/api';
 import { useState } from 'react';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 const ROLE_LABEL: Record<string, string> = {
   manager: 'Quản lý', coordinator: 'Điều phối', accountant: 'Kế toán',

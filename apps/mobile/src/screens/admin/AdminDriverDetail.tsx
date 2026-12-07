@@ -11,7 +11,7 @@ import { format, parseISO } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import MonthYearPicker from '@/components/MonthYearPicker';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 const fmtVND = (v: number) => new Intl.NumberFormat('vi-VN').format(v ?? 0);
 

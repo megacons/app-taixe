@@ -120,11 +120,11 @@ export default function DatePickerField({ label, value, onChange, required, erro
           <View style={S.calendar}>
             {/* Selected date bar */}
             <View style={S.selectedBar}>
-              <View style={{ width: 48 }} />
-              <Text style={S.selectedValue}>{displayValue ?? (placeholder ?? 'Chọn ngày')}</Text>
               <TouchableOpacity onPress={closePicker} style={S.cancelBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                 <Text style={S.cancelTxt}>Hủy</Text>
               </TouchableOpacity>
+              <Text style={S.selectedValue}>{displayValue ?? (placeholder ?? 'Chọn ngày')}</Text>
+              <View style={{ width: 48 }} />
             </View>
 
             {/* ── YEAR picker ── */}

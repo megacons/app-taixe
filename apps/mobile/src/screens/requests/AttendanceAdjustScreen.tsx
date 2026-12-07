@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView,
   StyleSheet, Alert, ActivityIndicator,
@@ -11,17 +11,9 @@ import api from '@/lib/api';
 import DatePickerField from '@/components/DatePickerField';
 import TimePickerField from '@/components/TimePickerField';
 
-const CHANGE_TYPES = [
-  { value: 'start', label: 'Đổi giờ bắt đầu' },
-  { value: 'end',   label: 'Đổi giờ kết thúc' },
-  { value: 'shift', label: 'Đổi ca làm việc' },
-];
-
 export default function AttendanceAdjustScreen() {
   const navigation = useNavigation();
 
-  const [changeType, setChangeType]     = useState('');
-  const [showTypePicker, setShowTypePicker] = useState(false);
   const [date, setDate]                 = useState<Date | null>(null);
   const [checkInTime, setCheckInTime]   = useState('');
   const [checkOutTime, setCheckOutTime] = useState('');
@@ -29,21 +21,8 @@ export default function AttendanceAdjustScreen() {
   const [loading, setLoading]           = useState(false);
   const [errors, setErrors]             = useState<Record<string, string>>({});
 
-  /* ── Current trip context ── */
-  const [currentTrip, setCurrentTrip]   = useState<any>(null);
-
-  useEffect(() => {
-    api.get('/trips', { params: { limit: 1 } })
-      .then(res => {
-        const trips = res.data.data?.trips ?? [];
-        if (trips.length > 0) setCurrentTrip(trips[0]);
-      })
-      .catch(() => {});
-  }, []);
-
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!changeType)          e.changeType   = 'Vui lòng chọn loại đổi giờ';
     if (!date)                e.date         = 'Vui lòng chọn ngày';
     if (!checkInTime)         e.checkInTime  = 'Vui lòng chọn giờ vào';
     if (!reason.trim())       e.reason       = 'Vui lòng nhập lý do';
@@ -55,12 +34,10 @@ export default function AttendanceAdjustScreen() {
     if (!validate()) return;
     setLoading(true);
     try {
-      const typeLabel = CHANGE_TYPES.find(t => t.value === changeType)?.label ?? changeType;
       await api.post('/requests', {
         type:  'attendance_adjustment',
-        title: `Điều chỉnh giờ - ${typeLabel}`,
+        title: 'Điều chỉnh giờ',
         payload: {
-          change_type:    changeType,
           date:           date!.toISOString().slice(0, 10),
           check_in_time:  checkInTime,
           check_out_time: checkOutTime,
@@ -71,13 +48,12 @@ export default function AttendanceAdjustScreen() {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (err: any) {
-      Alert.alert('Lỗi', err?.response?.data?.message || 'Không thể gửi yêu cầu.');
+      console.log('[AttendanceAdjust] error:', JSON.stringify(err?.response?.data), err?.message);
+      Alert.alert('Lỗi', err?.response?.data?.message || err?.message || 'Không thể gửi yêu cầu.');
     } finally {
       setLoading(false);
     }
   };
-
-  const selectedTypeLabel = CHANGE_TYPES.find(t => t.value === changeType)?.label ?? '';
 
   return (
     <SafeAreaView style={S.safe} edges={['top']}>
@@ -93,48 +69,9 @@ export default function AttendanceAdjustScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={S.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onScrollBeginDrag={Keyboard.dismiss}>
 
-          {/* ── Context card chuyến hiện tại ── */}
           {/* ── Form card ── */}
           <View style={S.card}>
             <Text style={S.cardTitle}>Chi tiết yêu cầu</Text>
-
-            {/* Loại đổi giờ */}
-            <View style={S.fieldGroup}>
-              <Text style={S.label}>
-                Loại đổi giờ <Text style={S.req}>*</Text>
-              </Text>
-              <TouchableOpacity
-                style={[S.select, errors.changeType ? S.inputErr : null]}
-                onPress={() => setShowTypePicker(!showTypePicker)}
-                activeOpacity={0.8}
-              >
-                <Text style={[S.selectText, !changeType && S.placeholder]}>
-                  {selectedTypeLabel || 'Chọn loại thay đổi...'}
-                </Text>
-                <Text style={S.arrow}>{showTypePicker ? '▴' : '▾'}</Text>
-              </TouchableOpacity>
-              {showTypePicker && (
-                <View style={S.dropdown}>
-                  {CHANGE_TYPES.map(t => (
-                    <TouchableOpacity
-                      key={t.value}
-                      style={S.dropItem}
-                      onPress={() => {
-                        setChangeType(t.value);
-                        setShowTypePicker(false);
-                        setErrors(e => ({ ...e, changeType: '' }));
-                      }}
-                    >
-                      <Text style={[S.dropText, t.value === changeType && S.dropActive]}>
-                        {t.label}
-                      </Text>
-                      {t.value === changeType && <Text style={{ color: Colors.primary }}>✓</Text>}
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-              {errors.changeType ? <Text style={S.errText}>{errors.changeType}</Text> : null}
-            </View>
 
             {/* Ngày */}
             <DatePickerField
@@ -147,23 +84,19 @@ export default function AttendanceAdjustScreen() {
 
             {/* Giờ vào + Giờ ra — 2 cột */}
             <View style={S.timeRow}>
-              <View style={{ flex: 1 }}>
-                <TimePickerField
-                  label="Giờ vào"
-                  value={checkInTime}
-                  onChange={v => { setCheckInTime(v); setErrors(e => ({ ...e, checkInTime: '' })); }}
-                  required
-                  error={errors.checkInTime}
-                />
-              </View>
+              <TimePickerField
+                label="Giờ vào"
+                value={checkInTime}
+                onChange={v => { setCheckInTime(v); setErrors(e => ({ ...e, checkInTime: '' })); }}
+                required
+                error={errors.checkInTime}
+              />
               <View style={{ width: 12 }} />
-              <View style={{ flex: 1 }}>
-                <TimePickerField
-                  label="Giờ ra"
-                  value={checkOutTime}
-                  onChange={setCheckOutTime}
-                />
-              </View>
+              <TimePickerField
+                label="Giờ ra"
+                value={checkOutTime}
+                onChange={setCheckOutTime}
+              />
             </View>
 
             {/* Lý do */}
@@ -226,21 +159,6 @@ const S = StyleSheet.create({
 
   content: { padding: 16, gap: 14, paddingBottom: 32 },
 
-  tripCard: {
-    backgroundColor: Colors.white, borderRadius: 14, padding: 14,
-    borderWidth: 1, borderColor: Colors.gray200,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05, shadowRadius: 6, elevation: 1,
-  },
-  tripRow:     { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  tripIcon:    { fontSize: 18 },
-  tripTitle:   { fontSize: 14, fontWeight: '600', color: Colors.gray900, flex: 1 },
-  runBadge:    { backgroundColor: PRIMARY + '15', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 },
-  runBadgeText:{ fontSize: 11, fontWeight: '700', color: PRIMARY },
-  tripInfo:    { gap: 3 },
-  tripRoute:   { fontSize: 13, color: Colors.gray600 },
-  tripMaterial:{ fontSize: 12, color: Colors.gray400 },
-
   card: {
     backgroundColor: Colors.white, borderRadius: 14, padding: 16,
     borderWidth: 1, borderColor: Colors.gray200,
@@ -254,26 +172,7 @@ const S = StyleSheet.create({
   req:        { color: Colors.error },
   hint:       { fontSize: 11, color: Colors.gray400, marginTop: 5 },
   errText:    { fontSize: 12, color: Colors.error, marginTop: 4 },
-
-  select: {
-    height: 50, borderWidth: 1.5, borderColor: Colors.gray300,
-    borderRadius: 10, paddingHorizontal: 14, backgroundColor: Colors.white,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  selectText:  { fontSize: 15, color: Colors.gray900, flex: 1 },
-  placeholder: { color: Colors.gray400 },
-  arrow:       { fontSize: 13, color: Colors.gray500 },
-  inputErr:    { borderColor: Colors.error },
-
-  dropdown: {
-    marginTop: 4, backgroundColor: Colors.white, borderRadius: 10,
-    borderWidth: 1, borderColor: Colors.gray200, overflow: 'hidden',
-    elevation: 6, shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 8,
-  },
-  dropItem:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: Colors.gray100 },
-  dropText:  { fontSize: 15, color: Colors.gray800 },
-  dropActive:{ color: PRIMARY, fontWeight: '700' },
+  inputErr:   { borderColor: Colors.error },
 
   timeRow: { flexDirection: 'row', alignItems: 'flex-start' },
 

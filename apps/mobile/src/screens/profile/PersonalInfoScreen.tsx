@@ -13,7 +13,7 @@ import { format, parseISO } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import DatePickerField from '@/components/DatePickerField';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 const fmtDate = (v?: string | Date | null) => {
   if (!v) return null;

@@ -27,7 +27,7 @@ import api from '@/lib/api';
 import type { RootStackParamList } from '@/navigation';
 import { useCompanyConfig } from '@/hooks/useCompanyConfig';
 
-const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -221,7 +221,7 @@ export default function DashboardScreen() {
     let socket: any = null;
     try {
       const { io } = require('socket.io-client');
-      const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+      const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
       socket = io(BASE_URL, { transports: ['websocket', 'polling'], reconnectionAttempts: 5 });
       socket.on('connect', () => {
         const { useAuthStore } = require('@/stores/authStore');
@@ -650,21 +650,22 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
               dot = 'red';
               console.log(`[WeekDot] ${dateStr}: set RED (no check-out)`);
             } else {
-              // Có cả vào lẫn ra — tính phút
-              const cinTime = new Date(firstCin);
-              const coutTime = new Date(lastCout);
-              const cinMins  = cinTime.getHours() * 60 + cinTime.getMinutes();
-              const coutMins = coutTime.getHours() * 60 + coutTime.getMinutes();
+              // Có cả vào lẫn ra — tính phút theo giờ VN
+              const toVnMins = (iso: string) => {
+                const d = new Date(iso);
+                const vnStr = d.toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false });
+                const [hh, mm] = vnStr.split(':').map(Number);
+                return hh * 60 + (mm || 0);
+              };
+              const cinMins  = toVnMins(firstCin);
+              const coutMins = toVnMins(lastCout);
 
               const isLateIn   = cinMins  > shiftStartMins + lateMins;
               const isEarlyOut = coutMins < shiftEndMins   - earlyMins;
 
-              if (isLateIn) {
+              if (isLateIn || isEarlyOut) {
                 dot = 'orange';
-                console.log(`[WeekDot] ${dateStr}: set ORANGE (late in)`);
-              } else if (isEarlyOut) {
-                dot = 'red';
-                console.log(`[WeekDot] ${dateStr}: set RED (early out)`);
+                console.log(`[WeekDot] ${dateStr}: set ORANGE (late in or early out)`);
               } else {
                 dot = 'green';
                 console.log(`[WeekDot] ${dateStr}: set GREEN (on time)`);
@@ -877,7 +878,6 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
                   item.dot === 'red'    && { backgroundColor: '#ef4444' },
                   item.dot === 'purple' && { backgroundColor: '#8b5cf6' },
                   item.dot === 'gray'   && { backgroundColor: '#d1d5db' },
-                  item.isWeekend && { opacity: 0.3 }, // làm mờ cuối tuần
                 ]} />
               )}
             </View>
@@ -890,15 +890,19 @@ function EmployeeKPICard({ onPress }: { onPress: () => void }) {
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#f59e0b' }]} />
-            <Text style={weekStyle.legendLabel}>Trễ</Text>
+            <Text style={weekStyle.legendLabel}>Trễ/Sớm</Text>
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#ef4444' }]} />
-            <Text style={weekStyle.legendLabel}>Sớm/Thiếu</Text>
+            <Text style={weekStyle.legendLabel}>Thiếu dữ liệu</Text>
           </View>
           <View style={weekStyle.legendItem}>
             <View style={[weekStyle.legendDot, { backgroundColor: '#8b5cf6' }]} />
             <Text style={weekStyle.legendLabel}>Nghỉ phép</Text>
+          </View>
+          <View style={weekStyle.legendItem}>
+            <View style={[weekStyle.legendDot, { backgroundColor: '#9ca3af' }]} />
+            <Text style={weekStyle.legendLabel}>Vắng mặt</Text>
           </View>
         </View>
       </View>

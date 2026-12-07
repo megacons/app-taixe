@@ -138,7 +138,7 @@ export default function AdminNotifications() {
     let socket: any = null;
     try {
       const { io } = require('socket.io-client');
-      const BASE_URL = process.env.API_URL || 'http://192.168.88.181:5000';
+      const BASE_URL = process.env.API_URL || 'http://192.168.88.126:5000';
       socket = io(BASE_URL, { transports: ['polling', 'websocket'], reconnectionAttempts: 5 });
       socket.on('connect', () => { socket.emit('join:admin'); });
       socket.on('notification:read', (data: any) => {
