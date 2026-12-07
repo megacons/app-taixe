@@ -236,7 +236,15 @@ export default function RequestsPage() {
                 <tr key={r._id}>
                   <td className="text-xs text-gray-500 font-mono">{r.request_number ?? '—'}</td>
                   <td>
-                    <span className="badge badge-info text-xs">
+                    <span className={`badge text-xs ${
+                      r.type === 'overtime'              ? 'badge-warning' :
+                      r.type === 'leave'                 ? 'badge-success' :
+                      r.type === 'attendance_adjustment' ? 'badge-info'    :
+                      r.type === 'salary_advance'        ? 'badge-primary' :
+                      r.type === 'expense'               ? 'badge-secondary' :
+                      r.type === 'trip_delete'           ? 'badge-error'   :
+                      'badge-info'
+                    }`}>
                       {TYPE_LABEL[r.type] ?? r.type}
                     </span>
                   </td>
