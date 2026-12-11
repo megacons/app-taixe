@@ -249,9 +249,6 @@ export default function TripReconcilePage() {
     return rows;
   };
 
-    return rows;
-  };
-
   /* ── fetch system trips for month/year ── */
   const fetchSystemTrips = async (month: number, year: number): Promise<SystemTrip[]> => {
     const res = await api.get('/trips', { params: { month, year, limit: 2000, sort: 'trip_date' } });
