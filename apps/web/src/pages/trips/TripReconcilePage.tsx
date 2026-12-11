@@ -323,7 +323,7 @@ export default function TripReconcilePage() {
       // Lấy tháng/năm từ dòng đầu
       const firstDate = excelRows.find(r => r.date)?.date ?? '';
       const [yyyy, mm] = firstDate.split('-').map(Number);
-      if (!yyyy || !mm) { toast.error('Không đọc được ngày tháng từ file'); setLoading(false); return; }
+      if (!yyyy || !mm) { toast.error(`Debug: rows=${excelRows.length}, firstDate="${firstDate}", sample=${JSON.stringify(excelRows[0])}`); setLoading(false); return; }
 
       const sysTrips = await fetchSystemTrips(mm, yyyy);
       const rows     = reconcile(excelRows, sysTrips);
