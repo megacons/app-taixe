@@ -95,53 +95,159 @@ export default function TripReconcilePage() {
   const [filter, setFilter] = useState<'all' | MatchStatus>('all');
   const [driverFilter, setDriverFilter] = useState('');
 
-  /* ── parse Excel ── */
+  /* ── parse Excel — tự detect format ── */
   const parseExcel = async (file: File): Promise<ExcelRow[]> => {
     const buf = await file.arrayBuffer();
     const wb  = new ExcelJS.Workbook();
     await wb.xlsx.load(buf);
-    const ws  = wb.worksheets[0];
     const rows: ExcelRow[] = [];
 
-    ws.eachRow((row, ri) => {
-      if (ri <= 1) return; // bỏ header
-      const cells = row.values as any[]; // index 1-based
-      const sttRaw = cells[1];
-      if (!sttRaw || isNaN(Number(sttRaw))) return; // bỏ dòng tổng / trống
+    // Duyệt qua tất cả sheets
+    for (const ws of wb.worksheets) {
+      // Detect format bằng cách scan header row
+      let headerRow = -1;
+      let format: 'trip_list' | 'cat_tracking' | null = null;
 
-      // Cột: 1=STT 2=Ngàygiờ 3=Tài xế 4=Xe 5=Vật liệu 6=Khốilượng 7=Nơilấy 8=Nơiđổ 9=Ghichú 10=Trạngthái 11=Tăngca
-      const rawDate = cells[2];
-      let dateStr = '';
-      let dateLabel = '';
-      if (rawDate instanceof Date) {
-        const vn = new Date(rawDate.getTime());
-        dateLabel = vn.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        dateStr = `${vn.getFullYear()}-${String(vn.getMonth()+1).padStart(2,'0')}-${String(vn.getDate()).padStart(2,'0')}`;
-      } else if (typeof rawDate === 'string') {
-        // "12:00 30/11/2026"
-        const m = rawDate.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-        if (m) {
-          dateStr   = `${m[3]}-${m[2]}-${m[1]}`;
-          dateLabel = `${m[1]}/${m[2]}/${m[3]}`;
+      ws.eachRow((row, ri) => {
+        if (headerRow !== -1) return;
+        const cells = (row.values as any[]).map(c => String(c ?? '').toLowerCase());
+        // Format 1: có cột STT ở đầu (file chuyến xe)
+        if (cells.some(c => c === 'stt') && cells.some(c => c.includes('ngày') || c.includes('ngay'))) {
+          headerRow = ri;
+          format = 'trip_list';
         }
+        // Format 2: bảng theo dõi cát — có BSX và Số chuyến
+        if (cells.some(c => c.includes('bsx') || c === 'bsx') && cells.some(c => c.includes('chuyến') || c.includes('chuyen'))) {
+          headerRow = ri;
+          format = 'cat_tracking';
+        }
+      });
+
+      if (format === null) continue;
+
+      if (format === 'trip_list') {
+        // Format cũ: 1=STT 2=Ngàygiờ 3=Tài xế 4=Xe 5=Vật liệu 6=KL 7=Nơilấy 8=Nơiđổ 9=Ghichú 10=Trạngthái 11=Tăngca
+        ws.eachRow((row, ri) => {
+          if (ri <= headerRow) return;
+          const cells = row.values as any[];
+          const sttRaw = cells[1];
+          if (!sttRaw || isNaN(Number(sttRaw))) return;
+
+          const rawDate = cells[2];
+          let dateStr = '', dateLabel = '';
+          if (rawDate instanceof Date) {
+            dateLabel = rawDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            dateStr = `${rawDate.getFullYear()}-${String(rawDate.getMonth()+1).padStart(2,'0')}-${String(rawDate.getDate()).padStart(2,'0')}`;
+          } else if (typeof rawDate === 'string') {
+            const m = rawDate.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            if (m) { dateStr = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; dateLabel = `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[3]}`; }
+          }
+          if (!dateStr) return;
+
+          const driver   = String(cells[3]  ?? '').trim();
+          const vehicle  = String(cells[4]  ?? '').trim();
+          const material = String(cells[5]  ?? '').trim();
+          const quantity = String(cells[6]  ?? '').trim();
+          const pickup   = String(cells[7]  ?? '').trim();
+          const drop     = String(cells[8]  ?? '').trim();
+          const note     = String(cells[9]  ?? '').trim();
+          const status   = String(cells[10] ?? '').trim();
+          const otRaw    = String(cells[11] ?? '').trim();
+          const is_overtime = ['có', 'co', '1', 'true'].includes(otRaw.toLowerCase());
+
+          rows.push({ stt: Number(sttRaw), date: dateStr, dateLabel, driver, vehicle,
+            material, quantity, pickup, drop, note, status, is_overtime,
+            key: makeKey(dateStr, driver, material, pickup, drop) });
+        });
+
+      } else if (format === 'cat_tracking') {
+        // Format mới: Ngày, BSX, Tên tài xế, Nơi lấy, Tên Hàng, Số chuyến, Số m3, Tổng m3, ĐG, Tiền, Giao CT...
+        // Tìm vị trí cột từ header
+        let colNgay = -1, colBsx = -1, colTaixe = -1, colNoiLay = -1, colHang = -1,
+            colSoChuyen = -1, colGiaoCT = -1;
+
+        const hRow = ws.getRow(headerRow);
+        const hCells = hRow.values as any[];
+        hCells.forEach((c, i) => {
+          const v = String(c ?? '').toLowerCase().trim();
+          if (v === 'ngày' || v === 'ngay') colNgay = i;
+          else if (v === 'bsx') colBsx = i;
+          else if (v.includes('tài xế') || v.includes('tai xe') || v.includes('tên tài') || v.includes('ten tai')) colTaixe = i;
+          else if (v.includes('nơi lấy') || v.includes('noi lay')) colNoiLay = i;
+          else if (v.includes('tên hàng') || v.includes('ten hang') || v.includes('tên h')) colHang = i;
+          else if (v.includes('số chuyến') || v.includes('so chuyen') || v === 'số chuyến') colSoChuyen = i;
+          else if (v.includes('giao công') || v.includes('giao cong') || v.includes('ct') || v.includes('công trình')) colGiaoCT = i;
+        });
+
+        // Fallback: đoán theo thứ tự nếu không tìm được
+        if (colNgay === -1) colNgay = 1;
+        if (colBsx === -1) colBsx = 2;
+        if (colTaixe === -1) colTaixe = 3;
+        if (colNoiLay === -1) colNoiLay = 4;
+        if (colHang === -1) colHang = 5;
+        if (colSoChuyen === -1) colSoChuyen = 6;
+        if (colGiaoCT === -1) colGiaoCT = 11;
+
+        let sttCounter = 0;
+        ws.eachRow((row, ri) => {
+          if (ri <= headerRow) return;
+          const cells = row.values as any[];
+
+          // Parse ngày
+          const rawDate = cells[colNgay];
+          if (!rawDate) return;
+          let dateStr = '', dateLabel = '';
+
+          if (rawDate instanceof Date) {
+            dateLabel = rawDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            dateStr = `${rawDate.getFullYear()}-${String(rawDate.getMonth()+1).padStart(2,'0')}-${String(rawDate.getDate()).padStart(2,'0')}`;
+          } else if (typeof rawDate === 'string') {
+            // "5/18/26" hoặc "18/5/26" hoặc "5/18/2026"
+            let m = rawDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if (m) {
+              let [, a, b, y] = m;
+              if (y.length === 2) y = '20' + y;
+              // Phân biệt M/D/Y vs D/M/Y: nếu a > 12 thì là ngày
+              let month: string, day: string;
+              if (parseInt(a) > 12) { day = a; month = b; }
+              else if (parseInt(b) > 12) { month = a; day = b; }
+              else { month = a; day = b; } // mặc định M/D
+              dateStr = `${y}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
+              dateLabel = `${day.padStart(2,'0')}/${month.padStart(2,'0')}/${y}`;
+            }
+          }
+          if (!dateStr) return;
+
+          const driver   = String(cells[colTaixe]    ?? '').trim();
+          const vehicle  = String(cells[colBsx]      ?? '').trim();
+          const pickup   = String(cells[colNoiLay]   ?? '').trim();
+          const material = String(cells[colHang]     ?? '').trim();
+          const drop     = String(cells[colGiaoCT]   ?? '').trim();
+          const soChuyenRaw = cells[colSoChuyen];
+          const soChuyen = Number(soChuyenRaw) || 1;
+
+          if (!driver && !material) return;
+          if (soChuyenRaw === '' || soChuyenRaw === null || soChuyenRaw === undefined) return;
+          if (isNaN(Number(soChuyenRaw))) return;
+
+          // Mỗi dòng = nhiều chuyến → tạo nhiều ExcelRow
+          for (let i = 0; i < soChuyen; i++) {
+            sttCounter++;
+            rows.push({
+              stt: sttCounter,
+              date: dateStr, dateLabel,
+              driver, vehicle, material, pickup, drop,
+              quantity: String(cells[colSoChuyen + 1] ?? ''),
+              note: '', status: 'Hoàn thành', is_overtime: false,
+              key: makeKey(dateStr, driver, material, pickup, drop),
+            });
+          }
+        });
       }
+    }
 
-      const driver   = String(cells[3]  ?? '').trim();
-      const vehicle  = String(cells[4]  ?? '').trim();
-      const material = String(cells[5]  ?? '').trim();
-      const quantity = String(cells[6]  ?? '').trim();
-      const pickup   = String(cells[7]  ?? '').trim();
-      const drop     = String(cells[8]  ?? '').trim();
-      const note     = String(cells[9]  ?? '').trim();
-      const status   = String(cells[10] ?? '').trim();
-      const otRaw    = String(cells[11] ?? '').trim();
-      const is_overtime = otRaw === 'Có' || otRaw === 'có' || otRaw === '1' || otRaw === 'true';
-
-      const key = makeKey(dateStr, driver, material, pickup, drop);
-
-      rows.push({ stt: Number(sttRaw), date: dateStr, dateLabel, driver, vehicle,
-        material, quantity, pickup, drop, note, status, is_overtime, key });
-    });
+    return rows;
+  };
 
     return rows;
   };
@@ -295,7 +401,7 @@ export default function TripReconcilePage() {
         ) : (
           <>
             <p className="text-gray-700 font-semibold">Kéo thả hoặc nhấn để chọn file Excel</p>
-            <p className="text-xs text-gray-400 mt-1">Hỗ trợ .xlsx · Cột: STT, Ngày giờ, Tài xế, Xe, Vật liệu, Khối lượng, Nơi lấy, Nơi đổ, Ghi chú, Trạng thái, Tăng ca</p>
+            <p className="text-xs text-gray-400 mt-1">Hỗ trợ .xlsx · Format 1: STT, Ngày giờ, Tài xế, Xe, Vật liệu, Nơi lấy, Nơi đổ · Format 2: Ngày, BSX, Tài xế, Nơi lấy, Tên hàng, Số chuyến...</p>
           </>
         )}
       </div>
