@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { ArrowDownTrayIcon, EyeIcon, PencilIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon, EyeIcon, PencilIcon, TrashIcon, XMarkIcon, DocumentMagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useApi } from '@/hooks/useApi';
 import Modal from '@/components/ui/Modal';
 import StatusBadge from '@/components/ui/StatusBadge';
@@ -12,6 +12,7 @@ import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import toast from 'react-hot-toast';
 import { saveWorkbook } from '@/lib/exportExcel';
+import TripReconcilePage from './TripReconcilePage';
 
 const getImageUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
@@ -48,6 +49,7 @@ const fmtDate = (tripDate: string) => {
 };
 
 export default function TripsPage() {
+  const [activeTab, setActiveTab] = useState<'list' | 'reconcile'>('list');
   const [page, setPage]         = useState(1);
   const [day, setDay]           = useState('');
   const [month, setMonth]       = useState('');
@@ -243,6 +245,29 @@ export default function TripsPage() {
 
   return (
     <div>
+      {/* Tab switcher */}
+      <div className="flex items-center gap-2 mb-5">
+        <button
+          onClick={() => setActiveTab('list')}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'list' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+        >
+          🚛 Danh sách chuyến
+        </button>
+        <button
+          onClick={() => setActiveTab('reconcile')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'reconcile' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+        >
+          <DocumentMagnifyingGlassIcon className="w-4 h-4" />
+          Đối chiếu Excel
+        </button>
+      </div>
+
+      {/* Tab: Đối chiếu */}
+      {activeTab === 'reconcile' && <TripReconcilePage />}
+
+      {/* Tab: Danh sách */}
+      {activeTab === 'list' && (
+      <div>
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
@@ -680,6 +705,8 @@ export default function TripsPage() {
             className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"
             onClick={e => e.stopPropagation()} />
         </div>
+      )}
+      </div>
       )}
     </div>
   );
