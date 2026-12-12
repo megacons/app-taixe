@@ -94,6 +94,19 @@ export default function TripReconcilePage() {
   } | null>(null);
   const [filter, setFilter] = useState<'all' | MatchStatus>('all');
   const [driverFilter, setDriverFilter] = useState('');
+  const [dateFrom, setDateFrom]     = useState('');
+  const [dateTo, setDateTo]         = useState('');
+  const [materialFilter, setMaterialFilter] = useState('');
+  const [pickupFilter, setPickupFilter]     = useState('');
+  const [dropFilter, setDropFilter]         = useState('');
+
+  // Danh sách tài xế / vật liệu / nơi lấy / nơi đổ unique từ result
+  const uniqueDrivers   = result ? [...new Set(result.rows.map(r => r.excel?.driver ?? r.system?.driver_id?.full_name ?? '').filter(Boolean))].sort() : [];
+  const uniqueMaterials = result ? [...new Set(result.rows.map(r => r.excel?.material ?? r.system?.material_name ?? '').filter(Boolean))].sort() : [];
+  const uniquePickups   = result ? [...new Set(result.rows.map(r => r.excel?.pickup ?? r.system?.pickup_location ?? '').filter(Boolean))].sort() : [];
+  const uniqueDrops     = result ? [...new Set(result.rows.map(r => r.excel?.drop ?? r.system?.drop_location ?? '').filter(Boolean))].sort() : [];
+
+  const clearFilters = () => { setFilter('all'); setDriverFilter(''); setDateFrom(''); setDateTo(''); setMaterialFilter(''); setPickupFilter(''); setDropFilter(''); };
 
   /* ── parse Excel — format bảng theo dõi cát ── */
   const parseExcel = async (file: File): Promise<ExcelRow[]> => {
@@ -352,9 +365,29 @@ export default function TripReconcilePage() {
   /* ── filtered rows ── */
   const displayed = (result?.rows ?? []).filter(r => {
     if (filter !== 'all' && r.status !== filter) return false;
+    // Tài xế
     if (driverFilter) {
       const name = r.excel?.driver ?? r.system?.driver_id?.full_name ?? '';
       if (!name.toLowerCase().includes(driverFilter.toLowerCase())) return false;
+    }
+    // Ngày từ
+    const dateKey = r.excel?.date ?? r.system?.trip_date?.slice(0, 10) ?? '';
+    if (dateFrom && dateKey < dateFrom) return false;
+    if (dateTo   && dateKey > dateTo)   return false;
+    // Vật liệu
+    if (materialFilter) {
+      const mat = r.excel?.material ?? r.system?.material_name ?? '';
+      if (!mat.toLowerCase().includes(materialFilter.toLowerCase())) return false;
+    }
+    // Nơi lấy
+    if (pickupFilter) {
+      const pk = r.excel?.pickup ?? r.system?.pickup_location ?? '';
+      if (!pk.toLowerCase().includes(pickupFilter.toLowerCase())) return false;
+    }
+    // Nơi đổ
+    if (dropFilter) {
+      const dp = r.excel?.drop ?? r.system?.drop_location ?? '';
+      if (!dp.toLowerCase().includes(dropFilter.toLowerCase())) return false;
     }
     return true;
   });
@@ -437,29 +470,76 @@ export default function TripReconcilePage() {
           </div>
 
           {/* Filters */}
-          <div className="flex flex-wrap gap-3 items-center">
-            <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
-              {(['all', 'matched', 'only_excel', 'only_system'] as const).map(f => (
-                <button key={f} onClick={() => setFilter(f)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${filter === f ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
-                  {f === 'all' ? `Tất cả (${result.rows.length})` :
-                   f === 'matched' ? `Khớp (${result.matchedCount})` :
-                   f === 'only_excel' ? `Chỉ file (${result.onlyExcel})` :
-                   `Chỉ hệ thống (${result.onlySystem})`}
-                </button>
-              ))}
+          <div className="card p-4 space-y-3">
+            {/* Hàng 1: tab trạng thái */}
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+                {(['all', 'matched', 'only_excel', 'only_system'] as const).map(f => (
+                  <button key={f} onClick={() => setFilter(f)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${filter === f ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
+                    {f === 'all'         ? `Tất cả (${result.rows.length})` :
+                     f === 'matched'     ? `Khớp (${result.matchedCount})` :
+                     f === 'only_excel'  ? `Chỉ file (${result.onlyExcel})` :
+                                          `Chỉ hệ thống (${result.onlySystem})`}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400">{displayed.length} dòng</span>
+                {(driverFilter || dateFrom || dateTo || materialFilter || pickupFilter || dropFilter) && (
+                  <button onClick={clearFilters} className="text-xs text-red-500 hover:text-red-700 font-medium flex items-center gap-1">
+                    <XMarkIcon className="w-3 h-3" /> Xóa lọc
+                  </button>
+                )}
+              </div>
             </div>
-            <input
-              type="text" placeholder="Lọc tên tài xế..."
-              value={driverFilter} onChange={e => setDriverFilter(e.target.value)}
-              className="input text-sm w-48"
-            />
-            {driverFilter && (
-              <button onClick={() => setDriverFilter('')} className="text-gray-400 hover:text-gray-600">
-                <XMarkIcon className="w-4 h-4" />
-              </button>
-            )}
-            <span className="text-xs text-gray-400 ml-auto">{displayed.length} dòng</span>
+
+            {/* Hàng 2: lọc ngày */}
+            <div className="flex flex-wrap gap-3 items-center">
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-semibold text-gray-500 whitespace-nowrap">Từ ngày</label>
+                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+                  className="input text-sm h-8 w-36" />
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-semibold text-gray-500 whitespace-nowrap">Đến ngày</label>
+                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+                  className="input text-sm h-8 w-36" />
+              </div>
+              {(dateFrom || dateTo) && (
+                <button onClick={() => { setDateFrom(''); setDateTo(''); }}
+                  className="text-xs text-gray-400 hover:text-gray-600">
+                  <XMarkIcon className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Hàng 3: lọc tài xế / vật liệu / nơi lấy / nơi đổ */}
+            <div className="flex flex-wrap gap-3">
+              <select value={driverFilter} onChange={e => setDriverFilter(e.target.value)}
+                className="input text-sm h-8 w-44">
+                <option value="">Tất cả tài xế</option>
+                {uniqueDrivers.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+
+              <select value={materialFilter} onChange={e => setMaterialFilter(e.target.value)}
+                className="input text-sm h-8 w-44">
+                <option value="">Tất cả vật liệu</option>
+                {uniqueMaterials.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+
+              <select value={pickupFilter} onChange={e => setPickupFilter(e.target.value)}
+                className="input text-sm h-8 w-44">
+                <option value="">Tất cả nơi lấy</option>
+                {uniquePickups.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+
+              <select value={dropFilter} onChange={e => setDropFilter(e.target.value)}
+                className="input text-sm h-8 w-44">
+                <option value="">Tất cả nơi đổ</option>
+                {uniqueDrops.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
           </div>
 
           {/* Table */}
