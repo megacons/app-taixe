@@ -59,10 +59,22 @@ interface MatchRow {
 /* ── helpers ── */
 const normalize = (s: string) =>
   (s ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // bỏ dấu để so sánh mềm
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-const makeKey = (date: string, driver: string, material: string, pickup: string, drop: string) =>
-  [date, normalize(driver), normalize(material), normalize(pickup), normalize(drop)].join('||');
+// Lấy từ cuối (họ cuối hoặc tên) — tài xế trong file dùng tên riêng ("Phượng"),
+// hệ thống dùng họ tên đầy đủ ("Nguyễn Đức Phượng") → lấy từ cuối để khớp
+const lastName = (s: string) => {
+  const parts = normalize(s).split(' ').filter(Boolean);
+  return parts[parts.length - 1] ?? normalize(s);
+};
+
+// Lấy từ đầu tiên của vật liệu — "Cát cam lấp" → "cat", "Đá 0/4" → "da"
+const firstWord = (s: string) => normalize(s).split(' ')[0] ?? '';
+
+// Key ghép: ngày + tên tài xế (từ cuối) + từ đầu vật liệu
+// Bỏ nơi lấy/đổ vì hay viết tắt khác nhau giữa file và hệ thống
+const makeKey = (date: string, driver: string, material: string, _pickup: string, _drop: string) =>
+  [date, lastName(driver), firstWord(material)].join('||');
 
 const fmtDate = (iso: string) => {
   const d = new Date(iso);
@@ -252,18 +264,25 @@ export default function TripReconcilePage() {
     return rows;
   };
 
-  /* ── fetch system trips for month/year ── */
-  const fetchSystemTrips = async (month: number, year: number): Promise<SystemTrip[]> => {
-    const res = await api.get('/trips', { params: { month, year, limit: 2000, sort: 'trip_date' } });
-    const raw: any[] = res.data?.trips ?? [];
-    return raw.map(t => {
-      const d  = new Date(t.trip_date);
-      const vn = new Date(d.getTime() + 7*3600*1000);
-      const dateStr = `${vn.getUTCFullYear()}-${String(vn.getUTCMonth()+1).padStart(2,'0')}-${String(vn.getUTCDate()).padStart(2,'0')}`;
-      const driverName = t.driver_id?.full_name ?? '';
-      const key = makeKey(dateStr, driverName, t.material_name ?? '', t.pickup_location ?? '', t.drop_location ?? '');
-      return { ...t, key } as SystemTrip;
-    });
+  /* ── fetch system trips for all months in excel ── */
+  const fetchSystemTrips = async (months: {month: number, year: number}[]): Promise<SystemTrip[]> => {
+    const all: SystemTrip[] = [];
+    // Fetch song song tất cả tháng
+    await Promise.all(months.map(async ({ month, year }) => {
+      try {
+        const res = await api.get('/trips', { params: { month, year, limit: 2000, sort: 'trip_date' } });
+        const raw: any[] = res.data?.trips ?? [];
+        raw.forEach(t => {
+          const d  = new Date(t.trip_date);
+          const vn = new Date(d.getTime() + 7*3600*1000);
+          const dateStr = `${vn.getUTCFullYear()}-${String(vn.getUTCMonth()+1).padStart(2,'0')}-${String(vn.getUTCDate()).padStart(2,'0')}`;
+          const driverName = t.driver_id?.full_name ?? '';
+          const key = makeKey(dateStr, driverName, t.material_name ?? '', t.pickup_location ?? '', t.drop_location ?? '');
+          all.push({ ...t, key } as SystemTrip);
+        });
+      } catch (_) {}
+    }));
+    return all;
   };
 
   /* ── reconcile ── */
@@ -320,20 +339,30 @@ export default function TripReconcilePage() {
       const excelRows = await parseExcel(file);
       if (excelRows.length === 0) { toast.error('File không có dữ liệu'); setLoading(false); return; }
 
-      // Lấy tháng/năm từ dòng đầu
-      const firstDate = excelRows.find(r => r.date)?.date ?? '';
-      const [yyyy, mm] = firstDate.split('-').map(Number);
-      if (!yyyy || !mm) { toast.error(`Debug: rows=${excelRows.length}, firstDate="${firstDate}", sample=${JSON.stringify(excelRows[0])}`); setLoading(false); return; }
+      // Lấy tất cả tháng/năm unique từ file
+      const monthSet = new Map<string, {month: number, year: number}>();
+      excelRows.forEach(r => {
+        if (!r.date) return;
+        const [y, m] = r.date.split('-').map(Number);
+        if (y && m) monthSet.set(`${y}-${m}`, { month: m, year: y });
+      });
+      const months = [...monthSet.values()];
+      if (months.length === 0) { toast.error('Không đọc được ngày tháng từ file'); setLoading(false); return; }
 
-      const sysTrips = await fetchSystemTrips(mm, yyyy);
+      // Lấy tháng đầu tiên để hiển thị summary
+      const firstMonth = months.sort((a, b) => a.year !== b.year ? a.year - b.year : a.month - b.month)[0];
+
+      toast.loading(`Đang tải ${months.length} tháng từ hệ thống...`, { id: 'fetch' });
+      const sysTrips = await fetchSystemTrips(months);
+      toast.dismiss('fetch');
+
       const rows     = reconcile(excelRows, sysTrips);
-
       const matched   = rows.filter(r => r.status === 'matched').length;
       const onlyExcel = rows.filter(r => r.status === 'only_excel').length;
       const onlySys   = rows.filter(r => r.status === 'only_system').length;
 
       setResult({
-        month: mm, year: yyyy, rows,
+        month: firstMonth.month, year: firstMonth.year, rows,
         excelTotal: excelRows.length,
         sysTotal:   sysTrips.length,
         matchedCount: matched,
@@ -342,7 +371,7 @@ export default function TripReconcilePage() {
         excelOT: excelRows.filter(r => r.is_overtime).length,
         sysOT:   sysTrips.filter(t => t.is_overtime).length,
       });
-      toast.success('Đối chiếu hoàn tất');
+      toast.success(`Đối chiếu hoàn tất — ${months.length} tháng`);
     } catch (e: any) {
       toast.error('Lỗi xử lý file: ' + (e?.message ?? 'unknown'));
     } finally {
