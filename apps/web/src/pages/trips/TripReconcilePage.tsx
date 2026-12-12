@@ -61,20 +61,15 @@ const normalize = (s: string) =>
   (s ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-// Lấy từ cuối (họ cuối hoặc tên) — tài xế trong file dùng tên riêng ("Phượng"),
-// hệ thống dùng họ tên đầy đủ ("Nguyễn Đức Phượng") → lấy từ cuối để khớp
+// Lấy từ cuối (tên riêng) — file dùng "Phượng", hệ thống dùng "Nguyễn Đức Phượng"
 const lastName = (s: string) => {
   const parts = normalize(s).split(' ').filter(Boolean);
   return parts[parts.length - 1] ?? normalize(s);
 };
 
-// Lấy từ đầu tiên của vật liệu — "Cát cam lấp" → "cat", "Đá 0/4" → "da"
-const firstWord = (s: string) => normalize(s).split(' ')[0] ?? '';
-
-// Key ghép: ngày + tên tài xế (từ cuối) + từ đầu vật liệu
-// Bỏ nơi lấy/đổ vì hay viết tắt khác nhau giữa file và hệ thống
-const makeKey = (date: string, driver: string, material: string, _pickup: string, _drop: string) =>
-  [date, lastName(driver), firstWord(material)].join('||');
+// Key ghép: ngày + tên tài xế (từ cuối)
+const makeKey = (date: string, driver: string, _m: string, _p: string, _d: string) =>
+  [date, lastName(driver)].join('||');
 
 const fmtDate = (iso: string) => {
   const d = new Date(iso);
