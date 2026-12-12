@@ -266,7 +266,7 @@ export default function TripReconcilePage() {
     await Promise.all(months.map(async ({ month, year }) => {
       try {
         const res = await api.get('/trips', { params: { month, year, limit: 2000, sort: 'trip_date' } });
-        const raw: any[] = res.data?.trips ?? [];
+        const raw: any[] = res.data?.data?.trips ?? [];
         raw.forEach(t => {
           const d  = new Date(t.trip_date);
           const vn = new Date(d.getTime() + 7*3600*1000);
