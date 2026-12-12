@@ -344,12 +344,18 @@ export default function TripReconcilePage() {
       const months = [...monthSet.values()];
       if (months.length === 0) { toast.error('Không đọc được ngày tháng từ file'); setLoading(false); return; }
 
+      // Debug: log sample rows
+      const sample = excelRows.slice(0, 3);
+      console.log('[Reconcile] Excel rows:', excelRows.length, '| months:', months.map(m => `T${m.month}/${m.year}`).join(', '));
+      console.log('[Reconcile] Sample:', JSON.stringify(sample.map(r => ({ date: r.date, driver: r.driver, key: r.key }))));
+
       // Lấy tháng đầu tiên để hiển thị summary
       const firstMonth = months.sort((a, b) => a.year !== b.year ? a.year - b.year : a.month - b.month)[0];
 
       toast.loading(`Đang tải ${months.length} tháng từ hệ thống...`, { id: 'fetch' });
       const sysTrips = await fetchSystemTrips(months);
       toast.dismiss('fetch');
+      console.log('[Reconcile] System trips:', sysTrips.length, '| sample keys:', sysTrips.slice(0,3).map(t => t.key));
 
       const rows     = reconcile(excelRows, sysTrips);
       const matched   = rows.filter(r => r.status === 'matched').length;
