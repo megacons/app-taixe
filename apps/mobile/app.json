@@ -18,6 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
+      "googleServicesFile": "./GoogleService-Info.plist",
       "buildNumber": "18",
       "scheme": "namthanhmobile",
       "infoPlist": {
@@ -36,6 +37,7 @@
     },
     "android": {
       "package": "com.namthanh.driver",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.jpg",
         "backgroundColor": "#163797"
@@ -73,7 +75,8 @@
           "color": "#163797",
           "defaultChannel": "default",
           "sounds": [],
-          "enableBackgroundRemoteNotifications": true
+          "enableBackgroundRemoteNotifications": true,
+          "mode": "production"
         }
       ],
       "expo-secure-store",

@@ -62,7 +62,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
       showBadge: true,
       enableLights: true,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      bypassDnd: false,
+      bypassDnd: true,
     });
 
     await Notifications.setNotificationChannelAsync('requests', {
@@ -73,7 +73,9 @@ export async function registerForPushNotifications(): Promise<string | null> {
       sound: 'default',
       enableVibrate: true,
       showBadge: true,
+      enableLights: true,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      bypassDnd: true,
     });
   }
 
