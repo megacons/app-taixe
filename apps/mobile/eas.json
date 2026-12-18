@@ -19,7 +19,8 @@
       "ios": {
         "simulator": false,
         "distribution": "store",
-        "scheme": "namthanhmobile"
+        "scheme": "namthanhmobile",
+        "autoIncrement": true
       },
       "env": {
         "API_URL": "https://app-taixe.onrender.com",
@@ -40,8 +41,11 @@
     "ios-testflight": {
       "ios": {
         "appleId": "info@vatlieuphotro.com",
-        "appleTeamId": "7KDFGX98DB",
-        "ascAppId": "6813797881"
+        "appleTeamId": "7KDFGX3B5B",
+        "ascAppId": "6813797881",
+        "ascApiKeyPath": "./AuthKey_2V6BYL5WNT.p8",
+        "ascApiKeyIssuerId": "dd3c3e3c-db66-4605-b869-ec372512a1dc",
+        "ascApiKeyId": "2V6BYL5WNT"
       }
     }
   }

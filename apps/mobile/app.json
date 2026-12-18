@@ -19,7 +19,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.namthanh.driver",
       "googleServicesFile": "./GoogleService-Info.plist",
-      "buildNumber": "18",
+      "buildNumber": "19",
       "scheme": "namthanhmobile",
       "infoPlist": {
         "CFBundleDisplayName": "Nam Thành Business",
