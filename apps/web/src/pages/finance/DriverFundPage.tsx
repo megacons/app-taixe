@@ -289,7 +289,6 @@ export default function DriverFundPage() {
                       <div className="flex justify-between items-start">
                         <div>
                           <p className="text-sm font-semibold text-gray-900">{d.full_name}</p>
-                          <p className="text-xs text-primary font-bold mt-0.5">{d.license_plate}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs font-bold text-red-500">
@@ -358,9 +357,6 @@ export default function DriverFundPage() {
               <div className="px-4 py-3 border-b border-gray-100 bg-gray-50 flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-gray-900">{detail.driver.full_name}</span>
-                  <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
-                    {detail.driver.license_plate}
-                  </span>
                   <span className="text-xs text-gray-500">Tháng {month}/{year}</span>
                 </div>
                 <div className="flex gap-2 items-center">
@@ -534,7 +530,7 @@ export default function DriverFundPage() {
       {viewExpenses && (
         <Modal
           open
-          title={`Yêu cầu chi — ${viewExpenses.full_name} (${viewExpenses.license_plate})`}
+          title={`Yêu cầu chi — ${viewExpenses.full_name}`}
           size="xl"
           onClose={() => setViewExpenses(null)}
         >
