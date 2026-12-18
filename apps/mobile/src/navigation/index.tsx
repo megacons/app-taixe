@@ -116,8 +116,15 @@ export default function Navigation() {
       console.log('[Notif] Tapped:', data);
       // Navigate tới màn hình phù hợp khi tap notification
       if (!navigationRef.isReady()) return;
-      if (data?.type === 'request_approved' || data?.type === 'request_rejected') {
-        navigationRef.navigate('Notifications');
+      if (data?.type === 'new_request') {
+        // Admin tap vào thông báo yêu cầu mới → vào Quản lý yêu cầu
+        if (user?.role === 'manager' || user?.role === 'coordinator' || user?.role === 'accountant') {
+          navigationRef.navigate('Main' as any, { screen: 'Requests' } as any);
+        } else {
+          navigationRef.navigate('RequestHistory');
+        }
+      } else if (data?.type === 'request_approved' || data?.type === 'request_rejected') {
+        navigationRef.navigate('RequestHistory');
       } else if (data?.type === 'broadcast' || data?.type) {
         navigationRef.navigate('Notifications');
       }
