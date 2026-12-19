@@ -34,11 +34,19 @@ export default function AttendanceAdjustScreen() {
     if (!validate()) return;
     setLoading(true);
     try {
+      // Format date theo local timezone (VN) thay vì UTC
+      const formatDate = (d: Date) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
       await api.post('/requests', {
         type:  'attendance_adjustment',
         title: 'Điều chỉnh giờ',
         payload: {
-          date:           date!.toISOString().slice(0, 10),
+          date:           formatDate(date!),
           check_in_time:  checkInTime,
           check_out_time: checkOutTime,
           reason,
