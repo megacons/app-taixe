@@ -211,9 +211,12 @@ router.post(
 /**
  * POST /auth/logout
  */
-router.post('/logout', async (req, res) => {
-  // With JWT, logout is client-side (delete token).
-  // In production, add token to a blacklist / revoke table.
+router.post('/logout', authenticate, async (req, res) => {
+  try {
+    // Xóa fcm_token khi logout để không nhận push của user cũ
+    const { User } = require('../models');
+    await User.findByIdAndUpdate(req.user._id, { fcm_token: null });
+  } catch (_) {}
   res.json({
     success: true,
     message: 'Đăng xuất thành công',

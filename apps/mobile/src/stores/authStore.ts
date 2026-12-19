@@ -63,6 +63,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     try {
       const { refreshToken } = get();
+      // Xóa fcm_token trên server trước khi logout
+      try {
+        await api.delete('/notifications/push-token');
+      } catch (_) {}
       await api.post('/auth/logout', { refreshToken });
     } catch (_) {
       // Silent fail

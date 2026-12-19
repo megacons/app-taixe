@@ -520,4 +520,17 @@ router.post('/push-token', authenticate, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+/**
+ * DELETE /notifications/push-token
+ * Xóa push token khi logout — tránh nhận thông báo của user cũ
+ */
+router.delete('/push-token', authenticate, async (req, res, next) => {
+  try {
+    const { User } = require('../models');
+    await User.findByIdAndUpdate(req.user._id, { fcm_token: null });
+    console.info(`[Push] Token cleared for user ${req.user._id}`);
+    res.json({ success: true, message: 'Push token cleared' });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;

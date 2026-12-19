@@ -298,11 +298,19 @@ function buildPayloadRows(type: string, p: Record<string, any>): { label: string
         { label: 'Chi',       value: fmt(p.expense) },
       ];
     case 'attendance_adjustment':
+      // Format date từ YYYY-MM-DD → dd/MM/yyyy
+      const formatDate = (d: string) => {
+        if (!d || d === '—') return '—';
+        try {
+          const [y, m, day] = d.split('-');
+          return `${day}/${m}/${y}`;
+        } catch { return d; }
+      };
       return [
-        { label: 'Ngày',       value: p.date ?? '—' },
-        { label: 'Giờ vào',   value: p.check_in_time ?? '—' },
-        { label: 'Giờ ra',    value: p.check_out_time ?? '—' },
-        { label: 'Lý do',     value: p.reason ?? '—' },
+        { label: 'Ngày cần đổi', value: formatDate(p.date), highlight: true },
+        { label: 'Giờ vào',      value: p.check_in_time ?? '—' },
+        { label: 'Giờ ra',       value: p.check_out_time ?? '—' },
+        { label: 'Lý do',        value: p.reason ?? '—' },
       ];
     case 'reward':
       return [
