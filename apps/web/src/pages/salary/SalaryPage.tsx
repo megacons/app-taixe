@@ -114,12 +114,12 @@ export default function SalaryPage() {
     setOvertimeList([]);
     setOvertimeLoading(true);
     try {
-      const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', userId: emp._id, month, year, limit: 50 } });
-      const all = res.data.data?.requests ?? res.data.data ?? [];
+      const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', userId: emp._id, limit: 100 } });
+      const all: any[] = res.data.data?.requests ?? [];
+      // Filter theo tháng/năm
       const filtered = all.filter((r: any) => {
         const d = new Date(r.created_at);
-        return d.getMonth() + 1 === month && d.getFullYear() === year &&
-               String(r.created_by?._id ?? r.created_by) === String(emp._id);
+        return d.getMonth() + 1 === month && d.getFullYear() === year;
       });
       setOvertimeList(filtered);
     } catch { setOvertimeList([]); }

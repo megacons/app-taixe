@@ -104,18 +104,19 @@ router.post('/recalculate-overtime', authenticate, authorize('coordinator', 'man
  */
 router.get('/', authenticate, async (req, res, next) => {
   try {
-    const { page = 1, limit = 50, type, status, driverId } = req.query;
+    const { page = 1, limit = 50, type, status, driverId, userId } = req.query;
 
     const filter = {};
     if (type)   filter.type   = type;
     if (status) filter.status = status;
 
     if (req.user.role === 'driver' || req.user.role === 'employee' || req.user.role === 'coordinator') {
-      // User thường chỉ xem được requests của chính mình
       filter.created_by = req.user._id;
     } else if (driverId) {
       const driver = await Driver.findById(driverId);
       if (driver) filter.created_by = driver.user_id;
+    } else if (userId) {
+      filter.created_by = userId;
     }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
