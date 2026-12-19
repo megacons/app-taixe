@@ -104,6 +104,28 @@ export default function SalaryPage() {
   const [empForm, setEmpForm] = useState({ base_salary: '', overtime_rate: '' });
   const [savingEmp, setSavingEmp] = useState(false);
 
+  // Modal chi tiết tăng ca nhân viên
+  const [overtimeEmp, setOvertimeEmp]           = useState<any>(null);
+  const [overtimeList, setOvertimeList]         = useState<any[]>([]);
+  const [overtimeLoading, setOvertimeLoading]   = useState(false);
+
+  const openOvertimeDetail = async (emp: any) => {
+    setOvertimeEmp(emp);
+    setOvertimeList([]);
+    setOvertimeLoading(true);
+    try {
+      const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', userId: emp._id, month, year, limit: 50 } });
+      const all = res.data.data?.requests ?? res.data.data ?? [];
+      const filtered = all.filter((r: any) => {
+        const d = new Date(r.created_at);
+        return d.getMonth() + 1 === month && d.getFullYear() === year &&
+               String(r.created_by?._id ?? r.created_by) === String(emp._id);
+      });
+      setOvertimeList(filtered);
+    } catch { setOvertimeList([]); }
+    finally { setOvertimeLoading(false); }
+  };
+
   // Modal danh sách lần ứng tiền
   const [advanceDriver, setAdvanceDriver]     = useState<Driver | null>(null);
   const [advanceList, setAdvanceList]         = useState<any[]>([]);
@@ -632,9 +654,15 @@ export default function SalaryPage() {
 
                       {/* Tiền tăng ca — tính tự động */}
                       <td className="px-4 py-3.5 text-right">
-                        <span className={`font-semibold ${(d.overtime_pay_month ?? 0) > 0 ? 'text-amber-600' : 'text-gray-300'}`}>
+                        <button
+                          onClick={() => (d.overtime_pay_month ?? 0) > 0 && openOvertimeDetail(d)}
+                          className={`font-semibold ${(d.overtime_pay_month ?? 0) > 0 ? 'text-amber-600 hover:underline cursor-pointer' : 'text-gray-300 cursor-default'}`}
+                        >
                           {fmtVND(d.overtime_pay_month ?? 0)}đ
-                        </span>
+                        </button>
+                        {(d.overtime_count_month ?? 0) > 0 && (
+                          <div className="text-xs text-gray-400">{d.overtime_count_month} lần · {d.overtime_hours_month}h</div>
+                        )}
                       </td>
 
                       {/* Tiền đã chi — hoàn trả vào lương */}
@@ -1190,6 +1218,74 @@ export default function SalaryPage() {
 
             <div className="px-6 py-4 border-t flex justify-end">
               <button onClick={() => setShowHolidayModal(false)} className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-semibold">Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal chi tiết tăng ca nhân viên */}
+      {overtimeEmp && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col">
+            <div className="px-6 py-4 border-b flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Chi tiết tăng ca</h3>
+                <p className="text-sm text-gray-500">{overtimeEmp.name} · Tháng {month}/{year}</p>
+              </div>
+              <button onClick={() => setOvertimeEmp(null)} className="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+            </div>
+            <div className="overflow-y-auto flex-1 px-6 py-4">
+              {overtimeLoading ? (
+                <div className="text-center py-8 text-gray-400">Đang tải...</div>
+              ) : overtimeList.length === 0 ? (
+                <div className="text-center py-8 text-gray-400">Không có yêu cầu tăng ca nào</div>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-gray-50 text-xs text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left">#</th>
+                      <th className="px-3 py-2 text-left">Ngày</th>
+                      <th className="px-3 py-2 text-center">Giờ bắt đầu</th>
+                      <th className="px-3 py-2 text-center">Giờ kết thúc</th>
+                      <th className="px-3 py-2 text-center">Số giờ</th>
+                      <th className="px-3 py-2 text-right">Tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {overtimeList.map((r: any, i: number) => {
+                      const p = r.payload ?? {};
+                      const [sh, sm] = (p.start_time ?? '0:0').split(':').map(Number);
+                      const [eh, em] = (p.end_time   ?? '0:0').split(':').map(Number);
+                      const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+                      const dateStr = p.overtime_date ?? r.created_at?.slice(0,10) ?? '';
+                      const dateVN  = dateStr ? dateStr.split('-').reverse().join('/') : '—';
+                      return (
+                        <tr key={r._id} className="hover:bg-gray-50">
+                          <td className="px-3 py-2.5 text-gray-400">{i+1}</td>
+                          <td className="px-3 py-2.5 font-medium">{dateVN}</td>
+                          <td className="px-3 py-2.5 text-center text-emerald-600 font-semibold">{p.start_time ?? '—'}</td>
+                          <td className="px-3 py-2.5 text-center text-red-500 font-semibold">{p.end_time ?? '—'}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold">{hours > 0 ? `${hours}h` : '—'}</td>
+                          <td className="px-3 py-2.5 text-right font-bold text-amber-600">
+                            {p.approved_pay ? fmtVND(p.approved_pay) + 'đ' : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-amber-50 font-bold text-sm">
+                      <td colSpan={5} className="px-3 py-2.5 text-right text-gray-600">Tổng cộng:</td>
+                      <td className="px-3 py-2.5 text-right text-amber-600">
+                        {fmtVND(overtimeList.reduce((s: number, r: any) => s + (r.payload?.approved_pay ?? 0), 0))}đ
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              )}
+            </div>
+            <div className="px-6 py-4 border-t flex justify-end">
+              <button onClick={() => setOvertimeEmp(null)} className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-semibold">Đóng</button>
             </div>
           </div>
         </div>
