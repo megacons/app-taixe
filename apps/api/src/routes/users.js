@@ -324,24 +324,16 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
 
     const daysInMonth = new Date(year, month, 0).getDate();
 
-    // Ngày công chuẩn
-    let sundays = 0;
-    for (let d = 1; d <= daysInMonth; d++) {
-      if (new Date(year, month - 1, d).getDay() === 0) sundays++;
-    }
+    // Ngày công chuẩn = 26 cố định, trừ ngày lễ trong tháng
     const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
     const holidayCfg = await SystemConfig.findOne({ key: holidayKey }).lean();
     const holidays = Array.isArray(holidayCfg?.value) ? holidayCfg.value : [];
-    console.log(`[salary] holidays key=${holidayKey}, raw=`, JSON.stringify(holidays));
     const holidayCount = holidays.filter(h => {
       const dateStr = typeof h === 'string' ? h : (h.date ?? '');
       const hd = new Date(dateStr);
-      const ok = hd.getUTCFullYear() === year && hd.getUTCMonth() + 1 === month && hd.getUTCDay() !== 0;
-      console.log(`  holiday ${dateStr} → ok=${ok}`);
-      return ok;
+      return hd.getUTCFullYear() === year && hd.getUTCMonth() + 1 === month;
     }).length;
-    const standardDays = daysInMonth - sundays - holidayCount;
-    console.log(`[salary] month=${monthStr} daysInMonth=${daysInMonth} sundays=${sundays} holidayCount=${holidayCount} standardDays=${standardDays}`);
+    const standardDays = 26 - holidayCount;
 
     const result = employees.map(emp => {
       const uid = String(emp._id);
@@ -357,7 +349,7 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       // Tiền tăng ca: ưu tiên approved_pay đã tính lúc duyệt
       // Fallback: (Lương CB ÷ Ngày công chuẩn ÷ 8) × 1.5 × số giờ
       const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0, total_pay: 0 };
-      const hourlyRate  = baseSalary / (standardDays || 26) / 8;
+      const hourlyRate  = baseSalary / 26 / 8;
       const overtimePay = otData.total_pay > 0
         ? otData.total_pay
         : Math.round(hourlyRate * 1.5 * otData.total_hours);
