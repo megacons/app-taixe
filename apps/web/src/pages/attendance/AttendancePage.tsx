@@ -309,7 +309,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   return (
     <>
       <td
-        className={`relative px-1.5 py-1 border ${st.border} ${st.bg} min-w-[110px] max-w-[130px] group cursor-pointer`}
+        className={`relative px-1.5 py-1 border ${st.border} ${st.bg} min-w-[110px] max-w-[130px] group cursor-pointer align-middle`}
         onClick={() => setShowDetail(true)}
       >
         <div className="flex items-center justify-center gap-1 leading-none">
