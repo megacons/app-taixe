@@ -241,6 +241,21 @@ router.delete('/:id', authenticate, authorize('coordinator', 'manager'), async (
 
 
 /**
+ * GET /users/debug/holidays?month=M&year=Y  — TẠM THỜI DEBUG
+ */
+router.get('/debug/holidays', authenticate, async (req, res, next) => {
+  try {
+    const month = parseInt(req.query.month) || new Date().getMonth() + 1;
+    const year  = parseInt(req.query.year)  || new Date().getFullYear();
+    const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
+    const allConfigs = await SystemConfig.find({}).lean();
+    const holidayKeys = allConfigs.filter(c => String(c.key).includes('holiday'));
+    const cfg = await SystemConfig.findOne({ key: holidayKey }).lean();
+    res.json({ holidayKey, cfg, allHolidayKeys: holidayKeys.map(c => ({ key: c.key, value: c.value })) });
+  } catch (err) { next(err); }
+});
+
+/**
  * GET /users/salary/list?month=M&year=Y
  * Danh sách lương nhân viên văn phòng
  */
