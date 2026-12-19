@@ -290,12 +290,12 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   if (!rec) {
     const today = toDateStr(new Date());
     if (dateStr > today) {
-      return <td className="px-1 py-1 border border-gray-100 bg-gray-50 min-w-[110px]" />;
+      return <div className="w-full h-full bg-gray-50 flex items-center justify-center py-2" />;
     }
     return (
-      <td className="border border-gray-100 bg-gray-50 w-[13%] min-w-[110px] text-center py-2">
+      <div className="w-full h-full bg-gray-50 flex items-center justify-center py-2">
         <span className="text-[10px] text-gray-400">—</span>
-      </td>
+      </div>
     );
   }
 
@@ -308,8 +308,8 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
 
   return (
     <>
-      <td
-        className={`relative px-1.5 py-1 border ${st.border} ${st.bg} w-[13%] min-w-[110px] group cursor-pointer`}
+      <div
+        className={`relative w-full h-full px-1.5 py-1 ${st.border} border ${st.bg} cursor-pointer group/cell`}
         onClick={() => setShowDetail(true)}
       >
         <div className="text-[10px] font-semibold text-gray-600 mb-0.5">Ca VP</div>
@@ -326,7 +326,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
           <div className="text-[9px] text-red-400 mt-0.5">{st.label}</div>
         )}
         {/* Icon mắt khi hover */}
-        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-sm">
+        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover/cell:opacity-100 transition-opacity flex items-center justify-center rounded-sm">
           <div className="bg-white rounded-full p-1 shadow-md">
             <svg className="w-4 h-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -335,7 +335,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
             </svg>
           </div>
         </div>
-      </td>
+      </div>
       {showDetail && (
         <AttendanceCellDetail
           rec={rec} dateStr={dateStr} sessions={sessions}
@@ -623,7 +623,7 @@ export default function AttendancePage() {
                     </button>
                   </td>
                   {dates.map((d: string) => (
-                    <td key={d} className="px-1 py-1 border border-gray-50 relative group">
+                    <td key={d} className="p-0 border border-gray-50 relative group w-[13%] min-w-[110px]">
                       <AttendanceCell rec={u.attendance?.[d]} dateStr={d} />
                       {/* Nút điều chỉnh thủ công — hiện khi hover */}
                       <button
