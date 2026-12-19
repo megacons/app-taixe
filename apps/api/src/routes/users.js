@@ -344,17 +344,18 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       const workDays   = attRecords.filter(a => a.check_in_time && a.check_out_time).length;
       const advance    = advanceByUser[uid] || 0;
       const baseSalary = emp.base_salary || 0;
-      const overtimeRate = emp.overtime_rate || 0; // đơn giá/giờ tăng ca
 
       // Lương làm việc theo ngày công
       const dailySalary = baseSalary / (standardDays || 1);
       const workSalary  = dailySalary * workDays;
 
-      // Tiền tăng ca: ưu tiên total_pay đã tính lúc duyệt, fallback tính theo rate
+      // Tiền tăng ca: ưu tiên approved_pay đã tính lúc duyệt
+      // Fallback: (Lương CB ÷ Ngày công chuẩn ÷ 8) × 1.5 × số giờ
       const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0, total_pay: 0 };
+      const hourlyRate  = baseSalary / (standardDays || 26) / 8;
       const overtimePay = otData.total_pay > 0
         ? otData.total_pay
-        : Math.round(otData.total_hours * overtimeRate);
+        : Math.round(hourlyRate * 1.5 * otData.total_hours);
 
       const finalSalary = Math.round(workSalary) + overtimePay - advance;
 

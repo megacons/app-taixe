@@ -497,19 +497,21 @@ router.put(
             const [eh, em] = end_time.split(':').map(Number);
             const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
             if (hours > 0) {
-              // Tính tiền tăng ca ngay lúc duyệt dựa trên overtime_rate của user
               const userId = request.created_by._id ?? request.created_by;
               const user = await User.findById(userId).lean();
-              const rate = user?.overtime_rate ?? 0;
-              const otPay = Math.round(hours * rate);
-              // Lưu vào payload để salary/list có thể đọc lại
+              const baseSalary      = user?.base_salary ?? 0;
+              const standardDays    = 26; // Ngày công chuẩn VN
+              const hoursPerDay     = 8;  // Số giờ tiêu chuẩn/ngày
+              // Công thức: (Lương CB ÷ Ngày công chuẩn ÷ 8) × 1.5 × số giờ tăng ca
+              const hourlyRate = baseSalary / standardDays / hoursPerDay;
+              const otPay = Math.round(hourlyRate * 1.5 * hours);
               request.payload = {
                 ...request.payload,
                 approved_hours: hours,
                 approved_pay:   otPay,
               };
               await request.save();
-              console.info(`[overtime] Approved ${hours}h × ${rate}đ/h = ${otPay}đ for ${user?.name}`);
+              console.info(`[overtime] Approved ${hours}h × (${baseSalary}÷${standardDays}÷${hoursPerDay})×1.5 = ${otPay}đ for ${user?.name}`);
             }
           }
         } catch (otErr) {
