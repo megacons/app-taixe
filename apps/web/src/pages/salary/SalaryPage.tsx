@@ -105,9 +105,10 @@ export default function SalaryPage() {
   const [savingEmp, setSavingEmp] = useState(false);
 
   // Modal chi tiết tăng ca nhân viên
-  const [overtimeEmp, setOvertimeEmp]           = useState<any>(null);
-  const [overtimeList, setOvertimeList]         = useState<any[]>([]);
-  const [overtimeLoading, setOvertimeLoading]   = useState(false);
+  const [overtimeEmp, setOvertimeEmp]                     = useState<any>(null);
+  const [overtimeList, setOvertimeList]                   = useState<any[]>([]);
+  const [overtimeLoading, setOvertimeLoading]             = useState(false);
+  const [selectedOvertimeReq, setSelectedOvertimeReq]     = useState<any>(null);
 
   const openOvertimeDetail = async (emp: any) => {
     setOvertimeEmp(emp);
@@ -115,11 +116,12 @@ export default function SalaryPage() {
     setOvertimeLoading(true);
     try {
       const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', limit: 200 } });
+      const monthStr = `${year}-${String(month).padStart(2, '0')}`;
       const all: any[] = res.data.data?.requests ?? [];
       const filtered = all.filter((r: any) => {
-        const d = new Date(r.created_at);
-        return d.getMonth() + 1 === month && d.getFullYear() === year
-          && String(r.created_by?._id ?? r.created_by) === String(emp._id);
+        const sameMonth = r.created_at?.slice(0, 7) === monthStr;
+        const sameUser  = String(r.created_by?._id ?? r.created_by) === String(emp._id);
+        return sameMonth && sameUser;
       });
       setOvertimeList(filtered);
     } catch (e) { console.error(e); setOvertimeList([]); }
@@ -1225,67 +1227,109 @@ export default function SalaryPage() {
 
       {/* Modal chi tiết tăng ca nhân viên */}
       {overtimeEmp && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col">
-            <div className="px-6 py-4 border-b flex items-center justify-between">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Chi tiết tăng ca</h3>
-                <p className="text-sm text-gray-500">{overtimeEmp.name} · Tháng {month}/{year}</p>
+                <h3 className="font-bold text-gray-900 text-base">Tăng ca — {overtimeEmp.name}</h3>
+                <p className="text-xs text-gray-400 mt-0.5">Tháng {month}/{year} · Đã duyệt</p>
               </div>
-              <button onClick={() => setOvertimeEmp(null)} className="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+              <button onClick={() => setOvertimeEmp(null)}
+                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 font-bold">✕</button>
             </div>
-            <div className="overflow-y-auto flex-1 px-6 py-4">
+
+            <div className="overflow-auto flex-1">
               {overtimeLoading ? (
-                <div className="text-center py-8 text-gray-400">Đang tải...</div>
+                <div className="py-12 text-center text-gray-400 text-sm">Đang tải...</div>
               ) : overtimeList.length === 0 ? (
-                <div className="text-center py-8 text-gray-400">Không có yêu cầu tăng ca nào</div>
+                <div className="py-12 text-center text-gray-400 text-sm">
+                  <p className="text-3xl mb-2">⏰</p>
+                  Không có yêu cầu tăng ca nào được duyệt tháng này
+                </div>
               ) : (
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-gray-50 text-xs text-gray-500 uppercase">
-                      <th className="px-3 py-2 text-left">#</th>
-                      <th className="px-3 py-2 text-left">Ngày</th>
-                      <th className="px-3 py-2 text-center">Giờ bắt đầu</th>
-                      <th className="px-3 py-2 text-center">Giờ kết thúc</th>
-                      <th className="px-3 py-2 text-center">Số giờ</th>
-                      <th className="px-3 py-2 text-right">Tiền</th>
+                  <thead className="bg-gray-50 sticky top-0">
+                    <tr>
+                      {['STT', 'Ngày gửi', 'Giờ bắt đầu', 'Giờ kết thúc', 'Số giờ', 'Tiền TC', ''].map(h => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-b border-gray-100">{h}</th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {overtimeList.map((r: any, i: number) => {
                       const p = r.payload ?? {};
-                      const [sh, sm] = (p.start_time ?? '0:0').split(':').map(Number);
-                      const [eh, em] = (p.end_time   ?? '0:0').split(':').map(Number);
+                      const [sh = 0, sm = 0] = (p.start_time ?? '0:0').split(':').map(Number);
+                      const [eh = 0, em = 0] = (p.end_time   ?? '0:0').split(':').map(Number);
                       const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
-                      const dateStr = p.overtime_date ?? r.created_at?.slice(0,10) ?? '';
-                      const dateVN  = dateStr ? dateStr.split('-').reverse().join('/') : '—';
                       return (
-                        <tr key={r._id} className="hover:bg-gray-50">
-                          <td className="px-3 py-2.5 text-gray-400">{i+1}</td>
-                          <td className="px-3 py-2.5 font-medium">{dateVN}</td>
-                          <td className="px-3 py-2.5 text-center text-emerald-600 font-semibold">{p.start_time ?? '—'}</td>
-                          <td className="px-3 py-2.5 text-center text-red-500 font-semibold">{p.end_time ?? '—'}</td>
-                          <td className="px-3 py-2.5 text-center font-semibold">{hours > 0 ? `${hours}h` : '—'}</td>
-                          <td className="px-3 py-2.5 text-right font-bold text-amber-600">
+                        <tr key={r._id} className="hover:bg-amber-50 cursor-pointer" onClick={() => setSelectedOvertimeReq(r)}>
+                          <td className="px-4 py-3 text-gray-400 text-xs">{i + 1}</td>
+                          <td className="px-4 py-3 text-gray-600 whitespace-nowrap text-xs">
+                            {r.created_at ? new Date(r.created_at).toLocaleDateString('vi-VN') : '—'}
+                          </td>
+                          <td className="px-4 py-3 text-emerald-600 font-semibold whitespace-nowrap">{p.start_time ?? '—'}</td>
+                          <td className="px-4 py-3 text-red-500 font-semibold whitespace-nowrap">{p.end_time ?? '—'}</td>
+                          <td className="px-4 py-3 font-semibold whitespace-nowrap">{hours > 0 ? `${hours}h` : '—'}</td>
+                          <td className="px-4 py-3 font-bold text-amber-600 whitespace-nowrap">
                             {p.approved_pay ? fmtVND(p.approved_pay) + 'đ' : '—'}
+                          </td>
+                          <td className="px-3 py-3">
+                            <span className="text-xs text-gray-400 hover:text-primary">Chi tiết →</span>
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
-                  <tfoot>
-                    <tr className="bg-amber-50 font-bold text-sm">
-                      <td colSpan={5} className="px-3 py-2.5 text-right text-gray-600">Tổng cộng:</td>
-                      <td className="px-3 py-2.5 text-right text-amber-600">
+                  <tfoot className="bg-gray-50 border-t-2 border-gray-200">
+                    <tr>
+                      <td colSpan={5} className="px-4 py-3 text-xs font-bold text-gray-700">
+                        Tổng ({overtimeList.length} lần đã duyệt)
+                      </td>
+                      <td className="px-4 py-3 font-bold text-amber-600">
                         {fmtVND(overtimeList.reduce((s: number, r: any) => s + (r.payload?.approved_pay ?? 0), 0))}đ
                       </td>
+                      <td />
                     </tr>
                   </tfoot>
                 </table>
               )}
             </div>
-            <div className="px-6 py-4 border-t flex justify-end">
-              <button onClick={() => setOvertimeEmp(null)} className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-semibold">Đóng</button>
+
+            <div className="px-6 py-3 border-t border-gray-100 flex justify-end">
+              <button onClick={() => setOvertimeEmp(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal chi tiết 1 yêu cầu tăng ca */}
+      {selectedOvertimeReq && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div className="flex items-center justify-between px-6 py-4 border-b">
+              <h3 className="font-bold text-gray-900">Chi tiết yêu cầu tăng ca</h3>
+              <button onClick={() => setSelectedOvertimeReq(null)}
+                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 font-bold">✕</button>
+            </div>
+            <div className="p-6 space-y-3 text-sm">
+              {[
+                ['Mã YC',         selectedOvertimeReq.request_code ?? selectedOvertimeReq._id],
+                ['Ngày gửi',      selectedOvertimeReq.created_at ? new Date(selectedOvertimeReq.created_at).toLocaleString('vi-VN') : '—'],
+                ['Người gửi',     selectedOvertimeReq.created_by?.name ?? '—'],
+                ['Giờ bắt đầu',   selectedOvertimeReq.payload?.start_time ?? '—'],
+                ['Giờ kết thúc',  selectedOvertimeReq.payload?.end_time ?? '—'],
+                ['Lý do',         selectedOvertimeReq.payload?.reason ?? '—'],
+                ['Tiền tăng ca',  selectedOvertimeReq.payload?.approved_pay ? fmtVND(selectedOvertimeReq.payload.approved_pay) + 'đ' : '—'],
+                ['Trạng thái',    'Đã duyệt'],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3 border-b border-gray-50 pb-2">
+                  <span className="text-gray-500 flex-shrink-0">{label}</span>
+                  <span className={`font-medium text-right ${label === 'Tiền tăng ca' ? 'text-amber-600 font-bold' : label === 'Trạng thái' ? 'text-green-600' : 'text-gray-800'}`}>{value}</span>
+                </div>
+              ))}
+            </div>
+            <div className="px-6 py-3 border-t flex justify-end">
+              <button onClick={() => setSelectedOvertimeReq(null)} className="btn-primary text-sm px-5 py-2">Đóng</button>
             </div>
           </div>
         </div>
