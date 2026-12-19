@@ -415,16 +415,15 @@ router.put(
 
           if (date) {
             // Tạo Date từ "HH:MM" + date "YYYY-MM-DD" theo giờ VN (UTC+7)
-            // VN = UTC+7 → để lưu giờ VN vào UTC, ta cần TRỪ 7 giờ từ giờ VN
-            // VD: 08:00 VN ngày 18/12 = 01:00 UTC ngày 18/12
+            // VN timezone = UTC+7 → để lưu DB (UTC), ta trừ 7 giờ
             const toUTC = (dateStr, timeStr) => {
               if (!timeStr) return null;
               const [h, m] = timeStr.split(':').map(Number);
-              // Parse ngày theo VN timezone bằng cách cộng +7 vào offset
-              // dateStr format: "YYYY-MM-DD"
               const [y, mo, d] = dateStr.split('-').map(Number);
-              // Tạo Date object ở VN timezone (UTC+7)
-              const vnDate = new Date(y, mo - 1, d, h, m, 0, 0);
+              
+              // Tạo Date object ở VN local time, rồi adjust về UTC
+              // VD: 08:00 VN (UTC+7) = 01:00 UTC
+              const vnDate = new Date(Date.UTC(y, mo - 1, d, h - 7, m, 0, 0));
               return vnDate;
             };
 
