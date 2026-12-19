@@ -312,16 +312,16 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
         className={`relative px-1.5 py-1 border ${st.border} ${st.bg} min-w-[110px] max-w-[130px] group cursor-pointer`}
         onClick={() => setShowDetail(true)}
       >
-        <div className="text-[10px] font-semibold text-gray-600 leading-none mb-0.5">Ca VP</div>
-        <div className="flex items-center justify-center gap-1 text-sm leading-none">
-          <span className="text-emerald-600 font-bold">{fmtTime(firstCin) ?? '--:--'}</span>
-          <span className="text-gray-400 font-bold">–</span>
-          <span className="text-red-500 font-bold">{fmtTime(lastCout) ?? '--:--'}</span>
+        <div className="flex items-center justify-center gap-1 leading-none">
+          <span className="text-[10px] font-semibold text-gray-500">Ca VP</span>
           {rec.check_in_photo && <span title="Có ảnh chấm vào" className="text-[10px]">📷</span>}
+          {sessionCount > 1 && <span className="text-[10px] text-blue-500">{sessionCount}ca</span>}
         </div>
-        {sessionCount > 1 && (
-          <div className="text-[10px] text-blue-500 leading-none mt-0.5 text-center">{sessionCount} ca</div>
-        )}
+        <div className="flex items-center justify-center gap-0.5 text-sm font-bold leading-tight mt-0.5">
+          <span className="text-emerald-600">{fmtTime(firstCin) ?? '--:--'}</span>
+          <span className="text-gray-400">–</span>
+          <span className="text-red-500">{fmtTime(lastCout) ?? '--:--'}</span>
+        </div>
         {st.label && (
           <div className="text-[10px] text-red-400 leading-none mt-0.5 text-center">{st.label}</div>
         )}
