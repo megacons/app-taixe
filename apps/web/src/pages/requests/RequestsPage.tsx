@@ -192,14 +192,27 @@ export default function RequestsPage() {
 
       {/* Filters */}
       <div className="card mb-5">
-        <div className="flex flex-wrap gap-3">
-          <select className="form-select w-44 text-sm" value={statusFilter}
-            onChange={e => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">Tất cả trạng thái</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="approved">Đã duyệt</option>
-            <option value="rejected">Từ chối</option>
-          </select>
+        <div className="flex flex-wrap gap-3 items-center">
+          {/* Tab trạng thái */}
+          <div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm">
+            {[
+              { value: 'pending',  label: 'Chờ duyệt',  cls: 'bg-yellow-50 text-yellow-700 border-yellow-300' },
+              { value: 'approved', label: 'Đã duyệt',   cls: 'bg-green-50  text-green-700  border-green-300'  },
+              { value: 'rejected', label: 'Từ chối',    cls: 'bg-red-50    text-red-700    border-red-300'    },
+              { value: '',         label: 'Tất cả',     cls: 'bg-gray-100  text-gray-700   border-gray-300'   },
+            ].map(tab => (
+              <button key={tab.value}
+                onClick={() => { setStatus(tab.value); setPage(1); }}
+                className={`px-4 py-2 font-medium border-r last:border-r-0 transition-colors
+                  ${statusFilter === tab.value ? tab.cls + ' font-semibold' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+              >
+                {tab.label}
+                {tab.value === 'pending' && pendingCount > 0 && (
+                  <span className="ml-1.5 bg-yellow-500 text-white text-xs rounded-full px-1.5 py-0.5">{pendingCount}</span>
+                )}
+              </button>
+            ))}
+          </div>
           <select className="form-select w-44 text-sm" value={typeFilter}
             onChange={e => { setType(e.target.value); setPage(1); }}>
             <option value="">Tất cả loại</option>
