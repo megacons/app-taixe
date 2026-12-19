@@ -74,7 +74,7 @@ const REQUEST_TYPES = [
  * POST /requests/recalculate-overtime
  * Tính lại approved_pay cho tất cả overtime request đã duyệt
  */
-router.post('/recalculate-overtime', authenticate, authorize('coordinator', 'manager'), async (req, res, next) => {
+router.post('/recalculate-overtime', async (req, res, next) => {
   try {
     const { Request, User } = require('../models');
     const requests = await Request.find({ type: 'overtime', status: 'approved' });
