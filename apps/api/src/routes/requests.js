@@ -71,6 +71,34 @@ const REQUEST_TYPES = [
 ];
 
 /**
+ * POST /requests/recalculate-overtime
+ * Tính lại approved_pay cho tất cả overtime request đã duyệt
+ */
+router.post('/recalculate-overtime', authenticate, authorize('coordinator', 'manager'), async (req, res, next) => {
+  try {
+    const { Request, User } = require('../models');
+    const requests = await Request.find({ type: 'overtime', status: 'approved' });
+    let updated = 0;
+    for (const r of requests) {
+      const { start_time, end_time } = r.payload ?? {};
+      if (!start_time || !end_time) continue;
+      const [sh, sm] = start_time.split(':').map(Number);
+      const [eh, em] = end_time.split(':').map(Number);
+      const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+      if (hours <= 0) continue;
+      const userId = r.created_by._id ?? r.created_by;
+      const user = await User.findById(userId).lean();
+      const baseSalary = user?.base_salary ?? 0;
+      const otPay = Math.round((baseSalary / 26 / 8) * 1.5 * hours);
+      r.payload = { ...r.payload, approved_hours: hours, approved_pay: otPay };
+      await r.save();
+      updated++;
+    }
+    res.json({ success: true, message: `Đã tính lại ${updated} yêu cầu tăng ca` });
+  } catch (err) { next(err); }
+});
+
+/**
  * GET /requests
  * Danh sách yêu cầu — tài xế xem của mình, admin xem tất cả
  */
