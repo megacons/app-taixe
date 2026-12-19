@@ -67,7 +67,12 @@ function Avatar({ name, url, size = 8 }: { name: string; url?: string | null; si
   );
 }
 
-const toDateStr = (d: Date) => d.toISOString().slice(0, 10);
+const toDateStr = (d: Date) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
 
 const getWeekRange = (base: Date) => {
   const mon = startOfWeek(base, { weekStartsOn: 1 });
@@ -561,11 +566,16 @@ export default function AttendancePage() {
                 {dates.map((d, i) => {
                   const isToday = d === toDateStr(new Date());
                   const date    = parseISO(d);
+                  // Lấy thứ từ date object (0=CN, 1=T2, ..., 6=T7)
+                  const dow = date.getDay();
+                  // Map sang label: 0=CN, 1=T2, 2=T3, ..., 6=T7
+                  const dowLabel = dow === 0 ? 'CN' : `T${dow + 1}`;
+                  
                   return (
                     <th key={d} className={`px-2 py-2 text-center text-xs font-semibold min-w-[110px] ${
                       isToday ? 'text-primary bg-primary/5' : 'text-gray-500'
                     }`}>
-                      <div>{DAY_LABELS[i] ?? format(date, 'EEE', { locale: vi })}</div>
+                      <div className={dow === 0 ? 'text-red-500' : ''}>{dowLabel}</div>
                       <div className={`text-sm font-bold mt-0.5 ${isToday ? 'text-primary' : 'text-gray-700'}`}>
                         {format(date, 'd/M')}
                       </div>
