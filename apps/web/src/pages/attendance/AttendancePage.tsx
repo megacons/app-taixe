@@ -293,7 +293,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
       return <td className="px-1 py-1 border border-gray-100 bg-gray-50 min-w-[110px]" />;
     }
     return (
-      <td className="border border-gray-100 bg-gray-50 min-w-[110px] text-center py-2">
+      <td className="border border-gray-100 bg-gray-50 w-[130px] min-w-[110px] text-center py-2">
         <span className="text-[10px] text-gray-400">—</span>
       </td>
     );
@@ -309,7 +309,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   return (
     <>
       <td
-        className={`relative px-1.5 py-1 border ${st.border} ${st.bg} min-w-[110px] max-w-[130px] group cursor-pointer`}
+        className={`relative px-1.5 py-1 border ${st.border} ${st.bg} w-[130px] min-w-[110px] group cursor-pointer`}
         onClick={() => setShowDetail(true)}
       >
         <div className="text-[10px] font-semibold text-gray-600 mb-0.5">Ca VP</div>
@@ -572,7 +572,7 @@ export default function AttendancePage() {
                   const dowLabel = dow === 0 ? 'CN' : `T${dow + 1}`;
                   
                   return (
-                    <th key={d} className={`px-2 py-2 text-center text-xs font-semibold min-w-[110px] ${
+                    <th key={d} className={`px-2 py-2 text-center text-xs font-semibold w-[130px] min-w-[110px] ${
                       isToday ? 'text-primary bg-primary/5' : 'text-gray-500'
                     }`}>
                       <div className={dow === 0 ? 'text-red-500' : ''}>{dowLabel}</div>
