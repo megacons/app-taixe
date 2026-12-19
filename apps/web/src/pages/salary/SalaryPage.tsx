@@ -114,15 +114,15 @@ export default function SalaryPage() {
     setOvertimeList([]);
     setOvertimeLoading(true);
     try {
-      const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', userId: emp._id, limit: 100 } });
+      const res = await api.get('/requests', { params: { type: 'overtime', status: 'approved', limit: 200 } });
       const all: any[] = res.data.data?.requests ?? [];
-      // Filter theo tháng/năm
       const filtered = all.filter((r: any) => {
         const d = new Date(r.created_at);
-        return d.getMonth() + 1 === month && d.getFullYear() === year;
+        return d.getMonth() + 1 === month && d.getFullYear() === year
+          && String(r.created_by?._id ?? r.created_by) === String(emp._id);
       });
       setOvertimeList(filtered);
-    } catch { setOvertimeList([]); }
+    } catch (e) { console.error(e); setOvertimeList([]); }
     finally { setOvertimeLoading(false); }
   };
 
@@ -655,7 +655,7 @@ export default function SalaryPage() {
                       {/* Tiền tăng ca — tính tự động */}
                       <td className="px-4 py-3.5 text-right">
                         <button
-                          onClick={() => (d.overtime_pay_month ?? 0) > 0 && openOvertimeDetail(d)}
+                          onClick={() => openOvertimeDetail(d)}
                           className={`font-semibold ${(d.overtime_pay_month ?? 0) > 0 ? 'text-amber-600 hover:underline cursor-pointer' : 'text-gray-300 cursor-default'}`}
                         >
                           {fmtVND(d.overtime_pay_month ?? 0)}đ
