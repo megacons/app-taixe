@@ -309,7 +309,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   return (
     <>
       <div
-        className={`absolute inset-0 px-1.5 py-1 ${st.border} border ${st.bg} cursor-pointer group/cell`}
+        className={`absolute inset-0 px-1.5 py-1 ${st.border} border ${st.bg} cursor-pointer group/cell flex flex-col items-center justify-center`}
         onClick={() => setShowDetail(true)}
       >
         <div className="text-[10px] font-semibold text-gray-600 mb-0.5">Ca VP</div>
