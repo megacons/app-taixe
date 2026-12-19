@@ -331,12 +331,17 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
     }
     const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
     const holidayCfg = await SystemConfig.findOne({ key: holidayKey }).lean();
-    const holidays = holidayCfg?.value ?? [];
+    const holidays = Array.isArray(holidayCfg?.value) ? holidayCfg.value : [];
+    console.log(`[salary] holidays key=${holidayKey}, raw=`, JSON.stringify(holidays));
     const holidayCount = holidays.filter(h => {
-      const hd = new Date(h);
-      return hd.getFullYear() === year && hd.getMonth() + 1 === month && hd.getDay() !== 0;
+      const dateStr = typeof h === 'string' ? h : (h.date ?? '');
+      const hd = new Date(dateStr);
+      const ok = hd.getUTCFullYear() === year && hd.getUTCMonth() + 1 === month && hd.getUTCDay() !== 0;
+      console.log(`  holiday ${dateStr} → ok=${ok}`);
+      return ok;
     }).length;
     const standardDays = daysInMonth - sundays - holidayCount;
+    console.log(`[salary] month=${monthStr} daysInMonth=${daysInMonth} sundays=${sundays} holidayCount=${holidayCount} standardDays=${standardDays}`);
 
     const result = employees.map(emp => {
       const uid = String(emp._id);
