@@ -290,10 +290,10 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   if (!rec) {
     const today = toDateStr(new Date());
     if (dateStr > today) {
-      return <div className="w-full h-full bg-gray-50 flex items-center justify-center py-2" />;
+      return <div className="absolute inset-0 bg-gray-50" />;
     }
     return (
-      <div className="w-full h-full bg-gray-50 flex items-center justify-center py-2">
+      <div className="absolute inset-0 bg-gray-50 flex items-center justify-center">
         <span className="text-[10px] text-gray-400">—</span>
       </div>
     );
@@ -309,7 +309,7 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
   return (
     <>
       <div
-        className={`relative w-full h-full px-1.5 py-1 ${st.border} border ${st.bg} cursor-pointer group/cell`}
+        className={`absolute inset-0 px-1.5 py-1 ${st.border} border ${st.bg} cursor-pointer group/cell`}
         onClick={() => setShowDetail(true)}
       >
         <div className="text-[10px] font-semibold text-gray-600 mb-0.5">Ca VP</div>
@@ -623,7 +623,7 @@ export default function AttendancePage() {
                     </button>
                   </td>
                   {dates.map((d: string) => (
-                    <td key={d} className="p-0 border border-gray-50 relative group w-[13%] min-w-[110px]">
+                    <td key={d} className="p-0 border border-gray-50 relative group w-[13%] min-w-[110px]" style={{height: '1px'}}>
                       <AttendanceCell rec={u.attendance?.[d]} dateStr={d} />
                       {/* Nút điều chỉnh thủ công — hiện khi hover */}
                       <button
