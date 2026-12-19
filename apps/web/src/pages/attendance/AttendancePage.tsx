@@ -293,8 +293,8 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
       return <td className="px-1 py-1 border border-gray-100 bg-gray-50 min-w-[110px]" />;
     }
     return (
-      <td className="px-1 py-1 border border-gray-100 bg-gray-50 min-w-[110px]">
-        <div className="text-[10px] text-gray-400 text-center">—</div>
+      <td className="border border-gray-100 bg-gray-50 min-w-[110px] text-center py-2">
+        <span className="text-[10px] text-gray-400">—</span>
       </td>
     );
   }
@@ -557,7 +557,7 @@ export default function AttendancePage() {
       {/* Table */}
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
-          <table key={dataKey} className="w-full text-sm border-collapse">
+          <table key={dataKey} className="w-full min-w-full text-sm border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase sticky left-0 bg-gray-50 z-10 min-w-[180px]">
