@@ -52,7 +52,7 @@ const PAYLOAD_KEY_LABEL: Record<string, string> = {
   vehicle:            'Xe',
   // Đổi giờ chấm công
   change_type:        'Loại thay đổi',
-  date:               'Ngày',
+  date:               '📅 Ngày cần đổi',
   check_in_time:      'Giờ vào',
   check_out_time:     'Giờ ra',
   overtime_type:      'Loại tăng ca',
@@ -323,8 +323,9 @@ export default function RequestsPage() {
               <div className="mt-3 pt-3 border-t border-gray-100">
                 <p className="text-xs font-semibold text-gray-400 uppercase mb-2">Nội dung yêu cầu</p>
                 {Object.entries(detail.payload).map(([k, v]: any) => {
-                  // Ẩn date, expense_type
-                  if (['date', 'expense_type'].includes(k)) return null;
+                  // Ẩn expense_type, nhưng GIỮ date cho attendance_adjustment
+                  if (k === 'expense_type') return null;
+                  if (k === 'date' && detail.type !== 'attendance_adjustment') return null;
                   // Hiện ảnh nếu là image_url
                   if (k === 'image_url' && v) {
                     return (
@@ -340,7 +341,10 @@ export default function RequestsPage() {
                     <div key={k} className="flex justify-between gap-3 border-b border-gray-50 pb-1.5 mb-1.5">
                       <span className="text-gray-500 flex-shrink-0">{fmtPayloadKey(k)}</span>
                       <span className="font-medium text-gray-800 text-right break-words min-w-0" style={{ wordBreak: 'break-word' }}>
-                        {typeof v === 'number'
+                        {/* Format date từ YYYY-MM-DD → dd/MM/yyyy */}
+                        {k === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+                          ? v.split('-').reverse().join('/')
+                          : typeof v === 'number'
                           ? new Intl.NumberFormat('vi-VN').format(v) + (
                               ['amount','penalty','reward_amount','penalty_amount'].includes(k) ? 'đ' : ''
                             )
