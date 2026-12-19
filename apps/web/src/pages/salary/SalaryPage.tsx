@@ -157,17 +157,11 @@ export default function SalaryPage() {
       if (!isNaN(parsed) && parsed > 0) return parsed;
     }
     // Nếu không thì tự tính
-    const daysInMonth = new Date(year, month, 0).getDate();
-    let sundays = 0;
-    for (let d = 1; d <= daysInMonth; d++) {
-      if (new Date(year, month - 1, d).getDay() === 0) sundays++;
-    }
-    // Lọc ngày lễ trong tháng này (không trùng Chủ nhật)
     const holidaysThisMonth = holidays.filter(h => {
       const hd = new Date(h);
-      return hd.getFullYear() === year && hd.getMonth() + 1 === month && hd.getDay() !== 0;
+      return hd.getFullYear() === year && hd.getMonth() + 1 === month;
     });
-    return daysInMonth - sundays - holidaysThisMonth.length;
+    return 26 - holidaysThisMonth.length;
   };
 
   const loadHolidays = async () => {
