@@ -76,7 +76,9 @@ const fmtPayloadKey = (k: string) =>
 export default function RequestsPage() {
   const [page, setPage]         = useState(1);
   const [typeFilter, setType]   = useState('');
-  const [statusFilter, setStatus] = useState('pending');
+  const [statusFilter, setStatus]   = useState('pending');
+  const [senderFilter, setSender]   = useState('');
+  const [dateFilter, setDateFilter] = useState('');
   const [detail, setDetail]     = useState<any>(null);
   const [approveTarget, setApproveTarget] = useState<any>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -112,7 +114,17 @@ export default function RequestsPage() {
     page, limit: 15, type: typeFilter, status: statusFilter,
   });
 
-  const requests    = data?.requests ?? [];
+  const requests    = (data?.requests ?? []).filter((r: any) => {
+    if (senderFilter) {
+      const name = (r.created_by?.name ?? r.created_by?.phone ?? '').toLowerCase();
+      if (!name.includes(senderFilter.toLowerCase())) return false;
+    }
+    if (dateFilter) {
+      const d = new Date(r.created_at).toISOString().slice(0, 10);
+      if (d !== dateFilter) return false;
+    }
+    return true;
+  });
   const pagination  = data?.pagination;
 
   /* ── Approve ── */
@@ -220,6 +232,26 @@ export default function RequestsPage() {
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
+          {/* Lọc người gửi */}
+          <input
+            type="text"
+            placeholder="🔍 Tìm người gửi..."
+            value={senderFilter}
+            onChange={e => setSender(e.target.value)}
+            className="form-input w-44 text-sm"
+          />
+          {/* Lọc ngày gửi */}
+          <div className="flex items-center gap-1">
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={e => setDateFilter(e.target.value)}
+              className="form-input text-sm"
+            />
+            {dateFilter && (
+              <button onClick={() => setDateFilter('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none">×</button>
+            )}
+          </div>
         </div>
       </div>
 
