@@ -56,8 +56,13 @@ const PAYLOAD_KEY_LABEL: Record<string, string> = {
   check_in_time:      'Giờ vào',
   check_out_time:     'Giờ ra',
   overtime_type:      'Loại tăng ca',
-  // Khen thưởng / Kỷ luật
-  type:               'Loại',
+  // Xóa chuyến
+  trip_ids:           'Danh sách chuyến',
+  trip_count:         'Số chuyến',
+  trip_summary:       'Chi tiết chuyến',
+  filter_mode:        'Lọc theo',
+  filter_month:       'Tháng',
+  filter_year:        'Năm',
   violation:          'Vi phạm',
   reward_type:        'Loại khen thưởng',
   penalty:            'Hình phạt',
@@ -326,6 +331,8 @@ export default function RequestsPage() {
                   // Ẩn expense_type, nhưng GIỮ date cho attendance_adjustment
                   if (k === 'expense_type') return null;
                   if (k === 'date' && detail.type !== 'attendance_adjustment') return null;
+                  // Ẩn trip_ids (chỉ là ObjectId, không cần hiện)
+                  if (k === 'trip_ids') return null;
                   // Hiện ảnh nếu là image_url
                   if (k === 'image_url' && v) {
                     return (
@@ -341,8 +348,12 @@ export default function RequestsPage() {
                     <div key={k} className="flex justify-between gap-3 border-b border-gray-50 pb-1.5 mb-1.5">
                       <span className="text-gray-500 flex-shrink-0">{fmtPayloadKey(k)}</span>
                       <span className="font-medium text-gray-800 text-right break-words min-w-0" style={{ wordBreak: 'break-word' }}>
-                        {/* Format date từ YYYY-MM-DD → dd/MM/yyyy */}
-                        {k === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+                        {/* trip_summary: xuống dòng mỗi chuyến */}
+                        {k === 'trip_summary' && Array.isArray(v)
+                          ? <ol className="text-left list-decimal list-inside space-y-0.5">
+                              {v.map((s: string, i: number) => <li key={i}>{s}</li>)}
+                            </ol>
+                          : k === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
                           ? v.split('-').reverse().join('/')
                           : typeof v === 'number'
                           ? new Intl.NumberFormat('vi-VN').format(v) + (
