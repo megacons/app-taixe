@@ -316,8 +316,8 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
           <span className="text-emerald-600">{fmtTime(firstCin) ?? '--:--'}</span>
           <span className="text-gray-400">–</span>
           <span className="text-red-500">{fmtTime(lastCout) ?? '--:--'}</span>
-          {rec.check_in_photo && <span title="Có ảnh chấm vào" className="text-[10px]">📷</span>}
-          {sessionCount > 1 && <span className="text-[10px] text-blue-500">{sessionCount}ca</span>}
+          {rec.check_in_photo && <span title="Có ảnh chấm vào" className="text-[10px] ml-0.5">📷</span>}
+          {sessionCount > 1 && <span className="text-[10px] text-blue-500 ml-0.5">{sessionCount}ca</span>}
         </div>
         {st.label && (
           <div className="text-[10px] text-red-400 leading-none mt-0.5 text-center">{st.label}</div>
