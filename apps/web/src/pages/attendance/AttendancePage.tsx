@@ -312,18 +312,18 @@ function AttendanceCell({ rec, dateStr }: { rec: any; dateStr: string }) {
         className={`relative px-2 py-2 border ${st.border} ${st.bg} min-w-[110px] max-w-[130px] group cursor-pointer`}
         onClick={() => setShowDetail(true)}
       >
-        <div className="text-xs font-semibold text-gray-600 mb-1">Ca VP</div>
-        <div className="flex items-center justify-center gap-1.5 text-sm">
+        <div className="text-[11px] font-semibold text-gray-600 mb-0.5">Ca VP</div>
+        <div className="flex items-center justify-center gap-1.5 text-base leading-relaxed">
           <span className="text-emerald-600 font-bold">{fmtTime(firstCin) ?? '--:--'}</span>
           <span className="text-gray-400 font-bold">–</span>
           <span className="text-red-500 font-bold">{fmtTime(lastCout) ?? '--:--'}</span>
           {rec.check_in_photo && <span title="Có ảnh chấm vào" className="text-xs">📷</span>}
         </div>
         {sessionCount > 1 && (
-          <div className="text-xs text-blue-500 mt-1 text-center">{sessionCount} ca</div>
+          <div className="text-[11px] text-blue-500 mt-0.5 text-center">{sessionCount} ca</div>
         )}
         {st.label && (
-          <div className="text-xs text-red-400 mt-1 text-center">{st.label}</div>
+          <div className="text-[11px] text-red-400 mt-0.5 text-center">{st.label}</div>
         )}
         {/* Icon mắt khi hover */}
         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-sm">
