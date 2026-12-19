@@ -905,9 +905,12 @@ export default function SalaryPage() {
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <div className="flex flex-col items-end gap-0.5">
-                        <span className={`font-semibold ${(emp.overtime_pay ?? 0) > 0 ? 'text-amber-600' : 'text-gray-300'}`}>
+                        <button
+                          onClick={() => openOvertimeDetail(emp)}
+                          className={`font-semibold ${(emp.overtime_pay ?? 0) > 0 ? 'text-amber-600 hover:underline cursor-pointer' : 'text-gray-300 cursor-default'}`}
+                        >
                           {fmtVND(emp.overtime_pay ?? 0)}đ
-                        </span>
+                        </button>
                         {(emp.overtime_count ?? 0) > 0 && (
                           <span className="text-xs text-amber-500">
                             {emp.overtime_count} lần · {emp.overtime_hours}h
