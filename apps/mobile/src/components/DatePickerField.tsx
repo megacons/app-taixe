@@ -90,9 +90,14 @@ export default function DatePickerField({ label, value, onChange, required, erro
 
   // Build calendar grid
   const buildGrid = () => {
-    const start = startOfWeek(startOfMonth(viewDate), { weekStartsOn: 1 });
-    const end   = endOfWeek(endOfMonth(viewDate),     { weekStartsOn: 1 });
-    return eachDayOfInterval({ start, end });
+    const monthStart = startOfMonth(viewDate);
+    const monthEnd = endOfMonth(viewDate);
+    const start = startOfWeek(monthStart, { weekStartsOn: 1 }); // Monday
+    const end   = endOfWeek(monthEnd, { weekStartsOn: 1 });
+    const days = eachDayOfInterval({ start, end });
+    
+    // Đảm bảo tất cả dates là local timezone, không bị UTC shift
+    return days.map(d => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
   };
 
   const days       = buildGrid();
