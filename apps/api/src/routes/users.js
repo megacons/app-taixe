@@ -364,10 +364,9 @@ router.get('/salary/list', authenticate, authorize('coordinator', 'accountant', 
       // Tiền tăng ca: ưu tiên approved_pay đã tính lúc duyệt
       // Fallback: (Lương CB ÷ Ngày công chuẩn ÷ 8) × 1.5 × số giờ
       const otData      = overtimeByUser[uid] || { count: 0, total_hours: 0, total_pay: 0 };
-      const hourlyRate  = baseSalary / 26 / 8;
-      const overtimePay = otData.total_pay > 0
-        ? otData.total_pay
-        : Math.round(hourlyRate * 1.5 * otData.total_hours);
+      // Luôn tính lại realtime theo standardDays hiện tại (bao gồm ngày lễ)
+      const hourlyRate  = baseSalary / (standardDays || 26) / 8;
+      const overtimePay = Math.round(hourlyRate * 1.5 * otData.total_hours);
 
       const finalSalary = Math.round(workSalary) + overtimePay - advance;
 
