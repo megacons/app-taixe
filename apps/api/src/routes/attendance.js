@@ -377,21 +377,19 @@ router.get('/admin/user/:userId', authenticate, authorize('coordinator', 'accoun
       status: 'approved',
     }).lean();
 
-    // Tính tổng ngày phép theo loại
-    const leaveMap = {};
+    // Lấy tổng phép năm từ config user hoặc mặc định
+    const { User } = require('../models');
+    const userDoc = await User.findById(req.params.userId).lean();
+    const annualLeaveTotal = userDoc?.annual_leave ?? 12; // mặc định 12 ngày/năm
+
+    // Tính số ngày đã nghỉ theo loại
+    const leaveMap = { 'Phép năm': { total: annualLeaveTotal, used: 0 } };
     leaveRequests.forEach(r => {
       const leaveType = r.payload?.leave_type ?? 'Phép năm';
       if (!leaveMap[leaveType]) leaveMap[leaveType] = { total: 0, used: 0 };
-      leaveMap[leaveType].total += Number(r.payload?.total_days ?? r.payload?.duration ?? 0);
-    });
-
-    // Đếm số ngày đã nghỉ trong tháng hiện tại
-    leaveRequests.forEach(r => {
-      const leaveType = r.payload?.leave_type ?? 'Phép năm';
-      const startDate = r.payload?.start_date ?? '';
-      if (startDate.startsWith(month)) {
-        leaveMap[leaveType].used += Number(r.payload?.duration ?? 1);
-      }
+      const days = Number(r.payload?.duration ?? r.payload?.total_days ?? 1);
+      leaveMap[leaveType].used += days;
+      if (leaveType !== 'Phép năm') leaveMap[leaveType].total += days;
     });
 
     const leave_summary = Object.entries(leaveMap).map(([type, data]) => ({
