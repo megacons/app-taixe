@@ -362,13 +362,46 @@ router.get('/admin/user/:userId', authenticate, authorize('coordinator', 'accoun
   try {
     const now   = new Date();
     const month = req.query.month || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const [year, mon] = month.split('-').map(Number);
 
     const list = await Attendance.find({
       user_id: req.params.userId,
       date:    { $regex: `^${month}` },
     }).sort('date').lean();
 
-    res.json({ success: true, data: { list, month } });
+    // Lấy nghỉ phép đã duyệt trong tháng
+    const { Request } = require('../models');
+    const leaveRequests = await Request.find({
+      created_by: req.params.userId,
+      type: 'leave',
+      status: 'approved',
+    }).lean();
+
+    // Tính tổng ngày phép theo loại
+    const leaveMap = {};
+    leaveRequests.forEach(r => {
+      const leaveType = r.payload?.leave_type ?? 'Phép năm';
+      if (!leaveMap[leaveType]) leaveMap[leaveType] = { total: 0, used: 0 };
+      leaveMap[leaveType].total += Number(r.payload?.total_days ?? r.payload?.duration ?? 0);
+    });
+
+    // Đếm số ngày đã nghỉ trong tháng hiện tại
+    leaveRequests.forEach(r => {
+      const leaveType = r.payload?.leave_type ?? 'Phép năm';
+      const startDate = r.payload?.start_date ?? '';
+      if (startDate.startsWith(month)) {
+        leaveMap[leaveType].used += Number(r.payload?.duration ?? 1);
+      }
+    });
+
+    const leave_summary = Object.entries(leaveMap).map(([type, data]) => ({
+      type,
+      total: data.total,
+      used:  data.used,
+      remaining: Math.max(0, data.total - data.used),
+    }));
+
+    res.json({ success: true, data: { list, month, leave_summary } });
   } catch (err) { next(err); }
 });
 

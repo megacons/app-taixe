@@ -854,7 +854,34 @@ function DetailModal({ detailUser, detailData, detailMonth, onClose, onMonthChan
           ) : detailData.list.length === 0 ? (
             <div className="text-center text-gray-400 py-10">Chưa có dữ liệu tháng này</div>
           ) : (
-            <table className="w-full text-sm">
+            <>
+              {/* Bảng nghỉ phép */}
+              {detailData.leave_summary?.length > 0 && (
+                <div className="mb-4">
+                  <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-gray-50 text-xs text-gray-500">
+                        <th className="px-3 py-2 text-left font-semibold">Loại nghỉ phép</th>
+                        <th className="px-3 py-2 text-center font-semibold">Tổng</th>
+                        <th className="px-3 py-2 text-center font-semibold">Đã nghỉ</th>
+                        <th className="px-3 py-2 text-center font-semibold">Còn lại</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {detailData.leave_summary.map((l: any) => (
+                        <tr key={l.type} className="hover:bg-gray-50">
+                          <td className="px-3 py-2 font-medium text-gray-700">{l.type}</td>
+                          <td className="px-3 py-2 text-center text-gray-600">{l.total}</td>
+                          <td className="px-3 py-2 text-center text-red-500 font-semibold">{l.used}</td>
+                          <td className="px-3 py-2 text-center text-emerald-600 font-semibold">{l.remaining}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {/* Bảng chấm công */}
+              <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-xs text-gray-500">
                   <th className="px-3 py-2 text-left font-semibold">Ngày</th>
@@ -890,6 +917,7 @@ function DetailModal({ detailUser, detailData, detailMonth, onClose, onMonthChan
                 })}
               </tbody>
             </table>
+            </>
           )}
         </div>
       </div>
