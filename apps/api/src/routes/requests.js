@@ -504,11 +504,49 @@ router.put(
           const { Trip } = require('../models');
           const tripIds = request.payload?.trip_ids ?? [];
           if (tripIds.length > 0) {
+            // Lấy thông tin trip trước khi xóa (cần driver_id và trip_date)
+            const tripsToDelete = await Trip.find({ _id: { $in: tripIds } }).lean();
+            
             await Trip.updateMany(
               { _id: { $in: tripIds } },
-              { $set: { deleted_at: new Date(), is_deleted: true, status: 'cancelled' } }
+              { $set: { deleted_at: new Date(), is_deleted: true, status: 'cancelled', is_overtime: false, overtime_pay: 0 } }
             );
             console.info(`[trip_delete] Soft-deleted ${tripIds.length} trips on approve`);
+
+            // Recalculate is_overtime cho các chuyến còn lại trong cùng ngày/tài xế
+            const { getOvertimeConfig } = require('../utils/overtime');
+            const { threshold, rate } = await getOvertimeConfig();
+
+            // Group theo driver_id + trip_date
+            const groups = {};
+            tripsToDelete.forEach(t => {
+              const key = `${t.driver_id}_${t.trip_date}`;
+              if (!groups[key]) groups[key] = { driver_id: t.driver_id, trip_date: t.trip_date };
+            });
+
+            for (const { driver_id, trip_date } of Object.values(groups)) {
+              // Lấy tất cả chuyến còn lại (chưa bị xóa) trong ngày đó
+              const remaining = await Trip.find({
+                driver_id,
+                trip_date,
+                is_deleted: { $ne: true },
+                status: { $ne: 'cancelled' },
+              }).sort('trip_number').lean();
+
+              // Recalculate is_overtime theo thứ tự trip_number
+              for (let i = 0; i < remaining.length; i++) {
+                const tripNum = i + 1;
+                const isOT = tripNum > threshold;
+                if (remaining[i].is_overtime !== isOT || remaining[i].trip_number !== tripNum) {
+                  await Trip.findByIdAndUpdate(remaining[i]._id, {
+                    trip_number: tripNum,
+                    is_overtime: isOT,
+                    overtime_pay: isOT ? rate : 0,
+                  });
+                }
+              }
+              console.info(`[trip_delete] Recalculated ${remaining.length} remaining trips for driver ${driver_id} on ${trip_date}`);
+            }
           }
         } catch (delErr) {
           console.warn('[trip_delete] Error deleting trips:', delErr.message);
