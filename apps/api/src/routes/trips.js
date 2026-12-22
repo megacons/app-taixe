@@ -410,7 +410,7 @@ router.delete('/:id', authenticate, authorize('coordinator', 'manager'), async (
  * POST /trips/recalculate-overtime
  * Admin: tính lại is_overtime cho tất cả trips trong DB
  * ───────────────────────────────────────────── */
-router.post('/recalculate-overtime', async (req, res, next) => {
+router.post('/recalculate-overtime', authenticate, authorize('coordinator', 'manager'), async (req, res, next) => {
   try {
     const { getOvertimeConfig } = require('../utils/overtime');
     const { threshold, rate } = await getOvertimeConfig();
