@@ -347,7 +347,65 @@ export default function SalaryPage() {
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Nam Thanh Transport';
     wb.created = new Date();
-    const ws = wb.addWorksheet(`Lương T${month}-${year}`);
+    // Nếu đang ở tab nhân viên → xuất bảng nhân viên
+    if (tab === 'employee') {
+      const ws = wb.addWorksheet(`Lương NV T${month}-${year}`);
+      ws.columns = [
+        { key: 'name',     width: 22 },
+        { key: 'base',     width: 20 },
+        { key: 'work',     width: 20 },
+        { key: 'days',     width: 14 },
+        { key: 'ot_pay',   width: 20 },
+        { key: 'ot_count', width: 14 },
+        { key: 'advance',  width: 20 },
+        { key: 'total',    width: 20 },
+      ];
+      const hRow = ws.addRow(['Tên nhân viên', 'Lương cơ bản (đ)', 'Lương làm việc (đ)', 'Ngày công', 'Tiền tăng ca (đ)', 'Số lần TC', 'Tạm ứng (đ)', 'Tổng lương (đ)']);
+      hRow.height = 20;
+      hRow.eachCell(cell => {
+        cell.fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F3864' } };
+        cell.font      = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border    = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+      });
+      employees.forEach((emp: any, i: number) => {
+        const bgColor = i % 2 === 0 ? 'FFFFFFFF' : 'FFF0F4FF';
+        const row = ws.addRow([
+          emp.name,
+          emp.base_salary ?? 0,
+          emp.work_salary ?? 0,
+          `${emp.work_days ?? 0}/${calcStandardDays()}`,
+          emp.overtime_pay ?? 0,
+          emp.overtime_count ?? 0,
+          emp.advance_month ?? 0,
+          emp.final_salary ?? 0,
+        ]);
+        row.height = 18;
+        row.eachCell({ includeEmpty: true }, (cell, col) => {
+          cell.fill   = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+          cell.border = { top: { style: 'thin', color: { argb: 'FFE0E0E0' } }, bottom: { style: 'thin', color: { argb: 'FFE0E0E0' } }, left: { style: 'thin', color: { argb: 'FFE0E0E0' } }, right: { style: 'thin', color: { argb: 'FFE0E0E0' } } };
+          if ([2, 3, 5, 7, 8].includes(col)) { cell.numFmt = '#,##0'; cell.alignment = { horizontal: 'right' }; }
+          if (col === 6) { cell.alignment = { horizontal: 'center' }; }
+          if (col === 8) { cell.font = { bold: true, color: { argb: 'FF006600' } }; }
+        });
+      });
+      // Dòng tổng
+      const tRow = ws.addRow([
+        'Tổng cộng', '', '',  '',
+        employees.reduce((s: number, e: any) => s + (e.overtime_pay ?? 0), 0), '',
+        employees.reduce((s: number, e: any) => s + (e.advance_month ?? 0), 0),
+        employees.reduce((s: number, e: any) => s + (e.final_salary ?? 0), 0),
+      ]);
+      tRow.height = 20;
+      tRow.eachCell({ includeEmpty: true }, cell => {
+        cell.fill   = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE599' } };
+        cell.font   = { bold: true, size: 11 };
+        cell.border = { top: { style: 'medium' }, bottom: { style: 'medium' }, left: { style: 'thin' }, right: { style: 'thin' } };
+      });
+      await saveWorkbook(wb, `Luong_NhanVien_T${month}_${year}.xlsx`);
+      toast.success('Đã xuất file Excel nhân viên');
+      return;
+    }
 
     ws.columns = [
       { key: 'name',      width: 22 },
