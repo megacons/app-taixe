@@ -81,7 +81,7 @@ export default function LeaveBalanceScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
         >
-          {/* ── Thống kê ngày phép (gọn) ── */}
+          {/* ── Thống kê ngày phép ── */}
           {data && (
             <View style={S.heroCard}>
               <View style={S.heroTitleRow}>
@@ -94,15 +94,38 @@ export default function LeaveBalanceScreen() {
 
               <View style={S.statsRow}>
                 <View style={S.statItem}>
-                  <Text style={[S.statNum, { color: '#fde68a' }]}>{data.balance_days ?? 0}</Text>
-                  <Text style={S.statLabel}>Còn phép</Text>
+                  <Text style={[S.statNum, { color: '#fff' }]}>{data.accrued_days ?? 0}</Text>
+                  <Text style={S.statLabel}>Tổng phép</Text>
                 </View>
                 <View style={S.statDivider} />
                 <View style={S.statItem}>
                   <Text style={[S.statNum, { color: '#fca5a5' }]}>{data.used_days ?? 0}</Text>
                   <Text style={S.statLabel}>Đã nghỉ</Text>
                 </View>
+                <View style={S.statDivider} />
+                <View style={S.statItem}>
+                  <Text style={[S.statNum, { color: '#86efac' }]}>{data.balance_days ?? 0}</Text>
+                  <Text style={S.statLabel}>Còn lại</Text>
+                </View>
               </View>
+
+              {/* Số lần yêu cầu */}
+              {history.length > 0 && (
+                <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>
+                    📋 Đã gửi <Text style={{ color: '#fff', fontWeight: '700' }}>{history.length}</Text> yêu cầu nghỉ
+                    {' · '}
+                    <Text style={{ color: '#86efac', fontWeight: '700' }}>
+                      {history.filter(r => r.status === 'approved').length} đã duyệt
+                    </Text>
+                    {history.filter(r => r.status === 'pending').length > 0 && (
+                      <Text style={{ color: '#fde68a', fontWeight: '700' }}>
+                        {' · '}{history.filter(r => r.status === 'pending').length} chờ duyệt
+                      </Text>
+                    )}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
@@ -116,6 +139,13 @@ export default function LeaveBalanceScreen() {
           ) : (
             history.map(r => {
               const st = STATUS_STYLE[r.status] ?? STATUS_STYLE.pending;
+              const startDate = r.payload?.start_date ?? '';
+              const endDate   = r.payload?.end_date ?? '';
+              const dateRange = endDate && endDate !== startDate
+                ? `${startDate} → ${endDate}` : startDate;
+              const duration  = r.payload?.duration ?? '';
+              const leaveType = r.payload?.leave_type ?? r.title ?? 'Nghỉ phép';
+              const reason    = r.payload?.reason ?? '';
               return (
                 <TouchableOpacity
                   key={r._id}
@@ -123,18 +153,22 @@ export default function LeaveBalanceScreen() {
                   activeOpacity={0.75}
                   onPress={() => setSelected(r)}
                 >
-                  <View style={S.histLeft}>
-                    <Text style={S.histType}>{r.payload?.leave_type ?? r.title}</Text>
-                    <Text style={S.histDate}>
-                      {String(r.payload?.start_date ?? '')}
-                      {r.payload?.end_date && r.payload.end_date !== r.payload.start_date
-                        ? ` → ${r.payload.end_date}` : ''}
-                    </Text>
-                    {r.payload?.reason
-                      ? <Text style={S.histReason} numberOfLines={1}>{r.payload.reason}</Text>
-                      : null}
+                  <View style={{ flex: 1, marginRight: 10 }}>
+                    {/* Dòng 1: loại nghỉ + thời lượng */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                      <Text style={S.histType}>{leaveType}</Text>
+                      {duration ? (
+                        <View style={{ backgroundColor: Colors.gray100, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
+                          <Text style={{ fontSize: 10, color: Colors.gray500, fontWeight: '600' }}>{duration}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    {/* Dòng 2: ngày */}
+                    <Text style={S.histDate}>📅 {dateRange || '—'}</Text>
+                    {/* Dòng 3: lý do */}
+                    {reason ? <Text style={S.histReason} numberOfLines={1}>💬 {reason}</Text> : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
                     <View style={[S.badge, { backgroundColor: st.bg }]}>
                       <Text style={[S.badgeText, { color: st.text }]}>{st.label}</Text>
                     </View>
