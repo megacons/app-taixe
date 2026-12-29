@@ -40,7 +40,6 @@ export default function PayslipScreen() {
       const myData = salaryRes.data.data;
       if (!myData) { setData(null); setLoading(false); return; }
 
-      const monthStr = `${year}-${String(month).padStart(2, '0')}`;
       const myId = String(myData._id);
 
       // advance_list đã có trong response
