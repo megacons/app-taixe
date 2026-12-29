@@ -151,83 +151,76 @@ router.get('/', authenticate, async (req, res, next) => {
 
 /**
  * GET /requests/leave-balance
- * Tính số ngày phép còn lại trong năm của tài xế
+ * Tính số ngày phép còn lại trong năm
  * Logic: mỗi tháng không có leave request được duyệt = +1 ngày tích lũy, reset đầu năm
  */
 router.get('/leave-balance', authenticate, async (req, res, next) => {
   try {
-    const { parse, getMonth, getYear } = require('date-fns');
-    const now      = new Date();
-    const thisYear = getYear(now);
+    const now       = new Date();
+    const thisYear  = now.getFullYear();
     const yearStart = new Date(thisYear, 0, 1);
 
-    // Hỗ trợ cả tài xế lẫn nhân viên
     const driver = await Driver.findOne({ user_id: req.user._id }).lean();
     const user   = !driver ? await User.findById(req.user._id).lean() : null;
 
-    // Ngày vào làm
-    const hireRaw = driver?.hire_date ?? driver?.join_date ?? user?.join_date ?? yearStart;
+    const hireRaw     = driver?.hire_date ?? driver?.join_date ?? user?.join_date ?? yearStart;
     const hireDateObj = hireRaw instanceof Date ? hireRaw : new Date(hireRaw);
-    const calcFrom = hireDateObj > yearStart ? hireDateObj : yearStart;
+    const calcFrom    = hireDateObj > yearStart ? hireDateObj : yearStart;
 
-    // Lấy leave requests đã duyệt — tài xế dùng driver_id, nhân viên dùng created_by
+    // Parse dd/MM/yyyy → Date (không dùng date-fns)
+    const parseVN = (s) => {
+      if (!s) return null;
+      const p = s.split('/');
+      if (p.length !== 3) return null;
+      const [dd, mm, yyyy] = p.map(Number);
+      if (!dd || !mm || !yyyy) return null;
+      return new Date(yyyy, mm - 1, dd);
+    };
+
     const leaveFilter = driver
       ? { driver_id: driver._id, type: 'leave', status: 'approved' }
       : { created_by: req.user._id, type: 'leave', status: 'approved' };
     const approved = await Request.find(leaveFilter).lean();
 
-    // Tháng có phép được duyệt
     const approvedMonths = new Set();
     approved.forEach(r => {
-      const sd = r.payload?.start_date;
-      if (!sd) return;
-      try {
-        const d = parse(sd, 'dd/MM/yyyy', new Date());
-        if (getYear(d) === thisYear) approvedMonths.add(getMonth(d));
-      } catch (_) {}
+      const d = parseVN(r.payload?.start_date);
+      if (d && d.getFullYear() === thisYear) approvedMonths.add(d.getMonth());
     });
 
-    // Tích lũy phép: mỗi tháng không nghỉ = +1
     let accruedDays = 0;
-    const startMonth   = getMonth(calcFrom);
-    const startYear    = getYear(calcFrom);
-    const currentMonth = getMonth(now);
+    const startMonth   = calcFrom.getMonth();
+    const startYear    = calcFrom.getFullYear();
+    const currentMonth = now.getMonth();
     for (let m = 0; m < currentMonth; m++) {
       if (thisYear === startYear && m < startMonth) continue;
       if (!approvedMonths.has(m)) accruedDays++;
     }
 
-    // Đếm ngày đã nghỉ phép năm
     let usedDays = 0;
     approved.forEach(r => {
-      const sd = r.payload?.start_date;
-      const ed = r.payload?.end_date;
-      if (!sd) return;
-      try {
-        const d = parse(sd, 'dd/MM/yyyy', new Date());
-        if (getYear(d) !== thisYear) return;
-        const dur = r.payload?.duration ?? 'Trong ngày';
-        if (dur === 'Nhiều ngày' && ed) {
-          try {
-            const endD = parse(ed, 'dd/MM/yyyy', new Date());
-            usedDays += Math.round((endD.getTime() - d.getTime()) / 86400000) + 1;
-          } catch { usedDays += 1; }
-        } else if (dur === '1/2 ngày')  usedDays += 0.5;
-        else if (dur === '1/4 ngày')    usedDays += 0.25;
-        else if (dur === '3/4 ngày')    usedDays += 0.75;
+      const d = parseVN(r.payload?.start_date);
+      if (!d || d.getFullYear() !== thisYear) return;
+      const dur = r.payload?.duration ?? 'Trong ngày';
+      if (dur === 'Nhiều ngày' && r.payload?.end_date) {
+        const ed = parseVN(r.payload.end_date);
+        if (ed) usedDays += Math.round((ed - d) / 86400000) + 1;
         else usedDays += 1;
-      } catch (_) {}
+      } else if (dur === '1/2 ngày') usedDays += 0.5;
+      else if (dur === '1/4 ngày')   usedDays += 0.25;
+      else if (dur === '3/4 ngày')   usedDays += 0.75;
+      else usedDays += 1;
     });
 
     res.json({
       success: true,
       data: {
-        balance_days:  Math.max(0, accruedDays - usedDays),
-        accrued_days:  accruedDays,
-        used_days:     usedDays,
-        year:          thisYear,
-        hire_date:     hireDateObj,
-        leave_months:  Array.from(approvedMonths),
+        balance_days: Math.max(0, accruedDays - usedDays),
+        accrued_days: accruedDays,
+        used_days:    usedDays,
+        year:         thisYear,
+        hire_date:    hireDateObj,
+        leave_months: Array.from(approvedMonths),
       },
     });
   } catch (err) { next(err); }
