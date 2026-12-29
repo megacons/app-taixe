@@ -154,6 +154,7 @@ export default function DriverFundPage() {
   const [expenses, setExpenses]               = useState<any[]>([]);
   const [expensesLoading, setExpensesLoading] = useState(false);
   const [editExpense, setEditExpense]         = useState<any | null>(null);
+  const [expenseDateFilter, setExpenseDateFilter] = useState('');
   const [reqList, setReqList]   = useState<any[]>([]);
   const [reqLoading, setReqLoading] = useState(false);
 
@@ -532,7 +533,7 @@ export default function DriverFundPage() {
           open
           title={`Yêu cầu chi — ${viewExpenses.full_name}`}
           size="xl"
-          onClose={() => setViewExpenses(null)}
+          onClose={() => { setViewExpenses(null); setExpenseDateFilter(''); }}
         >
           {expensesLoading ? (
             <div className="py-10 text-center text-gray-400 text-sm">Đang tải...</div>
@@ -541,14 +542,37 @@ export default function DriverFundPage() {
               <p className="text-3xl mb-2">💸</p>
               Chưa có yêu cầu chi nào
             </div>
-          ) : (
+          ) : (() => {
+            const filtered = expenseDateFilter
+              ? expenses.filter(e => {
+                  const d = e.payload?.date ?? e.created_at?.slice(0,10) ?? '';
+                  return d.startsWith(expenseDateFilter);
+                })
+              : expenses;
+            return (
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+              {/* Bộ lọc ngày */}
+              <div className="flex items-center gap-2 mb-2">
+                <input
+                  type="date"
+                  value={expenseDateFilter}
+                  onChange={e => setExpenseDateFilter(e.target.value)}
+                  className="form-input text-sm py-1.5"
+                />
+                {expenseDateFilter && (
+                  <button onClick={() => setExpenseDateFilter('')} className="text-gray-400 hover:text-gray-600 text-lg">×</button>
+                )}
+                {expenseDateFilter && (
+                  <span className="text-xs text-gray-500">Hiện {filtered.length}/{expenses.length} yêu cầu</span>
+                )}
+              </div>
+
               {/* Tổng hợp */}
               <div className="grid grid-cols-3 gap-3 mb-4">
                 {[
-                  { label: 'Tổng yêu cầu', value: expenses.length, unit: 'YC', color: 'text-gray-900' },
-                  { label: 'Tổng tiền chi', value: new Intl.NumberFormat('vi-VN').format(expenses.reduce((s, e) => s + (e.payload?.amount ?? 0), 0)), unit: 'đ', color: 'text-red-600' },
-                  { label: 'Đã duyệt', value: expenses.filter(e => e.status === 'approved').length, unit: 'YC', color: 'text-green-600' },
+                  { label: 'Tổng yêu cầu', value: filtered.length, unit: 'YC', color: 'text-gray-900' },
+                  { label: 'Tổng tiền chi', value: new Intl.NumberFormat('vi-VN').format(filtered.reduce((s, e) => s + (e.payload?.amount ?? 0), 0)), unit: 'đ', color: 'text-red-600' },
+                  { label: 'Đã duyệt', value: filtered.filter(e => e.status === 'approved').length, unit: 'YC', color: 'text-green-600' },
                 ].map(c => (
                   <div key={c.label} className="bg-gray-50 rounded-xl p-3 text-center">
                     <p className="text-xs text-gray-500 mb-1">{c.label}</p>
@@ -567,7 +591,7 @@ export default function DriverFundPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {expenses.map(e => {
+                  {filtered.map(e => {
                     const stMap: Record<string, { bg: string; text: string; label: string }> = {
                       pending:   { bg: 'bg-amber-100', text: 'text-amber-700', label: 'Chờ duyệt' },
                       approved:  { bg: 'bg-green-100', text: 'text-green-700', label: 'Đã duyệt' },
@@ -618,7 +642,8 @@ export default function DriverFundPage() {
                 </tbody>
               </table>
             </div>
-          )}
+            );
+          })()}
         </Modal>
       )}
 
