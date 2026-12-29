@@ -88,7 +88,7 @@ export default function LeaveBalanceScreen() {
                 <Text style={S.heroEmoji}>🏖️</Text>
                 <View>
                   <Text style={S.heroTitle}>Ngày phép năm {data.year}</Text>
-                  <Text style={S.heroSub}>Tích lũy 1 ngày/tháng không nghỉ phép</Text>
+                  <Text style={S.heroSub}>Tổng ngày phép được cấp trong năm {data.year}</Text>
                 </View>
               </View>
 

@@ -152,22 +152,20 @@ router.get('/', authenticate, async (req, res, next) => {
 /**
  * GET /requests/leave-balance
  * Tính số ngày phép còn lại trong năm
- * Logic: mỗi tháng không có leave request được duyệt = +1 ngày tích lũy, reset đầu năm
+ * Dùng annual_leave từ User profile (đồng bộ với web admin)
  */
 router.get('/leave-balance', authenticate, async (req, res, next) => {
   try {
-    const now       = new Date();
-    const thisYear  = now.getFullYear();
-    const yearStart = new Date(thisYear, 0, 1);
+    const now      = new Date();
+    const thisYear = now.getFullYear();
 
     const driver = await Driver.findOne({ user_id: req.user._id }).lean();
-    const user   = !driver ? await User.findById(req.user._id).lean() : null;
+    const user   = await User.findById(req.user._id).lean();
 
-    const hireRaw     = driver?.hire_date ?? driver?.join_date ?? user?.join_date ?? yearStart;
-    const hireDateObj = hireRaw instanceof Date ? hireRaw : new Date(hireRaw);
-    const calcFrom    = hireDateObj > yearStart ? hireDateObj : yearStart;
+    // Tổng ngày phép năm: lấy từ annual_leave của User (admin cài đặt)
+    const annualLeave = user?.annual_leave ?? 12;
 
-    // Parse dd/MM/yyyy → Date (không dùng date-fns)
+    // Parse dd/MM/yyyy → Date
     const parseVN = (s) => {
       if (!s) return null;
       const p = s.split('/');
@@ -177,26 +175,13 @@ router.get('/leave-balance', authenticate, async (req, res, next) => {
       return new Date(yyyy, mm - 1, dd);
     };
 
+    // Lấy leave requests đã duyệt trong năm
     const leaveFilter = driver
       ? { driver_id: driver._id, type: 'leave', status: 'approved' }
       : { created_by: req.user._id, type: 'leave', status: 'approved' };
     const approved = await Request.find(leaveFilter).lean();
 
-    const approvedMonths = new Set();
-    approved.forEach(r => {
-      const d = parseVN(r.payload?.start_date);
-      if (d && d.getFullYear() === thisYear) approvedMonths.add(d.getMonth());
-    });
-
-    let accruedDays = 0;
-    const startMonth   = calcFrom.getMonth();
-    const startYear    = calcFrom.getFullYear();
-    const currentMonth = now.getMonth();
-    for (let m = 0; m < currentMonth; m++) {
-      if (thisYear === startYear && m < startMonth) continue;
-      if (!approvedMonths.has(m)) accruedDays++;
-    }
-
+    // Đếm ngày đã nghỉ trong năm nay
     let usedDays = 0;
     approved.forEach(r => {
       const d = parseVN(r.payload?.start_date);
@@ -212,15 +197,17 @@ router.get('/leave-balance', authenticate, async (req, res, next) => {
       else usedDays += 1;
     });
 
+    const balanceDays = Math.max(0, annualLeave - usedDays);
+
     res.json({
       success: true,
       data: {
-        balance_days: Math.max(0, accruedDays - usedDays),
-        accrued_days: accruedDays,
+        balance_days: balanceDays,
+        accrued_days: annualLeave,  // tổng phép = annual_leave
         used_days:    usedDays,
         year:         thisYear,
-        hire_date:    hireDateObj,
-        leave_months: Array.from(approvedMonths),
+        hire_date:    user?.join_date ?? null,
+        leave_months: [],
       },
     });
   } catch (err) { next(err); }
