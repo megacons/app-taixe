@@ -31,115 +31,54 @@ export default function PayslipScreen() {
     try {
       const monthStr = `${year}-${String(month).padStart(2, '0')}`;
 
-      const [driverRes, tripsRes, advanceRes] = await Promise.all([
-        api.get('/drivers/profile/me'),
-        api.get('/trips', { params: { month, year, limit: 500 } }),
-        // Lấy từng yêu cầu ứng lương đã duyệt trong tháng
+      // Lấy dữ liệu lương nhân viên từ API admin (đã tính đầy đủ)
+      const [salaryRes, advanceRes, overtimeRes] = await Promise.all([
+        api.get('/users/salary/list', { params: { month, year } }),
         api.get('/requests', { params: { type: 'salary_advance', status: 'approved', limit: 100 } }),
+        api.get('/requests', { params: { type: 'overtime', status: 'approved', limit: 100 } }),
       ]);
 
-      const driver = driverRes.data.data;
-      const trips: any[] = tripsRes.data.data?.trips ?? [];
-      const allAdvanceReqs: any[] = advanceRes.data.data?.requests ?? [];
+      // Lấy thông tin user hiện tại
+      const meRes = await api.get('/users/me');
+      const me = meRes.data.data;
+      const myId = String(me._id);
 
-      // Lọc theo tháng
-      const monthAdvances = allAdvanceReqs.filter(r =>
-        r.created_at?.slice(0, 7) === monthStr
+      // Tìm dữ liệu lương của mình trong danh sách
+      const salaryList: any[] = salaryRes.data.data ?? [];
+      const myData = salaryList.find((e: any) => String(e._id) === myId);
+
+      if (!myData) { setData(null); setLoading(false); return; }
+
+      // Lọc tiền ứng theo tháng
+      const allAdvances: any[] = advanceRes.data.data?.requests ?? [];
+      const monthAdvances = allAdvances.filter(r =>
+        r.created_at?.slice(0, 7) === monthStr &&
+        String(r.created_by?._id ?? r.created_by) === myId
       );
-      const totalAdvance = monthAdvances.reduce((s, r) => s + (r.payload?.amount ?? 0), 0);
 
-      // Lấy expense requests đã duyệt trong tháng
-      const expenseRes = await api.get('/requests', { params: { type: 'expense', status: 'approved', limit: 100 } });
-      const allExpenseReqs: any[] = expenseRes.data.data?.requests ?? [];
-      const monthExpenses = allExpenseReqs.filter(r => {
-        const d = r.payload?.date ?? r.created_at?.slice(0, 10) ?? '';
-        return d.startsWith(monthStr);
-      });
-      const totalExpense = monthExpenses.reduce((s, r) => s + (r.payload?.amount ?? 0), 0);
-
-      // Lấy leave requests đã duyệt trong tháng để tính ngày nghỉ
-      const leaveRes = await api.get('/requests', { params: { type: 'leave', status: 'approved', limit: 100 } });
-      const allLeaveReqs: any[] = leaveRes.data.data?.requests ?? [];
-
-      // Parse dd/MM/yyyy thủ công
-      const parseVNDate = (s: string): Date | null => {
-        if (!s) return null;
-        const parts = s.split('/');
-        if (parts.length !== 3) return null;
-        const [dd, mm, yyyy] = parts.map(Number);
-        if (!dd || !mm || !yyyy) return null;
-        return new Date(yyyy, mm - 1, dd);
-      };
-
-      const monthLeaves = allLeaveReqs.filter(r => {
-        const sd = r.payload?.start_date;
-        if (!sd) return false;
-        const d = parseVNDate(sd);
-        if (!d) return false;
-        const ms = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        return ms === monthStr;
-      });
-
-      // Tính tổng ngày nghỉ
-      let leaveDays = 0;
-      monthLeaves.forEach(r => {
-        const dur = r.payload?.duration ?? 'Trong ngày';
-        if (dur === 'Nhiều ngày' && r.payload?.end_date) {
-          const sd = parseVNDate(r.payload.start_date);
-          const ed = parseVNDate(r.payload.end_date);
-          if (sd && ed) leaveDays += Math.round((ed.getTime() - sd.getTime()) / 86400000) + 1;
-          else leaveDays += 1;
-        } else if (dur === '1/2 ngày') leaveDays += 0.5;
-        else if (dur === '1/4 ngày')   leaveDays += 0.25;
-        else if (dur === '3/4 ngày')   leaveDays += 0.75;
-        else leaveDays += 1;
-      });
-
-      // Tính tăng ca theo ngày (mỗi ngày > 4 chuyến)
-      const dayMap: Record<string, number> = {};
-      trips.forEach((t: any) => {
-        const d = t.trip_date
-          ? new Date(t.trip_date).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
-          : '';
-        dayMap[d] = (dayMap[d] ?? 0) + 1;
-      });
-      const otTrips = Object.values(dayMap).reduce((s: number, c: number) => s + Math.max(0, c - 4), 0);
-
-      const baseSalary        = driver.base_salary ?? 0;
-      const positionAllowance = driver.position_allowance ?? 0;
-      const fuelAllowance     = driver.fuel_allowance ?? 0;
-      const overtimeRate      = driver.overtime_rate ?? 0;
-      const overtimePay       = otTrips * overtimeRate;
-      const totalIncome       = baseSalary + positionAllowance + fuelAllowance + overtimePay;
-
-      // Tiền trừ nghỉ phép = lương cơ bản / số ngày tháng * số ngày nghỉ
-      const daysInMonth   = new Date(year, month, 0).getDate();
-      const leaveDeduction = leaveDays > 0
-        ? Math.round(baseSalary / daysInMonth * leaveDays)
-        : 0;
-
-      const netSalary = totalIncome + totalExpense - leaveDeduction - totalAdvance;
+      // Lọc tăng ca theo tháng
+      const allOT: any[] = overtimeRes.data.data?.requests ?? [];
+      const monthOT = allOT.filter(r =>
+        r.created_at?.slice(0, 7) === monthStr &&
+        String(r.created_by?._id ?? r.created_by) === myId
+      );
 
       setAdvances(monthAdvances);
       setData({
-        driver,
+        me,
         month, year,
-        totalTrips: trips.length,
-        otTrips,
-        baseSalary,
-        positionAllowance,
-        fuelAllowance,
-        overtimeRate,
-        overtimePay,
-        totalIncome,
-        totalAdvance,
-        totalExpense,
-        leaveDays,
-        leaveDeduction,
-        daysInMonth,
-        netSalary,
+        baseSalary:      myData.base_salary ?? 0,
+        workDays:        myData.work_days ?? 0,
+        standardDays:    myData.standard_days ?? 26,
+        workSalary:      myData.work_salary ?? 0,
+        overtimePay:     myData.overtime_pay ?? 0,
+        overtimeCount:   myData.overtime_count ?? 0,
+        overtimeHours:   myData.overtime_hours ?? 0,
+        overtimeList:    monthOT,
+        totalAdvance:    myData.advance_month ?? 0,
+        finalSalary:     myData.final_salary ?? 0,
       });
-    } catch (_) {}
+    } catch (e) { console.error(e); setData(null); }
     finally { setLoading(false); }
   }, [month, year]);
 
@@ -173,59 +112,33 @@ export default function PayslipScreen() {
           {/* Hero card */}
           <View style={S.heroCard}>
             <Text style={S.heroLabel}>Lương thực nhận tháng {month}/{year}</Text>
-            <Text style={[S.heroAmount, { color: data.netSalary >= 0 ? Colors.success : Colors.error }]}>
-              {fmtVND(data.netSalary)}
+            <Text style={[S.heroAmount, { color: data.finalSalary >= 0 ? Colors.success : Colors.error }]}>
+              {fmtVND(data.finalSalary)}
             </Text>
             <Text style={S.heroSub}>
-              {data.driver.full_name} · {data.totalTrips} chuyến
+              {data.me?.name} · {data.workDays}/{data.standardDays} ngày công
             </Text>
           </View>
 
-          {/* Card gộp: Thu nhập + Khấu trừ */}
+          {/* Card chi tiết */}
           <Text style={S.sectionTitle}>CHI TIẾT LƯƠNG</Text>
           <View style={S.card}>
-            <Row icon="💼" label="Lương cơ bản"           value={fmtVND(data.baseSalary)} />
-            {data.positionAllowance > 0 && (
-              <Row icon="🏅" label="Phụ cấp chức vụ"       value={fmtVND(data.positionAllowance)} />
-            )}
-            {data.fuelAllowance > 0 && (
-              <Row icon="⛽" label="Phụ cấp xăng xe"       value={fmtVND(data.fuelAllowance)} />
-            )}
-            <Row icon="🔥" label={`Tăng ca (${data.otTrips} chuyến × ${fmtVND(data.overtimeRate)})`}
+            <Row icon="💼" label="Lương cơ bản"       value={fmtVND(data.baseSalary)} />
+            <Row icon="📅" label={`Ngày công (${data.workDays}/${data.standardDays})`}
+              value={fmtVND(data.workSalary)} />
+            <Row icon="⏰" label={`Tăng ca (${data.overtimeCount} lần · ${data.overtimeHours}h)`}
               value={fmtVND(data.overtimePay)} color={Colors.accentDark} />
-            <Row icon="💰" label="Tổng thu nhập"           value={fmtVND(data.totalIncome)} bold />
 
-            {/* Divider */}
             <View style={{ height: 1, backgroundColor: Colors.gray200, marginHorizontal: 16, marginVertical: 4 }} />
 
-            {/* Chi phí đã chi — hoàn trả */}
-            {data.totalExpense > 0 && (
-              <Row icon="💸" label="Chi phí đã chi (hoàn trả)"
-                value={`+${fmtVND(data.totalExpense)}`} color={Colors.success} />
-            )}
-
-            {/* Nghỉ phép — trừ vào lương */}
-            {data.leaveDays > 0 && (
-              <Row
-                icon="🏖️"
-                label={`Nghỉ phép (${data.leaveDays} ngày)`}
-                value={`-${fmtVND(data.leaveDeduction)}`}
-                color={Colors.error}
-              />
-            )}
-
-            {/* Tiền ứng — nhấn để xem chi tiết */}
+            {/* Tiền ứng */}
             <TouchableOpacity onPress={() => advances.length > 0 && setShowAdvance(true)} activeOpacity={0.7}>
               <View style={R.row}>
                 <Text style={R.icon}>💵</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={R.label}>
-                    Tiền ứng ({advances.length} lần)
-                  </Text>
+                  <Text style={R.label}>Tiền ứng ({advances.length} lần)</Text>
                   {advances.length > 0 && (
-                    <Text style={{ fontSize: 11, color: Colors.primary, marginTop: 2 }}>
-                      Nhấn để xem chi tiết →
-                    </Text>
+                    <Text style={{ fontSize: 11, color: Colors.primary, marginTop: 2 }}>Nhấn để xem chi tiết →</Text>
                   )}
                 </View>
                 <Text style={[R.value, { color: Colors.error }]}>
@@ -239,11 +152,11 @@ export default function PayslipScreen() {
           <View style={S.netCard}>
             <View style={S.netRow}>
               <Text style={S.netLabel}>💸 Lương thực nhận</Text>
-              <Text style={[S.netValue, { color: data.netSalary >= 0 ? Colors.success : Colors.error }]}>
-                {fmtVND(data.netSalary)}
+              <Text style={[S.netValue, { color: data.finalSalary >= 0 ? Colors.success : Colors.error }]}>
+                {fmtVND(data.finalSalary)}
               </Text>
             </View>
-            {data.netSalary < 0 && (
+            {data.finalSalary < 0 && (
               <Text style={{ fontSize: 11, color: Colors.error, marginTop: 6, textAlign: 'center' }}>
                 ⚠️ Tiền ứng vượt quá lương tháng
               </Text>
@@ -251,9 +164,8 @@ export default function PayslipScreen() {
           </View>
 
           <Text style={S.note}>
-            * Tăng ca: mỗi ngày chạy trên 4 chuyến, số chuyến dư tính tăng ca{'\n'}
-            * Chi phí hoàn trả: các yêu cầu chi đã được duyệt trong tháng, cộng vào lương{'\n'}
-            * Nghỉ phép: trừ = Lương cơ bản ÷ Số ngày tháng × Số ngày nghỉ{'\n'}
+            * Lương làm việc = Lương CB ÷ {data.standardDays} ngày × Ngày công{'\n'}
+            * Tăng ca = (Lương CB ÷ {data.standardDays} ÷ 8) × 1.5 × Số giờ{'\n'}
             * Tiền ứng: chỉ tính các yêu cầu đã được duyệt
           </Text>
 
