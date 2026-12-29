@@ -31,52 +31,44 @@ export default function PayslipScreen() {
     try {
       const monthStr = `${year}-${String(month).padStart(2, '0')}`;
 
-      // Lấy dữ liệu lương nhân viên từ API admin (đã tính đầy đủ)
-      const [salaryRes, advanceRes, overtimeRes] = await Promise.all([
-        api.get('/users/salary/list', { params: { month, year } }),
-        api.get('/requests', { params: { type: 'salary_advance', status: 'approved', limit: 100 } }),
+      // Lấy dữ liệu lương nhân viên từ API của chính mình
+      const [salaryRes, advanceRes] = await Promise.all([
+        api.get('/users/salary/me', { params: { month, year } }),
         api.get('/requests', { params: { type: 'overtime', status: 'approved', limit: 100 } }),
       ]);
 
-      // Lấy thông tin user hiện tại
-      const meRes = await api.get('/users/me');
-      const me = meRes.data.data;
-      const myId = String(me._id);
-
-      // Tìm dữ liệu lương của mình trong danh sách
-      const salaryList: any[] = salaryRes.data.data ?? [];
-      const myData = salaryList.find((e: any) => String(e._id) === myId);
-
+      const myData = salaryRes.data.data;
       if (!myData) { setData(null); setLoading(false); return; }
 
-      // Lọc tiền ứng theo tháng
-      const allAdvances: any[] = advanceRes.data.data?.requests ?? [];
-      const monthAdvances = allAdvances.filter(r =>
-        r.created_at?.slice(0, 7) === monthStr &&
-        String(r.created_by?._id ?? r.created_by) === myId
-      );
+      const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+      const myId = String(myData._id);
 
-      // Lọc tăng ca theo tháng
-      const allOT: any[] = overtimeRes.data.data?.requests ?? [];
-      const monthOT = allOT.filter(r =>
-        r.created_at?.slice(0, 7) === monthStr &&
-        String(r.created_by?._id ?? r.created_by) === myId
-      );
+      // advance_list đã có trong response
+      const monthAdvances: any[] = myData.advance_list ?? [];
+
+      // Lọc tăng ca theo tháng từ response hoặc request riêng
+      const allOT: any[] = advanceRes.data.data?.requests ?? [];
+      const monthOT = myData.overtime_list?.length > 0
+        ? myData.overtime_list
+        : allOT.filter((r: any) =>
+            r.created_at?.slice(0, 7) === monthStr &&
+            String(r.created_by?._id ?? r.created_by) === myId
+          );
 
       setAdvances(monthAdvances);
       setData({
-        me,
+        me: myData,
         month, year,
-        baseSalary:      myData.base_salary ?? 0,
-        workDays:        myData.work_days ?? 0,
-        standardDays:    myData.standard_days ?? 26,
-        workSalary:      myData.work_salary ?? 0,
-        overtimePay:     myData.overtime_pay ?? 0,
-        overtimeCount:   myData.overtime_count ?? 0,
-        overtimeHours:   myData.overtime_hours ?? 0,
-        overtimeList:    monthOT,
-        totalAdvance:    myData.advance_month ?? 0,
-        finalSalary:     myData.final_salary ?? 0,
+        baseSalary:    myData.base_salary ?? 0,
+        workDays:      myData.work_days ?? 0,
+        standardDays:  myData.standard_days ?? 26,
+        workSalary:    myData.work_salary ?? 0,
+        overtimePay:   myData.overtime_pay ?? 0,
+        overtimeCount: myData.overtime_count ?? 0,
+        overtimeHours: myData.overtime_hours ?? 0,
+        overtimeList:  monthOT,
+        totalAdvance:  myData.advance_month ?? 0,
+        finalSalary:   myData.final_salary ?? 0,
       });
     } catch (e) { console.error(e); setData(null); }
     finally { setLoading(false); }

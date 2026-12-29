@@ -256,6 +256,89 @@ router.get('/debug/holidays', authenticate, async (req, res, next) => {
 });
 
 /**
+ * GET /users/salary/me?month=M&year=Y
+ * Nhân viên xem lương của chính mình
+ */
+router.get('/salary/me', authenticate, async (req, res, next) => {
+  try {
+    const { Attendance, Request, SystemConfig } = require('../models');
+    const month = parseInt(req.query.month) || new Date().getMonth() + 1;
+    const year  = parseInt(req.query.year)  || new Date().getFullYear();
+    const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+    const userId = req.user._id;
+
+    const emp = await User.findById(userId).select('name employee_id department position status base_salary avatar').lean();
+    if (!emp) return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản' });
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+
+    // Ngày công chuẩn = 26 - ngày lễ
+    const holidayKey = `holidays_${year}_${String(month).padStart(2, '0')}`;
+    const holidayCfg = await SystemConfig.findOne({ key: holidayKey }).lean();
+    const holidays = Array.isArray(holidayCfg?.value) ? holidayCfg.value : [];
+    const holidayCount = holidays.filter(h => {
+      const dateStr = typeof h === 'string' ? h : (h.date ?? '');
+      const hd = new Date(dateStr);
+      return hd.getUTCFullYear() === year && hd.getUTCMonth() + 1 === month;
+    }).length;
+    const standardDays = 26 - holidayCount;
+
+    // Chấm công
+    const attList = await Attendance.find({ user_id: userId, date: { $regex: `^${monthStr}` } }).lean();
+    const workDays = attList.filter(a => a.check_in_time && a.check_out_time).length;
+
+    // Tiền ứng
+    const advanceList = await Request.find({
+      created_by: userId, type: 'salary_advance', status: 'approved',
+      created_at: { $gte: new Date(year, month - 1, 1), $lt: new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1) },
+    }).lean();
+    const advance = advanceList.reduce((s, r) => s + (r.payload?.amount ?? 0), 0);
+
+    // Tăng ca
+    const overtimeList = await Request.find({
+      created_by: userId, type: 'overtime', status: 'approved',
+      created_at: { $gte: new Date(year, month - 1, 1), $lt: new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1) },
+    }).lean();
+
+    let overtimeHours = 0;
+    let overtimePay = 0;
+    overtimeList.forEach(r => {
+      const hours = r.payload?.approved_hours ?? 0;
+      const pay   = r.payload?.approved_pay   ?? 0;
+      overtimeHours += hours;
+      if (pay > 0) {
+        overtimePay += pay;
+      } else if (hours > 0) {
+        overtimePay += Math.round((emp.base_salary / (standardDays || 26) / 8) * 1.5 * hours);
+      }
+    });
+
+    const baseSalary  = emp.base_salary || 0;
+    const dailySalary = baseSalary / (standardDays || 1);
+    const workSalary  = Math.round(dailySalary * workDays);
+    const finalSalary = workSalary + Math.round(overtimePay) - advance;
+
+    res.json({
+      success: true,
+      data: {
+        ...emp,
+        work_days:      workDays,
+        standard_days:  standardDays,
+        days_in_month:  daysInMonth,
+        work_salary:    workSalary,
+        overtime_count: overtimeList.length,
+        overtime_hours: Math.round(overtimeHours * 10) / 10,
+        overtime_pay:   Math.round(overtimePay),
+        advance_month:  advance,
+        advance_list:   advanceList,
+        overtime_list:  overtimeList,
+        final_salary:   finalSalary,
+      },
+    });
+  } catch (err) { next(err); }
+});
+
+/**
  * GET /users/salary/list?month=M&year=Y
  * Danh sách lương nhân viên văn phòng
  */
