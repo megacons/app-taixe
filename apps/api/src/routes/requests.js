@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
-const { Request, RequestHistory, Notification, Driver } = require('../models');
+const { Request, RequestHistory, Notification, Driver, User } = require('../models');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const https = require('https');

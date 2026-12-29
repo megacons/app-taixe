@@ -53,7 +53,7 @@ export default function LeaveBalanceScreen() {
       setData(balRes.data.data ?? null);
       const raw = histRes.data.data;
       setHistory(Array.isArray(raw) ? raw : (raw?.requests ?? []));
-    } catch (_) {}
+    } catch (e) { console.error('[LeaveBalance] load error:', e); }
     finally { setLoading(false); }
   }, []);
 
