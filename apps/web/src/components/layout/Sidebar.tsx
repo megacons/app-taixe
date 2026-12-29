@@ -134,8 +134,16 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           onClick={() => { navigate('/profile'); onClose(); }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary-700 flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
-              {user.name?.charAt(0).toUpperCase()}
+            <div className="w-8 h-8 rounded-full bg-primary-700 flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 overflow-hidden">
+              {user.avatar ? (
+                <img
+                  src={user.avatar.startsWith('http') ? user.avatar : user.avatar.startsWith('/') ? user.avatar : `/${user.avatar}`}
+                  alt="avatar" className="w-full h-full object-cover"
+                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                />
+              ) : (
+                user.name?.charAt(0).toUpperCase()
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-white text-xs font-medium truncate">{user.name}</p>
