@@ -59,15 +59,17 @@ function httpGet(hostname, path, headers = {}) {
 async function getToken() {
   if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
 
+  // Login lấy AccessToken từ identity.adgps.vn/Auth/LoginV5
   const r = await httpPost(
-    'identity.adsun.vn',
-    '/api/Auth/Login',
+    'identity.adgps.vn',
+    '/Auth/LoginV5',
     { Username: ADSUN_CONFIG.username, Pwd: ADSUN_CONFIG.password, Os: 'Web' },
     { 'x-client-site': 'adsun.vn', 'origin': 'https://dinhvi.adsun.vn' }
   );
 
-  if (!r.data?.token) throw new Error(`Adsun login failed: ${JSON.stringify(r.data)}`);
-  cachedToken = r.data.token;
+  const token = r.data?.AccessToken;
+  if (!token) throw new Error(`Adsun login failed: ${JSON.stringify(r.data).substring(0, 100)}`);
+  cachedToken = token;
   tokenExpiry  = Date.now() + 25 * 60 * 1000;
   return cachedToken;
 }
