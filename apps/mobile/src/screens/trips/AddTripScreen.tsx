@@ -347,6 +347,9 @@ export default function AddTripScreen() {
     if (!form.vehicle_id)           e.vehicle_id    = 'Vui lòng chọn xe';
     if (!form.quantity.trim() || parseQuantity(form.quantity) <= 0)
       e.quantity = 'Vui lòng nhập số lượng đá';
+    const tripCountVal = parseInt(form.trip_count || '0', 10);
+    if (!form.trip_count || tripCountVal < 1)
+      e.trip_count = 'Vui lòng nhập số lượng chuyến (tối thiểu 1)';
     if (!form.pickup_location.trim()) e.pickup_location = 'Vui lòng nhập nơi lấy';
     if (!form.drop_location.trim())   e.drop_location   = 'Vui lòng nhập nơi đổ';
     if (!form.delivery_receipt)       e.delivery_receipt = 'Vui lòng chụp ảnh biên nhận';
@@ -559,7 +562,7 @@ export default function AddTripScreen() {
           </Field>
 
           {/* ── Số lượng chuyến ── */}
-          <Field label="Số lượng chuyến" error={undefined}>
+          <Field label="Số lượng chuyến" error={errors.trip_count}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <TouchableOpacity
                 style={S.countBtn}
