@@ -564,8 +564,9 @@ export default function AddTripScreen() {
               <TouchableOpacity
                 style={S.countBtn}
                 onPress={() => {
-                  const n = Math.max(1, parseInt(form.trip_count || '1', 10) - 1);
-                  setField('trip_count', String(n));
+                  const cur = parseInt(form.trip_count || '0', 10);
+                  const n = Math.max(0, cur - 1);
+                  setField('trip_count', n === 0 ? '' : String(n));
                 }}
                 activeOpacity={0.7}
               >
@@ -576,15 +577,18 @@ export default function AddTripScreen() {
                 value={form.trip_count}
                 onChangeText={v => {
                   const n = v.replace(/[^0-9]/g, '');
-                  setField('trip_count', n || '1');
+                  setField('trip_count', n);
                 }}
                 keyboardType="number-pad"
                 textAlign="center"
+                placeholder="1"
+                placeholderTextColor="#aaa"
               />
               <TouchableOpacity
                 style={S.countBtn}
                 onPress={() => {
-                  const n = Math.min(20, parseInt(form.trip_count || '1', 10) + 1);
+                  const cur = parseInt(form.trip_count || '0', 10);
+                  const n = Math.min(20, cur + 1);
                   setField('trip_count', String(n));
                 }}
                 activeOpacity={0.7}
