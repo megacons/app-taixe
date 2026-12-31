@@ -110,7 +110,7 @@ async function getFuelSummary(serials, date, beginTime = '00:00', endTime = '23:
   const et    = endTime.length   === 5 ? `${endTime}:59`   : endTime;
   const path  = `/api/LogManager/TongHopNlBySerialListV2?companyId=${ADSUN_CONFIG.companyId}&beginTime=${encodeURIComponent(bt + ' ' + ds)}&endTime=${encodeURIComponent(et + ' ' + ds)}`;
   const r     = await httpPost('systemroute.adgps.vn', path, serials, adsunHeaders(token));
-  return (r.data?.TongHopNlTranfers ?? []).map(item => ({
+  const raw = (r.data?.TongHopNlTranfers ?? []).map(item => ({
     serial:        item.Serial,
     plate:         item.Bs,
     date:          item.DateTime?.slice(0, 10),
@@ -123,6 +123,24 @@ async function getFuelSummary(serials, date, beginTime = '00:00', endTime = '23:
     driver_names:  item.DriverNames ?? '',
     tank_capacity: item.DungTichBinh ?? 0,
   }));
+
+  // Deduplicate: gộp các dòng cùng serial (xe có 2 cảm biến → Adsun trả 2 dòng)
+  const merged = {};
+  raw.forEach(item => {
+    const key = `${item.serial}_${item.date}`;
+    if (!merged[key]) {
+      merged[key] = { ...item };
+    } else {
+      // Cộng dồn km và nhiên liệu
+      merged[key].km_gps        += item.km_gps;
+      merged[key].fuel_consumed += item.fuel_consumed;
+      merged[key].fuel_added    += item.fuel_added;
+      merged[key].work_minutes   = Math.max(merged[key].work_minutes, item.work_minutes);
+      // Giữ driver_names nếu có
+      if (item.driver_names && !merged[key].driver_names) merged[key].driver_names = item.driver_names;
+    }
+  });
+  return Object.values(merged);
 }
 
 /** Lấy log đổ nhiên liệu */
