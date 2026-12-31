@@ -607,9 +607,9 @@ export default function SalaryPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="px-4 py-3 text-left   text-xs font-semibold text-gray-500 uppercase tracking-wide">Tài xế</th>
+                <th className="px-4 py-3 text-left   text-xs font-semibold text-gray-500 uppercase tracking-wide sticky left-0 bg-gray-50 z-10">Tài xế</th>
                 <th className="px-4 py-3 text-left   text-xs font-semibold text-gray-500 uppercase tracking-wide">Trạng thái</th>
-                <th className="px-4 py-3 text-right  text-xs font-semibold text-gray-500 uppercase tracking-wide">Lương cơ bản</th>
+                <th className="px-4 py-3 text-right  text-xs font-semibold text-gray-500 uppercase tracking-wide">Lương CB</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-amber-600 uppercase tracking-wide">Chuyến TC</th>
                 <th className="px-4 py-3 text-right  text-xs font-semibold text-gray-500   uppercase tracking-wide">Đơn giá TC</th>
                 <th className="px-4 py-3 text-right  text-xs font-semibold text-amber-600 uppercase tracking-wide">Tiền TC</th>
@@ -650,7 +650,7 @@ export default function SalaryPage() {
                   return (
                     <tr key={d._id} className={`hover:bg-gray-50 transition-colors ${isEditing ? 'bg-blue-50/40' : ''}`}>
                       {/* Tài xế */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-3.5 sticky left-0 bg-white z-10">
                         <div className="flex items-center gap-3">
                           {(() => {
                             const avatarUrl = getImageUrl(d.user_id?.avatar);
