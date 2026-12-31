@@ -25,6 +25,7 @@ import DriverDetailPage from '@/pages/drivers/DriverDetailPage';
 
 // Vehicle management
 import VehiclesPage from '@/pages/vehicles/VehiclesPage';
+import GpsFuelPage from '@/pages/gps/GpsFuelPage';
 
 // Trips
 import TripsPage from '@/pages/trips/TripsPage';
@@ -167,6 +168,16 @@ export default function App() {
             element={
               <ProtectedRoute roles={['coordinator', 'manager']}>
                 <VehiclesPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* GPS & Nhiên liệu */}
+          <Route
+            path="/gps-fuel"
+            element={
+              <ProtectedRoute roles={['coordinator', 'accountant', 'manager']}>
+                <GpsFuelPage />
               </ProtectedRoute>
             }
           />

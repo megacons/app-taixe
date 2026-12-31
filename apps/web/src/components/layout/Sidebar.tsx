@@ -12,6 +12,7 @@ import {
   BeakerIcon,
   CurrencyDollarIcon,
   BellIcon,
+  MapPinIcon,
 } from '@heroicons/react/24/outline';
 import { useAuthStore } from '@/stores/authStore';
 import { useConfigStore } from '@/stores/configStore';
@@ -81,6 +82,12 @@ const navItems: NavItem[] = [
     icon: TruckIcon,
     path: '/vehicles',
     roles: ['coordinator', 'manager'],
+  },
+  {
+    label: 'GPS & Nhiên liệu',
+    icon: MapPinIcon,
+    path: '/gps-fuel',
+    roles: ['coordinator', 'accountant', 'manager'],
   },
   {
     label: 'Cài đặt',
