@@ -3,25 +3,26 @@ import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 
-const fmtVND = (v: number) => new Intl.NumberFormat('vi-VN').format(Math.round(v ?? 0));
 const fmtDate = (s: string) => s ? s.split('-').reverse().join('/') : '—';
 const fmtKm   = (v: number) => v > 1000 ? `${(v / 1000).toFixed(1)} km` : `${v} m`;
 
 export default function GpsFuelPage() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-  const [date,     setDate]     = useState(today);
-  const [tab,      setTab]      = useState<'fuel' | 'realtime' | 'refuel'>('fuel');
-  const [fuelData, setFuelData] = useState<any[]>([]);
-  const [vehicles, setVehicles] = useState<any[]>([]);
-  const [refuels,  setRefuels]  = useState<any[]>([]);
-  const [loading,  setLoading]  = useState(false);
-  const [syncing,  setSyncing]  = useState(false);
+  const [date,      setDate]      = useState(today);
+  const [beginTime, setBeginTime] = useState('00:00');
+  const [endTime,   setEndTime]   = useState('23:59');
+  const [tab,       setTab]       = useState<'fuel' | 'realtime' | 'refuel'>('fuel');
+  const [fuelData,  setFuelData]  = useState<any[]>([]);
+  const [vehicles,  setVehicles]  = useState<any[]>([]);
+  const [refuels,   setRefuels]   = useState<any[]>([]);
+  const [loading,   setLoading]   = useState(false);
+  const [syncing,   setSyncing]   = useState(false);
 
   const loadFuel = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/adsun/fuel', { params: { date } });
+      const res = await api.get('/adsun/fuel', { params: { date, beginTime, endTime } });
       setFuelData(res.data.data ?? []);
     } catch { toast.error('Không lấy được dữ liệu nhiên liệu'); }
     finally { setLoading(false); }
@@ -69,11 +70,28 @@ export default function GpsFuelPage() {
           <h1 className="text-xl font-bold text-gray-900">📍 GPS & Nhiên liệu</h1>
           <p className="text-sm text-gray-500 mt-0.5">Đồng bộ từ Adsun GPS · Cập nhật mỗi giờ</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <input type="date" value={date} onChange={e => setDate(e.target.value)}
             className="form-input text-sm" max={today} />
+          <div className="flex items-center gap-1">
+            <input type="time" value={beginTime} onChange={e => setBeginTime(e.target.value)}
+              className="form-input text-sm w-28" />
+            <span className="text-gray-400">→</span>
+            <input type="time" value={endTime} onChange={e => setEndTime(e.target.value)}
+              className="form-input text-sm w-28" />
+          </div>
+          <button onClick={() => { setBeginTime('00:00'); setEndTime('23:59'); }}
+            className="text-xs text-gray-400 hover:text-gray-600 px-2 py-1 border rounded-lg">
+            Cả ngày
+          </button>
+          <button onClick={tab === 'fuel' ? loadFuel : tab === 'realtime' ? loadVehicles : loadRefuel}
+            disabled={loading}
+            className="btn-secondary text-sm px-4 py-2 flex items-center gap-1.5">
+            <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            Xem
+          </button>
           <button onClick={syncNow} disabled={syncing}
-            className="btn-primary flex items-center gap-1.5 text-sm px-4 py-2">
+            className="btn-primary text-sm px-4 py-2 flex items-center gap-1.5">
             <ArrowPathIcon className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Đang sync...' : 'Sync ngay'}
           </button>
@@ -101,7 +119,7 @@ export default function GpsFuelPage() {
         <div className="card p-0 overflow-x-auto">
           <div className="p-4 border-b">
             <h2 className="font-bold text-gray-900">Tổng hợp nhiên liệu ngày {fmtDate(date)}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Nguồn: Adsun GPS · {fuelData.length} xe</p>
+            <p className="text-xs text-gray-400 mt-0.5">Nguồn: Adsun GPS · {fuelData.length} xe · {beginTime} → {endTime}</p>
           </div>
           {loading ? (
             <div className="py-12 text-center text-gray-400">Đang tải...</div>

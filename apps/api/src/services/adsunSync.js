@@ -99,14 +99,16 @@ async function getVehicleStatus() {
 }
 
 /** Lấy tổng hợp nhiên liệu + km theo ngày */
-async function getFuelSummary(serials, date) {
+async function getFuelSummary(serials, date, beginTime = '00:00', endTime = '23:59') {
   const token = await getToken();
   const d     = date instanceof Date ? date : new Date(date);
   const mm    = String(d.getMonth() + 1).padStart(2, '0');
   const dd    = String(d.getDate()).padStart(2, '0');
   const yyyy  = d.getFullYear();
   const ds    = `${mm}/${dd}/${yyyy}`;
-  const path  = `/api/LogManager/TongHopNlBySerialListV2?companyId=${ADSUN_CONFIG.companyId}&beginTime=00:00:00%20${ds}&endTime=23:59:59%20${ds}`;
+  const bt    = beginTime.length === 5 ? `${beginTime}:00` : beginTime;
+  const et    = endTime.length   === 5 ? `${endTime}:59`   : endTime;
+  const path  = `/api/LogManager/TongHopNlBySerialListV2?companyId=${ADSUN_CONFIG.companyId}&beginTime=${encodeURIComponent(bt + ' ' + ds)}&endTime=${encodeURIComponent(et + ' ' + ds)}`;
   const r     = await httpPost('systemroute.adgps.vn', path, serials, adsunHeaders(token));
   return (r.data?.TongHopNlTranfers ?? []).map(item => ({
     serial:        item.Serial,

@@ -14,14 +14,16 @@ router.get('/vehicles', authenticate, authorize('coordinator', 'accountant', 'ma
   }
 });
 
-/** GET /adsun/fuel?date=YYYY-MM-DD */
+/** GET /adsun/fuel?date=YYYY-MM-DD&beginTime=HH:MM&endTime=HH:MM */
 router.get('/fuel', authenticate, authorize('coordinator', 'accountant', 'manager'), async (req, res) => {
   try {
-    const date     = req.query.date ? new Date(req.query.date) : new Date();
-    const vehicles = await getVehicleStatus();
-    const serials  = vehicles.map(v => v.serial).filter(Boolean);
+    const date      = req.query.date ? new Date(req.query.date) : new Date();
+    const beginTime = req.query.beginTime || '00:00';
+    const endTime   = req.query.endTime   || '23:59';
+    const vehicles  = await getVehicleStatus();
+    const serials   = vehicles.map(v => v.serial).filter(Boolean);
     if (!serials.length) return res.json({ success: true, data: [] });
-    const fuel = await getFuelSummary(serials, date);
+    const fuel = await getFuelSummary(serials, date, beginTime, endTime);
     res.json({ success: true, data: fuel });
   } catch (err) {
     console.error('[Adsun] /fuel error:', err.message);
