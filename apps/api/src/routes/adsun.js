@@ -13,9 +13,13 @@ const { getVehicleStatus, getFuelSummary, getRefuelLog } = require('../services/
 /** GET /adsun/vehicles — Xe + xăng realtime */
 router.get('/vehicles', authenticate, authorize('coordinator', 'accountant', 'manager'), async (req, res, next) => {
   try {
+    console.info('[Adsun] GET /vehicles called');
     const vehicles = await getVehicleStatus();
     res.json({ success: true, data: vehicles });
-  } catch (err) { next(err); }
+  } catch (err) { 
+    console.error('[Adsun] vehicles error:', err.message);
+    next(err); 
+  }
 });
 
 /** GET /adsun/fuel?date=YYYY-MM-DD */
