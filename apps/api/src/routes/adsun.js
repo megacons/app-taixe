@@ -20,7 +20,11 @@ router.get('/fuel', authenticate, authorize('coordinator', 'accountant', 'manage
     const date      = req.query.date   || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
     const dateTo    = req.query.dateTo || date;
     const beginTime = req.query.beginTime || '00:00';
-    const endTime   = req.query.endTime   || '23:59';
+    let   endTime   = req.query.endTime   || '23:59';
+    // Nếu endTime = beginTime, tự động set endTime = HH:59
+    if (endTime === beginTime) {
+      endTime = endTime.substring(0, 3) + '59';
+    }
     const vehicles  = await getVehicleStatus();
     const serials   = vehicles.map(v => v.serial).filter(Boolean);
     if (!serials.length) return res.json({ success: true, data: [] });
