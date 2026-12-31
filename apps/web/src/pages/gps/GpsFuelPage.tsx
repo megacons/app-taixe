@@ -72,7 +72,7 @@ export default function GpsFuelPage() {
     <div className="space-y-4">
       {/* Header + Filter gộp 1 hàng */}
       <div className="card p-3">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <span className="text-sm font-bold text-gray-700 mr-1">📍 GPS</span>
           {/* Ngày */}
           <input type="date" value={date} onChange={e => { setDate(e.target.value); if (e.target.value > dateTo) setDateTo(e.target.value); }}
@@ -106,10 +106,10 @@ export default function GpsFuelPage() {
               {label}
             </button>
           ))}
-          {/* Lọc xe */}
+          {/* Lọc xe — cùng hàng */}
           {plateOptions.length > 0 && (
             <select value={plateFilter} onChange={e => setPlateFilter(e.target.value)}
-              className="form-select text-sm py-1.5">
+              className="form-select text-sm py-1.5 w-40">
               <option value="">Tất cả xe ({plateOptions.length})</option>
               {plateOptions.map(p => <option key={p as string} value={p as string}>{p as string}</option>)}
             </select>
