@@ -73,15 +73,23 @@ export default function GpsFuelPage() {
         <div className="flex items-center gap-2 flex-wrap">
           <input type="date" value={date} onChange={e => setDate(e.target.value)}
             className="form-input text-sm" max={today} />
-          <div className="flex items-center gap-1">
-            <input type="time" value={beginTime} onChange={e => setBeginTime(e.target.value)}
-              className="form-input text-sm w-28" />
-            <span className="text-gray-400">→</span>
-            <input type="time" value={endTime} onChange={e => setEndTime(e.target.value)}
-              className="form-input text-sm w-28" />
+          <div className="flex items-center gap-1 bg-gray-100 rounded-lg px-2 py-1">
+            <select value={beginTime} onChange={e => setBeginTime(e.target.value)}
+              className="bg-transparent text-sm font-semibold text-gray-700 border-none outline-none cursor-pointer">
+              {Array.from({length: 24}, (_, h) =>
+                ['00','30'].map(m => `${String(h).padStart(2,'0')}:${m}`)
+              ).flat().map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+            <span className="text-gray-400 mx-1">→</span>
+            <select value={endTime} onChange={e => setEndTime(e.target.value)}
+              className="bg-transparent text-sm font-semibold text-gray-700 border-none outline-none cursor-pointer">
+              {Array.from({length: 24}, (_, h) =>
+                ['00','30','59'].map(m => `${String(h).padStart(2,'0')}:${m}`)
+              ).flat().map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
           </div>
           <button onClick={() => { setBeginTime('00:00'); setEndTime('23:59'); }}
-            className="text-xs text-gray-400 hover:text-gray-600 px-2 py-1 border rounded-lg">
+            className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-200 rounded-lg bg-white">
             Cả ngày
           </button>
           <button onClick={tab === 'fuel' ? loadFuel : tab === 'realtime' ? loadVehicles : loadRefuel}
