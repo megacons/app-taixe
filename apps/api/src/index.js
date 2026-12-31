@@ -112,7 +112,8 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/materials',     materialRoutes);
 app.use('/api/reports',       reportRoutes);
 app.use('/api/fund',          fundRoutes);
-app.use('/api/attendance',   attendanceRoutes);
+app.use('/api/attendance',    attendanceRoutes);
+app.use('/api/adsun',         require('./routes/adsun'));
 
 // Debug endpoint — check push tokens + test push
 app.get('/api/debug-push', async (req, res) => {
@@ -313,6 +314,10 @@ mongoose
         const { startCloudinaryCleanup } = require('./utils/cloudinaryCleanup');
         startCloudinaryCleanup();
       }
+
+      // Khởi động Adsun GPS sync cron (mỗi giờ)
+      const { startAdsunCron } = require('./utils/adsunCron');
+      startAdsunCron();
     });
   })
   .catch(err => {

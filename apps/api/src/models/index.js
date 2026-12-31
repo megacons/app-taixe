@@ -35,6 +35,7 @@ const Location = require('./Location');
 const SystemConfig = require('./SystemConfig');
 const Attendance = require('./Attendance');
 const DriverFinance = require('./DriverFinance');
+const AdsunLog = require('./AdsunLog');
 
 module.exports = {
   User,
@@ -52,4 +53,5 @@ module.exports = {
   SystemConfig,
   Attendance,
   DriverFinance,
+  AdsunLog,
 };
