@@ -98,18 +98,23 @@ async function getVehicleStatus() {
   return bs.map((plate, i) => ({ plate, serial: serials[i] ?? '', fuel_current: fuels[i] ?? 0, speed: speeds[i] ?? 0 }));
 }
 
-/** Lấy tổng hợp nhiên liệu + km theo ngày */
-async function getFuelSummary(serials, date, beginTime = '00:00', endTime = '23:59') {
+/** Lấy tổng hợp nhiên liệu + km theo khoảng ngày+giờ */
+async function getFuelSummary(serials, dateFrom, dateTo, beginTime = '00:00', endTime = '23:59') {
   const token = await getToken();
-  const d     = date instanceof Date ? date : new Date(date);
-  const mm    = String(d.getMonth() + 1).padStart(2, '0');
-  const dd    = String(d.getDate()).padStart(2, '0');
-  const yyyy  = d.getFullYear();
-  const ds    = `${mm}/${dd}/${yyyy}`;
-  const bt    = beginTime.length === 5 ? `${beginTime}:00` : beginTime;
-  const et    = endTime.length   === 5 ? `${endTime}:59`   : endTime;
-  const path  = `/api/LogManager/TongHopNlBySerialListV2?companyId=${ADSUN_CONFIG.companyId}&beginTime=${encodeURIComponent(bt + ' ' + ds)}&endTime=${encodeURIComponent(et + ' ' + ds)}`;
-  const r     = await httpPost('systemroute.adgps.vn', path, serials, adsunHeaders(token));
+
+  // Format ngày: YYYY-MM-DD → MM/DD/YYYY
+  const fmtD = (s) => {
+    const [y, m, d] = s.split('-');
+    return `${m}/${d}/${y}`;
+  };
+
+  const fromDs = fmtD(dateFrom);
+  const toDs   = fmtD(dateTo ?? dateFrom);
+  const bt     = beginTime.length === 5 ? `${beginTime}:00` : beginTime;
+  const et     = endTime.length   === 5 ? `${endTime}:59`   : endTime;
+
+  const path = `/api/LogManager/TongHopNlBySerialListV2?companyId=${ADSUN_CONFIG.companyId}&beginTime=${encodeURIComponent(bt + ' ' + fromDs)}&endTime=${encodeURIComponent(et + ' ' + toDs)}`;
+  const r    = await httpPost('systemroute.adgps.vn', path, serials, adsunHeaders(token));
   const raw = (r.data?.TongHopNlTranfers ?? []).map(item => ({
     serial:        item.Serial,
     plate:         item.Bs,

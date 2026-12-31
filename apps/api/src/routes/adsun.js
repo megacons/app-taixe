@@ -14,16 +14,17 @@ router.get('/vehicles', authenticate, authorize('coordinator', 'accountant', 'ma
   }
 });
 
-/** GET /adsun/fuel?date=YYYY-MM-DD&beginTime=HH:MM&endTime=HH:MM */
+/** GET /adsun/fuel?date=YYYY-MM-DD&dateTo=YYYY-MM-DD&beginTime=HH:MM&endTime=HH:MM */
 router.get('/fuel', authenticate, authorize('coordinator', 'accountant', 'manager'), async (req, res) => {
   try {
-    const date      = req.query.date ? new Date(req.query.date) : new Date();
+    const date      = req.query.date   || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+    const dateTo    = req.query.dateTo || date;
     const beginTime = req.query.beginTime || '00:00';
     const endTime   = req.query.endTime   || '23:59';
     const vehicles  = await getVehicleStatus();
     const serials   = vehicles.map(v => v.serial).filter(Boolean);
     if (!serials.length) return res.json({ success: true, data: [] });
-    const fuel = await getFuelSummary(serials, date, beginTime, endTime);
+    const fuel = await getFuelSummary(serials, date, dateTo, beginTime, endTime);
     res.json({ success: true, data: fuel });
   } catch (err) {
     console.error('[Adsun] /fuel error:', err.message);

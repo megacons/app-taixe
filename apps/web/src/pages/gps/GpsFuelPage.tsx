@@ -27,26 +27,9 @@ export default function GpsFuelPage() {
   const loadFuel = async () => {
     setLoading(true);
     try {
-      if (date === dateTo) {
-        // 1 ngày
-        const res = await api.get('/adsun/fuel', { params: { date, beginTime, endTime } });
-        setFuelData(res.data.data ?? []);
-      } else {
-        // Nhiều ngày: gọi từng ngày rồi gộp lại
-        const start = new Date(date);
-        const end   = new Date(dateTo);
-        const days: string[] = [];
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-          days.push(d.toLocaleDateString('en-CA'));
-        }
-        const results = await Promise.all(
-          days.map(d => api.get('/adsun/fuel', { params: { date: d, beginTime, endTime } })
-            .then(r => (r.data.data ?? []).map((item: any) => ({ ...item, date: d })))
-            .catch(() => [])
-          )
-        );
-        setFuelData(results.flat());
-      }
+      // Gọi 1 request duy nhất với khoảng ngày+giờ liên tục
+      const res = await api.get('/adsun/fuel', { params: { date, dateTo, beginTime, endTime } });
+      setFuelData(res.data.data ?? []);
     } catch { toast.error('Không lấy được dữ liệu nhiên liệu'); }
     finally { setLoading(false); }
   };
@@ -113,7 +96,8 @@ export default function GpsFuelPage() {
               className="bg-transparent text-sm font-semibold text-gray-700 border-none outline-none cursor-pointer">
               {Array.from({length: 24}, (_, h) =>
                 ['00','30','59'].map(m => `${String(h).padStart(2,'0')}:${m}`)
-              ).flat().map(t => <option key={t} value={t}>{t}</option>)}
+              ).flat().concat(['23:59']).filter((v, i, a) => a.indexOf(v) === i)
+               .map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           {/* Shortcuts */}
