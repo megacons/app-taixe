@@ -21,6 +21,7 @@ function httpPost(hostname, path, body, headers = {}) {
     const data = typeof body === 'string' ? body : JSON.stringify(body);
     const req  = https.request({
       hostname, path, method: 'POST',
+      timeout: 15000,
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data), ...headers },
     }, res => {
       let raw = '';
@@ -30,6 +31,7 @@ function httpPost(hostname, path, body, headers = {}) {
         catch { resolve({ status: res.statusCode, data: raw }); }
       });
     });
+    req.on('timeout', () => { req.destroy(); reject(new Error(`Timeout POST ${hostname}${path}`)); });
     req.on('error', reject);
     req.write(data);
     req.end();
@@ -39,14 +41,17 @@ function httpPost(hostname, path, body, headers = {}) {
 /** HTTP GET helper */
 function httpGet(hostname, path, headers = {}) {
   return new Promise((resolve, reject) => {
-    https.get({ hostname, path, headers }, res => {
+    const req = https.request({ hostname, path, method: 'GET', timeout: 15000, headers }, res => {
       let raw = '';
       res.on('data', c => raw += c);
       res.on('end', () => {
         try { resolve({ status: res.statusCode, data: JSON.parse(raw) }); }
         catch { resolve({ status: res.statusCode, data: raw }); }
       });
-    }).on('error', reject);
+    });
+    req.on('timeout', () => { req.destroy(); reject(new Error(`Timeout GET ${hostname}${path}`)); });
+    req.on('error', reject);
+    req.end();
   });
 }
 
