@@ -13,12 +13,16 @@ export default function GpsFuelPage() {
   const [dateTo,    setDateTo]    = useState(today);
   const [beginTime, setBeginTime] = useState('00:00');
   const [endTime,   setEndTime]   = useState('23:59');
+  const [plateFilter, setPlateFilter] = useState('');
   const [tab,       setTab]       = useState<'fuel' | 'realtime' | 'refuel'>('fuel');
   const [fuelData,  setFuelData]  = useState<any[]>([]);
   const [vehicles,  setVehicles]  = useState<any[]>([]);
   const [refuels,   setRefuels]   = useState<any[]>([]);
   const [loading,   setLoading]   = useState(false);
   const [syncing,   setSyncing]   = useState(false);
+
+  // Danh sách biển số unique từ fuelData
+  const plateOptions = Array.from(new Set(fuelData.map((r: any) => r.plate).filter(Boolean))).sort();
 
   const loadFuel = async () => {
     setLoading(true);
@@ -131,7 +135,13 @@ export default function GpsFuelPage() {
             <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Xem
           </button>
-          <button onClick={syncNow} disabled={syncing}
+          {plateOptions.length > 0 && (
+            <select value={plateFilter} onChange={e => setPlateFilter(e.target.value)}
+              className="form-select text-sm">
+              <option value="">Tất cả xe ({plateOptions.length})</option>
+              {plateOptions.map(p => <option key={p as string} value={p as string}>{p as string}</option>)}
+            </select>
+          )}          <button onClick={syncNow} disabled={syncing}
             className="btn-primary text-sm px-4 py-2 flex items-center gap-1.5">
             <ArrowPathIcon className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Đang sync...' : 'Sync ngay'}
@@ -156,13 +166,15 @@ export default function GpsFuelPage() {
       </div>
 
       {/* Tab: Nhiên liệu & Km theo ngày */}
-      {tab === 'fuel' && (
+      {tab === 'fuel' && (() => {
+        const filteredFuel = plateFilter ? fuelData.filter((r: any) => r.plate === plateFilter) : fuelData;
+        return (
         <div className="card p-0 overflow-x-auto">
           <div className="p-4 border-b">
             <h2 className="font-bold text-gray-900">
               Tổng hợp nhiên liệu {date === dateTo ? `ngày ${fmtDate(date)}` : `${fmtDate(date)} → ${fmtDate(dateTo)}`}
             </h2>
-            <p className="text-xs text-gray-400 mt-0.5">Nguồn: Adsun GPS · {fuelData.length} dòng · {beginTime} → {endTime}</p>
+            <p className="text-xs text-gray-400 mt-0.5">Nguồn: Adsun GPS · {filteredFuel.length} dòng · {beginTime} → {endTime}</p>
           </div>
           {loading ? (
             <div className="py-12 text-center text-gray-400">Đang tải...</div>
@@ -181,7 +193,7 @@ export default function GpsFuelPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {fuelData.map((row, i) => (
+                {filteredFuel.map((row: any, i: number) => (
                   <tr key={i} className="hover:bg-gray-50">
                     {date !== dateTo && <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{fmtDate(row.date ?? date)}</td>}
                     <td className="px-4 py-3 font-bold text-primary">{row.plate}</td>
@@ -201,18 +213,19 @@ export default function GpsFuelPage() {
               </tbody>
               <tfoot className="bg-gray-50 border-t-2 border-gray-200 font-bold">
                 <tr>
-                  <td colSpan={2} className="px-4 py-3 text-gray-700">Tổng {fuelData.length} xe</td>
-                  <td className="px-4 py-3">{fmtKm(fuelData.reduce((s, r) => s + (r.km_gps ?? 0), 0))}</td>
-                  <td className="px-4 py-3 text-blue-600">{fuelData.reduce((s, r) => s + (r.fuel_start ?? 0), 0).toFixed(1)} L</td>
-                  <td className="px-4 py-3 text-red-500">{fuelData.reduce((s, r) => s + (r.fuel_consumed ?? 0), 0).toFixed(1)} L</td>
-                  <td className="px-4 py-3 text-emerald-600">{fuelData.reduce((s, r) => s + (r.fuel_added ?? 0), 0).toFixed(1)} L</td>
+                  <td colSpan={date !== dateTo ? 3 : 2} className="px-4 py-3 text-gray-700">Tổng {filteredFuel.length} dòng</td>
+                  <td className="px-4 py-3">{fmtKm(filteredFuel.reduce((s: number, r: any) => s + (r.km_gps ?? 0), 0))}</td>
+                  <td className="px-4 py-3 text-blue-600">{filteredFuel.reduce((s: number, r: any) => s + (r.fuel_start ?? 0), 0).toFixed(1)} L</td>
+                  <td className="px-4 py-3 text-red-500">{filteredFuel.reduce((s: number, r: any) => s + (r.fuel_consumed ?? 0), 0).toFixed(1)} L</td>
+                  <td className="px-4 py-3 text-emerald-600">{filteredFuel.reduce((s: number, r: any) => s + (r.fuel_added ?? 0), 0).toFixed(1)} L</td>
                   <td colSpan={2} />
                 </tr>
               </tfoot>
             </table>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* Tab: Realtime */}
       {tab === 'realtime' && (
