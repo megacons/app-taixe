@@ -69,21 +69,18 @@ export default function GpsFuelPage() {
   }, [tab, date]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">📍 GPS & Nhiên liệu</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Đồng bộ từ Adsun GPS · Cập nhật mỗi giờ</p>
-        </div>
+    <div className="space-y-4">
+      {/* Header + Filter gộp 1 hàng */}
+      <div className="card p-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1">
-            <input type="date" value={date} onChange={e => { setDate(e.target.value); if (e.target.value > dateTo) setDateTo(e.target.value); }}
-              className="form-input text-sm" max={today} />
-            <span className="text-gray-400">→</span>
-            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-              className="form-input text-sm" min={date} max={today} />
-          </div>
+          <span className="text-sm font-bold text-gray-700 mr-1">📍 GPS</span>
+          {/* Ngày */}
+          <input type="date" value={date} onChange={e => { setDate(e.target.value); if (e.target.value > dateTo) setDateTo(e.target.value); }}
+            className="form-input text-sm py-1.5 w-36" max={today} />
+          <span className="text-gray-400 text-xs">→</span>
+          <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+            className="form-input text-sm py-1.5 w-36" min={date} max={today} />
+          {/* Giờ */}
           <div className="flex items-center gap-1 bg-gray-100 rounded-lg px-2 py-1">
             <select value={beginTime} onChange={e => setBeginTime(e.target.value)}
               className="bg-transparent text-sm font-semibold text-gray-700 border-none outline-none cursor-pointer">
@@ -91,7 +88,7 @@ export default function GpsFuelPage() {
                 ['00','30'].map(m => `${String(h).padStart(2,'0')}:${m}`)
               ).flat().map(t => <option key={t} value={t}>{t}</option>)}
             </select>
-            <span className="text-gray-400 mx-1">→</span>
+            <span className="text-gray-400 mx-0.5">→</span>
             <select value={endTime} onChange={e => setEndTime(e.target.value)}
               className="bg-transparent text-sm font-semibold text-gray-700 border-none outline-none cursor-pointer">
               {Array.from({length: 24}, (_, h) =>
@@ -101,34 +98,31 @@ export default function GpsFuelPage() {
             </select>
           </div>
           {/* Shortcuts */}
-          <div className="flex gap-1">
-            {[
-              { label: 'Hôm nay', fn: () => { setDate(today); setDateTo(today); } },
-              { label: '7 ngày', fn: () => { const d = new Date(); d.setDate(d.getDate()-6); setDate(d.toLocaleDateString('en-CA')); setDateTo(today); } },
-              { label: '30 ngày', fn: () => { const d = new Date(); d.setDate(d.getDate()-29); setDate(d.toLocaleDateString('en-CA')); setDateTo(today); } },
-            ].map(s => (
-              <button key={s.label} onClick={s.fn}
-                className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-200 rounded-lg bg-white whitespace-nowrap">
-                {s.label}
-              </button>
-            ))}
-          </div>
-          <button onClick={tab === 'fuel' ? loadFuel : tab === 'realtime' ? loadVehicles : loadRefuel}
-            disabled={loading}
-            className="btn-secondary text-sm px-4 py-2 flex items-center gap-1.5">
-            <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Xem
-          </button>
+          {['Hôm nay','7 ngày','30 ngày'].map((label, idx) => (
+            <button key={label} onClick={() => {
+              const d = new Date(); d.setDate(d.getDate() - [0,6,29][idx]);
+              setDate(d.toLocaleDateString('en-CA')); setDateTo(today);
+            }} className="text-xs text-gray-500 hover:text-primary px-2 py-1.5 border border-gray-200 rounded-lg bg-white whitespace-nowrap">
+              {label}
+            </button>
+          ))}
+          {/* Lọc xe */}
           {plateOptions.length > 0 && (
             <select value={plateFilter} onChange={e => setPlateFilter(e.target.value)}
-              className="form-select text-sm">
+              className="form-select text-sm py-1.5">
               <option value="">Tất cả xe ({plateOptions.length})</option>
               {plateOptions.map(p => <option key={p as string} value={p as string}>{p as string}</option>)}
             </select>
-          )}          <button onClick={syncNow} disabled={syncing}
-            className="btn-primary text-sm px-4 py-2 flex items-center gap-1.5">
-            <ArrowPathIcon className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Đang sync...' : 'Sync ngay'}
+          )}
+          {/* Actions */}
+          <button onClick={tab === 'fuel' ? loadFuel : tab === 'realtime' ? loadVehicles : loadRefuel}
+            disabled={loading} className="btn-secondary text-sm px-3 py-1.5 flex items-center gap-1">
+            <ArrowPathIcon className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Xem
+          </button>
+          <button onClick={syncNow} disabled={syncing}
+            className="btn-primary text-sm px-3 py-1.5 flex items-center gap-1">
+            <ArrowPathIcon className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+            {syncing ? 'Syncing...' : 'Sync'}
           </button>
         </div>
       </div>
